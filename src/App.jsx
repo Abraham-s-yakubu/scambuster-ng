@@ -66,7 +66,7 @@ function saveStats(stats) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
   } catch {
-    // Ignore storage quota or private-mode errors
+    // Ignore storage quota errors
   }
 }
 
@@ -286,7 +286,7 @@ export default function App() {
   };
 
   return (
-    <div className="studio-canvas flex min-h-screen flex-col overflow-x-hidden text-slate-900">
+    <div className="studio-canvas flex min-h-screen flex-col overflow-x-hidden text-[#111111]">
       <Navbar
         trustScore={trustScore}
         elapsedSeconds={elapsedSeconds}
@@ -306,12 +306,12 @@ export default function App() {
           isFinished ? 'pb-10' : 'pb-36 lg:pb-9'
         }`}
       >
-        {/* Category Practice Mode Bar (Horizontal snap scroll on mobile) */}
-        <div className="mb-4 flex items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-white/90 px-3 py-2 shadow-sm sm:mb-6 sm:px-4 sm:py-2.5">
-          <span className="hidden shrink-0 text-xs font-semibold text-slate-500 sm:inline">
-            Practice Focus:
+        {/* Brutalist Category Practice Bar */}
+        <div className="mb-4 flex items-center gap-2.5 border-2 border-[#111111] bg-white px-3 py-2 shadow-[3px_3px_0px_#111111] sm:mb-6 sm:px-4 sm:py-2.5">
+          <span className="hidden shrink-0 font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600 sm:inline">
+            Focus:
           </span>
-          <div className="no-scrollbar flex flex-1 snap-x items-center gap-1.5 overflow-x-auto md:flex-wrap">
+          <div className="no-scrollbar flex flex-1 snap-x items-center gap-2 overflow-x-auto md:flex-wrap">
             {PRACTICE_MODES.map((mode) => {
               const active = practiceMode === mode.id;
               const modeCount =
@@ -331,19 +331,17 @@ export default function App() {
                   key={mode.id}
                   type="button"
                   onClick={() => startNewRound({ mode: mode.id })}
-                  className={`inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all active:scale-95 ${
+                  className={`inline-flex shrink-0 snap-start items-center gap-1.5 border-2 border-[#111111] px-2.5 py-1 font-mono text-[11px] font-bold uppercase transition-all active:translate-x-[1px] active:translate-y-[1px] ${
                     active
-                      ? 'bg-[#0E7C5B] text-white shadow-sm'
-                      : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
+                      ? 'bg-[#CCFF00] text-[#111111] shadow-[2px_2px_0px_#111111]'
+                      : 'bg-[#F4F1EA] text-[#111111] hover:bg-white'
                   }`}
                 >
                   <ModeIcon className="h-3.5 w-3.5" />
-                  <span>{mode.label}</span>
+                  <span>#{mode.label}</span>
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
-                      active
-                        ? 'bg-white/20 text-white'
-                        : 'bg-white text-slate-500'
+                    className={`border border-[#111111] px-1 text-[10px] ${
+                      active ? 'bg-white text-[#111111]' : 'bg-white text-[#111111]'
                     }`}
                   >
                     {modeCount}
@@ -355,67 +353,67 @@ export default function App() {
         </div>
 
         {isFinished ? (
-          /* Friendly Final Summary Screen */
-          <div className="animate-stage-in mx-auto max-w-2xl rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xl sm:p-8">
+          /* Brutalist Final Summary Screen */
+          <div className="animate-stage-in brutal-card mx-auto max-w-2xl p-5 sm:p-8">
             <div className="flex flex-col items-center text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-[#0E7C5B]">
-                <Award className="h-8 w-8" />
+              <div className="flex h-14 w-14 items-center justify-center border-2 border-[#111111] bg-[#CCFF00] text-[#111111] shadow-[3px_3px_0px_#111111]">
+                <Award className="h-7 w-7" />
               </div>
               <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-[#0E7C5B]">
-                  {activeModeObj.label} · {sessionDeck.length} messages
+                <span className="border-2 border-[#111111] bg-[#CCFF00] px-3 py-0.5 font-mono text-[11px] font-bold uppercase text-[#111111]">
+                  {activeModeObj.label} · {sessionDeck.length} CASES
                 </span>
                 {savedStats.bestScore > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
-                    <Trophy className="h-3 w-3 text-amber-600" />
-                    Best: {savedStats.bestScore}/100
+                  <span className="inline-flex items-center gap-1 border-2 border-[#111111] bg-white px-3 py-0.5 font-mono text-[11px] font-bold uppercase text-[#111111]">
+                    <Trophy className="h-3 w-3" />
+                    BEST: {savedStats.bestScore}/100
                   </span>
                 )}
               </div>
-              <h2 className="mt-3 font-display text-2xl font-extrabold text-slate-900 sm:text-3xl">
+              <h2 className="mt-3 font-serif text-2xl font-bold text-[#111111] sm:text-3xl">
                 {rankLabel}
               </h2>
-              <p className="mt-2 max-w-md text-sm text-slate-500">
-                Click any message below to review why it was safe or a scam, or start a
-                fresh mix from our {scenariosData.length}-case bank.
+              <p className="mt-2 max-w-md text-sm text-neutral-600">
+                Click any case below to inspect why it was safe or a scam, or start a
+                fresh mix from our {scenariosData.length}-case archive.
               </p>
             </div>
 
-            <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl border border-slate-200/80 bg-[#FAFAFA] p-4 text-center">
-                <div className="text-xs font-medium text-slate-500">
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="border-2 border-[#111111] bg-[#CCFF00] p-4 text-center shadow-[3px_3px_0px_#111111]">
+                <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#111111]">
                   Trust Score
                 </div>
-                <div className="mt-1 font-display text-3xl font-extrabold text-[#0E7C5B]">
+                <div className="mt-1 font-serif text-3xl font-bold text-[#111111]">
                   {trustScore}
-                  <span className="text-sm font-medium text-slate-400">/100</span>
+                  <span className="font-mono text-sm font-bold opacity-70">/100</span>
                 </div>
               </div>
-              <div className="rounded-2xl border border-slate-200/80 bg-[#FAFAFA] p-4 text-center">
-                <div className="text-xs font-medium text-slate-500">
+              <div className="border-2 border-[#111111] bg-white p-4 text-center shadow-[3px_3px_0px_#111111]">
+                <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-600">
                   Correct Calls
                 </div>
-                <div className="mt-1 font-display text-3xl font-extrabold text-slate-900">
+                <div className="mt-1 font-serif text-3xl font-bold text-[#111111]">
                   {correctCount}/{sessionDeck.length}
                 </div>
               </div>
-              <div className="rounded-2xl border border-slate-200/80 bg-[#FAFAFA] p-4 text-center">
-                <div className="flex items-center justify-center gap-1 text-xs font-medium text-slate-500">
+              <div className="border-2 border-[#111111] bg-[#F4F1EA] p-4 text-center shadow-[3px_3px_0px_#111111]">
+                <div className="flex items-center justify-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-600">
                   <Clock className="h-3.5 w-3.5" /> Total Time
                 </div>
-                <div className="mt-1 font-mono text-3xl font-extrabold text-slate-900">
+                <div className="mt-1 font-mono text-3xl font-bold text-[#111111]">
                   {totalSeconds}s
                 </div>
               </div>
             </div>
 
             <div className="mt-7 space-y-2.5">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Case-by-Case Review
+              <div className="flex items-center justify-between border-b-2 border-[#111111] pb-2">
+                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#111111]">
+                  Case-by-Case Archive
                 </h3>
-                <span className="text-[11px] text-slate-400">
-                  Tap any row to inspect details
+                <span className="font-mono text-[10px] uppercase text-neutral-500">
+                  Tap row to review
                 </span>
               </div>
               {history.map((item, idx) => (
@@ -423,38 +421,38 @@ export default function App() {
                   key={item.scenarioId}
                   type="button"
                   onClick={() => setReviewItem(item)}
-                  className="flex w-full flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 text-left text-sm transition hover:border-slate-300 hover:bg-slate-50/70"
+                  className="flex w-full flex-wrap items-center justify-between gap-3 border-2 border-[#111111] bg-white px-4 py-3 text-left text-sm shadow-[2px_2px_0px_#111111] transition hover:bg-[#F4F1EA]"
                 >
                   <div className="flex items-center gap-3">
                     {item.isCorrect ? (
-                      <CheckCircle2 className="h-5 w-5 shrink-0 text-[#0E7C5B]" />
+                      <CheckCircle2 className="h-5 w-5 shrink-0 text-[#111111]" />
                     ) : (
-                      <XCircle className="h-5 w-5 shrink-0 text-rose-600" />
+                      <XCircle className="h-5 w-5 shrink-0 text-[#FF3B30]" />
                     )}
                     <div>
-                      <p className="font-semibold text-slate-900">
+                      <p className="font-serif text-base font-bold text-[#111111]">
                         {idx + 1}. {item.category || item.platform}
                       </p>
-                      <p className="text-xs text-slate-500">
-                        {item.platform} · {item.isScam ? 'Scam' : 'Legitimate'} ·{' '}
+                      <p className="font-mono text-[11px] text-neutral-600">
+                        {item.platform} · {item.isScam ? 'SCAM' : 'LEGIT'} ·{' '}
                         {item.totalRedFlags > 0
-                          ? `Flagged ${item.spottedCount} of ${item.totalRedFlags} clues`
-                          : 'No red flags'}
+                          ? `FLAGGED ${item.spottedCount}/${item.totalRedFlags}`
+                          : 'NO RED FLAGS'}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2">
                     <span
-                      className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                      className={`border border-[#111111] px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase ${
                         item.isCorrect
-                          ? 'bg-emerald-50 text-[#0E7C5B]'
-                          : 'bg-rose-50 text-rose-700'
+                          ? 'bg-[#CCFF00] text-[#111111]'
+                          : 'bg-[#FF3B30] text-white'
                       }`}
                     >
-                      {item.isCorrect ? 'Correct' : 'Missed'} · {item.timeSpent}s
+                      {item.isCorrect ? 'Passed' : 'Missed'} · {item.timeSpent}s
                     </span>
-                    <ChevronRight className="h-4 w-4 text-slate-400" />
+                    <ChevronRight className="h-4 w-4 text-[#111111]" />
                   </div>
                 </button>
               ))}
@@ -464,11 +462,11 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => startNewRound({ mode: practiceMode })}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#0E7C5B] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0B664B] active:scale-[0.98]"
+                className="brutal-btn inline-flex items-center gap-2 bg-[#CCFF00] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#111111]"
               >
                 <Shuffle className="h-4 w-4" />
                 {practiceMode === 'all'
-                  ? `Play New Mix (${DEFAULT_ROUND_SIZE})`
+                  ? `New Random Mix (${DEFAULT_ROUND_SIZE})`
                   : `Replay ${activeModeObj.label}`}
               </button>
 
@@ -476,10 +474,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => startNewRound({ mode: 'all' })}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.98]"
+                  className="brutal-btn inline-flex items-center gap-2 bg-white px-4 py-2.5 font-mono text-xs font-bold uppercase text-[#111111]"
                 >
-                  <Sparkles className="h-4 w-4 text-slate-500" />
-                  Try Random Mix ({DEFAULT_ROUND_SIZE})
+                  <Sparkles className="h-4 w-4" />
+                  Random Mix ({DEFAULT_ROUND_SIZE})
                 </button>
               ) : (
                 <button
@@ -487,9 +485,9 @@ export default function App() {
                   onClick={() =>
                     startNewRound({ mode: 'all', count: scenariosData.length })
                   }
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.98]"
+                  className="brutal-btn inline-flex items-center gap-2 bg-white px-4 py-2.5 font-mono text-xs font-bold uppercase text-[#111111]"
                 >
-                  <Layers className="h-4 w-4 text-slate-500" />
+                  <Layers className="h-4 w-4" />
                   Full Deck ({scenariosData.length})
                 </button>
               )}
@@ -497,11 +495,11 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleCopySummary}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.98]"
+                className="brutal-btn inline-flex items-center gap-2 bg-white px-4 py-2.5 font-mono text-xs font-bold uppercase text-[#111111]"
               >
                 {copiedSummary ? (
                   <>
-                    <Check className="h-4 w-4 text-[#0E7C5B]" />
+                    <Check className="h-4 w-4" />
                     <span>Copied!</span>
                   </>
                 ) : (
@@ -515,7 +513,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setShowSafetyGuide(true)}
-                className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-sm font-semibold text-[#0E7C5B] transition hover:bg-emerald-100/80 active:scale-[0.98]"
+                className="brutal-btn inline-flex items-center gap-2 bg-[#111111] px-4 py-2.5 font-mono text-xs font-bold uppercase text-[#CCFF00]"
               >
                 <BookOpen className="h-4 w-4" />
                 <span>Safety Guide</span>
@@ -536,21 +534,21 @@ export default function App() {
               />
             </div>
 
-            {/* Friendly Decision & Tips Sidebar (Desktop primary, Analyst/Hint on Mobile) */}
+            {/* Brutalist Decision Sidebar (Desktop primary, Hint/Analyst on Mobile) */}
             <aside className="min-w-0 space-y-4 lg:col-span-5 xl:col-span-4">
-              {/* Mobile-only Hint Banner if toggled from bottom bar */}
+              {/* Mobile-only Hint Banner */}
               {showHint && activeScenario.quickHint && (
-                <div className="animate-slide-up flex items-start gap-2 rounded-2xl border border-amber-200/80 bg-amber-50/90 p-3.5 text-xs leading-relaxed text-amber-900 shadow-sm lg:hidden">
-                  <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <div className="animate-slide-up flex items-start gap-2 border-2 border-[#111111] bg-[#CCFF00] p-3.5 text-xs leading-relaxed text-[#111111] shadow-[3px_3px_0px_#111111] lg:hidden">
+                  <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[#111111]" />
                   <span>{activeScenario.quickHint}</span>
                 </div>
               )}
 
-              <div className="hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm sm:p-6 lg:block">
-                <div className="flex items-center justify-between gap-2">
+              <div className="brutal-card hidden p-5 sm:p-6 lg:block">
+                <div className="flex items-center justify-between gap-2 border-b-2 border-[#111111] pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-slate-500">
-                      Message {currentIndex + 1} of {sessionDeck.length}
+                    <span className="font-mono text-xs font-bold uppercase text-[#111111]">
+                      CASE {currentIndex + 1}/{sessionDeck.length}
                     </span>
                     <button
                       type="button"
@@ -560,7 +558,7 @@ export default function App() {
                           count: sessionDeck.length,
                         })
                       }
-                      className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                      className="inline-flex items-center gap-1 border border-[#111111] bg-[#F4F1EA] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#111111] transition hover:bg-[#CCFF00]"
                       title="Shuffle a new set of messages"
                     >
                       <RotateCcw className="h-2.5 w-2.5" />
@@ -569,20 +567,20 @@ export default function App() {
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
+                      className={`inline-flex items-center gap-1 border border-[#111111] px-2 py-0.5 font-mono text-[11px] font-bold uppercase ${
                         flaggedTotal > 0
-                          ? 'bg-rose-50 text-rose-700'
-                          : 'bg-slate-100 text-slate-600'
+                          ? 'bg-[#FFE4E6] text-[#111111]'
+                          : 'bg-[#F4F1EA] text-[#111111]'
                       }`}
                     >
-                      <Flag className="h-3 w-3" />
-                      {flaggedTotal} {flaggedTotal === 1 ? 'clue' : 'clues'}
+                      <Flag className="h-3 w-3 text-[#FF3B30]" />
+                      {flaggedTotal} {flaggedTotal === 1 ? 'CLUE' : 'CLUES'}
                     </span>
                     {flaggedTotal > 0 && (
                       <button
                         type="button"
                         onClick={handleClearFlags}
-                        className="rounded-full p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                        className="border border-[#111111] bg-white p-1 text-[#111111] hover:bg-[#F4F1EA]"
                         title="Clear marked clues"
                         aria-label="Clear marked clues"
                       >
@@ -592,12 +590,12 @@ export default function App() {
                   </div>
                 </div>
 
-                <h2 className="mt-2 font-display text-xl font-extrabold tracking-tight text-slate-900">
-                  Would you trust this message?
+                <h2 className="mt-4 font-serif text-2xl font-bold leading-tight text-[#111111]">
+                  Would you <em className="italic">trust</em> this message?
                 </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                  Inspect carefully before you react. Tap any suspicious sentence,
-                  sender, or address bar on the screen to mark clues for bonus points.
+                <p className="mt-2 text-sm leading-relaxed text-neutral-700">
+                  Tap any suspicious phrase, sender, or address bar inside the screen
+                  to flag clues for bonus Trust points.
                 </p>
 
                 {/* Optional Hint Toggle */}
@@ -607,14 +605,14 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setShowHint(true)}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 transition hover:text-amber-800"
+                        className="inline-flex items-center gap-1.5 border border-[#111111] bg-[#F4F1EA] px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-[#111111] transition hover:bg-[#CCFF00]"
                       >
                         <Lightbulb className="h-3.5 w-3.5" />
-                        <span>Need a hint on where to look?</span>
+                        <span>Need a hint?</span>
                       </button>
                     ) : (
-                      <div className="animate-slide-up flex items-start gap-2 rounded-xl border border-amber-200/80 bg-amber-50/70 p-3 text-xs leading-relaxed text-amber-900">
-                        <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                      <div className="animate-slide-up flex items-start gap-2 border-2 border-[#111111] bg-[#CCFF00] p-3 text-xs leading-relaxed text-[#111111]">
+                        <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                         <span>{activeScenario.quickHint}</span>
                       </div>
                     )}
@@ -622,11 +620,11 @@ export default function App() {
                 )}
 
                 {/* Primary Decision Buttons */}
-                <div className="mt-5 space-y-2.5">
+                <div className="mt-5 space-y-3">
                   <button
                     type="button"
                     onClick={() => handleVerdict(true)}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700 active:scale-[0.98]"
+                    className="brutal-btn flex w-full items-center justify-center gap-2 bg-[#FF3B30] px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider text-white"
                   >
                     <ShieldAlert className="h-4 w-4" />
                     <span>Report as Scam</span>
@@ -635,30 +633,30 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => handleVerdict(false)}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-sm font-semibold text-[#0E7C5B] transition hover:bg-emerald-100/80 active:scale-[0.98]"
+                    className="brutal-btn flex w-full items-center justify-center gap-2 bg-[#CCFF00] px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider text-[#111111]"
                   >
                     <ShieldCheck className="h-4 w-4" />
                     <span>Looks Safe to Me</span>
                   </button>
                 </div>
 
-                {/* Quick Citizen Habits */}
-                <div className="mt-5 border-t border-slate-100 pt-4">
-                  <p className="text-xs font-semibold text-slate-500">
-                    Quick checks before tapping:
+                {/* Dashed Editorial Quick Checks */}
+                <div className="mt-5 border-2 border-dashed border-[#111111]/40 bg-[#F4F1EA] p-3.5">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-600">
+                    Quick Checks
                   </p>
-                  <ul className="mt-2.5 space-y-2 text-xs text-slate-600">
+                  <ul className="mt-2 space-y-2 text-xs text-[#111111]">
                     <li className="flex items-center gap-2">
-                      <UserCheck className="h-3.5 w-3.5 shrink-0 text-[#0E7C5B]" />
-                      <span>Does the sender match the real bank or agency?</span>
+                      <UserCheck className="h-3.5 w-3.5 shrink-0" />
+                      <span>Verify sender matches the real bank or agency.</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Link2 className="h-3.5 w-3.5 shrink-0 text-[#0E7C5B]" />
-                      <span>Hover or tap links to inspect the exact domain spelling.</span>
+                      <Link2 className="h-3.5 w-3.5 shrink-0" />
+                      <span>Hover or tap links to check exact domain spelling.</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Eye className="h-3.5 w-3.5 shrink-0 text-[#0E7C5B]" />
-                      <span>Watch for fake alerts, OTP requests, or upfront fees.</span>
+                      <Eye className="h-3.5 w-3.5 shrink-0" />
+                      <span>Watch for fake alerts, OTP traps, or upfront fees.</span>
                     </li>
                   </ul>
                 </div>
@@ -675,93 +673,89 @@ export default function App() {
         )}
       </main>
 
-      {/* Sticky Mobile Thumb-Zone Action Bar */}
+      {/* Brutalist Sticky Mobile Thumb-Zone Action Bar */}
       {!isFinished &&
         !feedback &&
         !showSafetyGuide &&
         !showTutorial &&
         activeScenario && (
-        <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/90 bg-white/95 px-3.5 pt-2.5 shadow-[0_-10px_30px_-10px_rgba(15,23,42,0.14)] backdrop-blur-md lg:hidden">
-          <div className="mx-auto max-w-lg">
-            {/* Micro utility row */}
-            <div className="mb-2 flex items-center justify-between gap-2 text-[11px]">
-              <div className="flex items-center gap-1.5">
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold ${
-                    flaggedTotal > 0
-                      ? 'bg-rose-50 text-rose-700'
-                      : 'bg-slate-100 text-slate-600'
-                  }`}
-                >
-                  <Flag className="h-3 w-3" />
-                  {flaggedTotal} {flaggedTotal === 1 ? 'clue' : 'clues'}
-                </span>
-                {flaggedTotal > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleClearFlags}
-                    className="rounded-full bg-slate-100 p-1 text-slate-500 active:scale-95"
-                    aria-label="Clear marked clues"
-                  >
-                    <Eraser className="h-3 w-3" />
-                  </button>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2">
-                {activeScenario.quickHint && (
-                  <button
-                    type="button"
-                    onClick={() => setShowHint((prev) => !prev)}
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-semibold transition active:scale-95 ${
-                      showHint
-                        ? 'bg-amber-100 text-amber-800'
-                        : 'bg-amber-50 text-amber-700'
+          <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t-2 border-[#111111] bg-white px-3.5 pt-2.5 lg:hidden">
+            <div className="mx-auto max-w-lg">
+              {/* Micro utility row */}
+              <div className="mb-2 flex items-center justify-between gap-2 font-mono text-[10.5px] font-bold uppercase">
+                <div className="flex items-center gap-1.5">
+                  <span
+                    className={`inline-flex items-center gap-1 border border-[#111111] px-2 py-0.5 ${
+                      flaggedTotal > 0 ? 'bg-[#FFE4E6]' : 'bg-[#F4F1EA]'
                     }`}
                   >
-                    <Lightbulb className="h-3 w-3" />
-                    <span>{showHint ? 'Hide Hint' : 'Hint'}</span>
+                    <Flag className="h-3 w-3 text-[#FF3B30]" />
+                    {flaggedTotal} {flaggedTotal === 1 ? 'CLUE' : 'CLUES'}
+                  </span>
+                  {flaggedTotal > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleClearFlags}
+                      className="border border-[#111111] bg-white p-1 text-[#111111]"
+                      aria-label="Clear marked clues"
+                    >
+                      <Eraser className="h-3 w-3" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  {activeScenario.quickHint && (
+                    <button
+                      type="button"
+                      onClick={() => setShowHint((prev) => !prev)}
+                      className={`inline-flex items-center gap-1 border border-[#111111] px-2 py-0.5 ${
+                        showHint ? 'bg-[#CCFF00]' : 'bg-[#F4F1EA]'
+                      }`}
+                    >
+                      <Lightbulb className="h-3 w-3" />
+                      <span>{showHint ? 'Hide' : 'Hint'}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      startNewRound({
+                        mode: practiceMode,
+                        count: sessionDeck.length,
+                      })
+                    }
+                    className="inline-flex items-center gap-1 border border-[#111111] bg-[#F4F1EA] px-2 py-0.5"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    <span>Shuffle</span>
                   </button>
-                )}
+                </div>
+              </div>
+
+              {/* Side-by-side Brutalist Thumb Buttons */}
+              <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
-                  onClick={() =>
-                    startNewRound({
-                      mode: practiceMode,
-                      count: sessionDeck.length,
-                    })
-                  }
-                  className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 font-medium text-slate-600 active:scale-95"
+                  onClick={() => handleVerdict(true)}
+                  className="brutal-btn flex min-h-[46px] items-center justify-center gap-1.5 bg-[#FF3B30] px-3 py-2.5 font-mono text-xs font-bold uppercase text-white"
                 >
-                  <RotateCcw className="h-3 w-3" />
-                  <span>Shuffle</span>
+                  <ShieldAlert className="h-4 w-4 shrink-0" />
+                  <span>Report Scam</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleVerdict(false)}
+                  className="brutal-btn flex min-h-[46px] items-center justify-center gap-1.5 bg-[#CCFF00] px-3 py-2.5 font-mono text-xs font-bold uppercase text-[#111111]"
+                >
+                  <ShieldCheck className="h-4 w-4 shrink-0" />
+                  <span>Looks Safe</span>
                 </button>
               </div>
             </div>
-
-            {/* Side-by-side Thumb Buttons */}
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => handleVerdict(true)}
-                className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-3 py-2.5 text-sm font-bold text-white shadow-sm transition active:scale-[0.97]"
-              >
-                <ShieldAlert className="h-4 w-4 shrink-0" />
-                <span>Report Scam</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleVerdict(false)}
-                className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm font-bold text-[#0E7C5B] transition active:scale-[0.97]"
-              >
-                <ShieldCheck className="h-4 w-4 shrink-0" />
-                <span>Looks Safe</span>
-              </button>
-            </div>
           </div>
-        </div>
-      )}
+        )}
 
       {feedback && activeScenario && (
         <FeedbackModal

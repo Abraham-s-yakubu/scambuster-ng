@@ -12,31 +12,32 @@ export default function DeviceFrame({
 }) {
   const isMobile = scenario.deviceType === 'mobile';
 
+  const difficultyTone =
+    scenario.difficulty === 'Easy'
+      ? 'bg-[#CCFF00] text-[#111111]'
+      : scenario.difficulty === 'Medium'
+      ? 'bg-white text-[#111111]'
+      : 'bg-[#111111] text-[#CCFF00]';
+
   return (
     <section key={scenario.id} className="animate-stage-in flex flex-col">
-      {/* Subtle Context Header */}
-      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 px-1">
-        <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white px-3 py-1 text-xs font-medium text-slate-700 shadow-sm">
+      {/* Brutalist Context Tag Row */}
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex items-center gap-2 border-2 border-[#111111] bg-white px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#111111] shadow-[2px_2px_0px_#111111]">
           {isMobile ? (
-            <Smartphone className="h-3.5 w-3.5 text-[#0E7C5B]" />
+            <Smartphone className="h-3.5 w-3.5" />
           ) : (
-            <Laptop className="h-3.5 w-3.5 text-[#0E7C5B]" />
+            <Laptop className="h-3.5 w-3.5" />
           )}
           <span>
-            {isMobile ? 'Mobile Screen' : 'Desktop Browser'} · {scenario.platform}
+            {isMobile ? 'Mobile' : 'Desktop'} · {scenario.platform}
           </span>
         </div>
 
         <span
-          className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-            scenario.difficulty === 'Easy'
-              ? 'bg-emerald-100/80 text-emerald-800'
-              : scenario.difficulty === 'Medium'
-              ? 'bg-amber-100/80 text-amber-800'
-              : 'bg-rose-100/80 text-rose-800'
-          }`}
+          className={`border-2 border-[#111111] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider shadow-[2px_2px_0px_#111111] ${difficultyTone}`}
         >
-          {scenario.difficulty} level
+          {scenario.difficulty}
         </span>
       </div>
 

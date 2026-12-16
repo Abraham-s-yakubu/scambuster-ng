@@ -265,8 +265,8 @@ export default function MobileSimulator({
 
   return (
     <div className="mx-auto w-full max-w-[350px] select-none">
-      {/* Sleek Modern Phone Chassis */}
-      <div className="relative rounded-[2.25rem] border-[5px] border-[#1F242D] bg-[#1F242D] shadow-[0_20px_45px_-15px_rgba(15,23,42,0.28)] ring-1 ring-slate-900/10 sm:rounded-[2.9rem] sm:border-[8px]">
+      {/* Brutalist-Framed Phone Chassis */}
+      <div className="relative rounded-[2.25rem] border-[4px] border-[#111111] bg-[#111111] shadow-[6px_6px_0px_#111111] sm:rounded-[2.6rem] sm:border-[6px]">
         {/* Side Hardware Buttons (hidden on narrow mobile) */}
         <div className="hidden sm:block absolute -left-[11px] top-24 h-8 w-[3px] rounded-l bg-[#333A46]" />
         <div className="hidden sm:block absolute -left-[11px] top-36 h-12 w-[3px] rounded-l bg-[#333A46]" />

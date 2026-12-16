@@ -20,81 +20,65 @@ export default function Navbar({
   scenarios,
   isFinished,
 }) {
-  const trustTone =
+  const trustBg =
     trustScore >= 75
-      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+      ? 'bg-[#CCFF00] text-[#111111]'
       : trustScore >= 45
-      ? 'bg-amber-50 text-amber-800 border-amber-200'
-      : 'bg-rose-50 text-rose-800 border-rose-200';
-
-  const trustDot =
-    trustScore >= 75
-      ? 'bg-emerald-500'
-      : trustScore >= 45
-      ? 'bg-amber-500'
-      : 'bg-rose-500';
+      ? 'bg-white text-[#111111]'
+      : 'bg-[#FF3B30] text-white';
 
   const currentStep = isFinished ? totalScenarios : currentIndex + 1;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b-2 border-[#111111] bg-white">
       <div className="mx-auto max-w-7xl px-3.5 py-2.5 sm:px-6 sm:py-3">
         <div className="flex items-center justify-between gap-2">
-          {/* Brand */}
-          <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0E7C5B] text-white shadow-sm sm:h-10 sm:w-10">
-              <ShieldCheck className="h-4 w-4 sm:h-5 sm:w-5" />
+          {/* Editorial Brutalist Brand */}
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center border-2 border-[#111111] bg-[#CCFF00] text-[#111111] shadow-[2px_2px_0px_#111111] sm:h-10 sm:w-10">
+              <ShieldCheck className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <h1 className="truncate font-display text-[15px] font-extrabold tracking-tight text-slate-900 sm:text-lg">
-                  ScamBuster <span className="text-[#0E7C5B]">NG</span>
-                </h1>
-                <span
-                  className="hidden h-2.5 w-4 shrink-0 overflow-hidden rounded-[2px] border border-slate-200 sm:inline-flex"
-                  aria-hidden="true"
-                  title="Nigeria"
-                >
-                  <span className="w-1/3 bg-[#0E7C5B]" />
-                  <span className="w-1/3 bg-white" />
-                  <span className="w-1/3 bg-[#0E7C5B]" />
+              <div className="flex items-center gap-1.5">
+                <span className="hidden font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-500 sm:inline">
+                  THE
                 </span>
+                <h1 className="truncate font-serif text-lg font-bold tracking-tight text-[#111111] sm:text-xl">
+                  ScamBuster <em className="font-semibold italic">NG</em>
+                </h1>
               </div>
-              <p className="hidden text-xs text-slate-500 sm:block">
-                Spot digital scams before you tap
+              <p className="hidden font-mono text-[10px] uppercase tracking-wider text-neutral-500 sm:block">
+                Digital Defense · Nigeria
               </p>
             </div>
           </div>
 
           {/* Right Controls */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {/* Trust Score */}
             <div
-              className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors duration-300 sm:gap-2 sm:px-3 sm:py-1.5 sm:text-xs ${trustTone}`}
+              className={`flex items-center gap-1.5 border-2 border-[#111111] px-2.5 py-1 font-mono text-[11px] font-bold shadow-[2px_2px_0px_#111111] transition-colors sm:px-3 sm:py-1.5 sm:text-xs ${trustBg}`}
             >
-              <span className={`h-2 w-2 rounded-full transition-colors ${trustDot}`} />
-              <span className="hidden sm:inline">Trust</span>
-              <span className="font-mono text-xs font-bold tabular-nums sm:text-sm">
+              <span className="hidden uppercase sm:inline">Trust</span>
+              <span className="tabular-nums">
                 {trustScore}
-                <span className="font-normal opacity-70">/100</span>
+                <span className="opacity-70">/100</span>
               </span>
             </div>
 
-            {/* Timer (Desktop inline, mobile below) */}
+            {/* Timer (Desktop inline) */}
             <div
-              className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 md:flex"
+              className="hidden items-center gap-1.5 border-2 border-[#111111] bg-[#F4F1EA] px-2.5 py-1.5 font-mono text-xs font-bold text-[#111111] md:flex"
               title="Time spent on current message"
             >
-              <Clock className="h-3.5 w-3.5 text-slate-400" />
-              <span className="font-mono font-semibold tabular-nums text-slate-800">
-                {formatTime(elapsedSeconds)}
-              </span>
+              <Clock className="h-3.5 w-3.5" />
+              <span className="tabular-nums">{formatTime(elapsedSeconds)}</span>
             </div>
 
-            {/* Progress (Desktop inline, mobile below) */}
-            <div className="hidden items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 md:flex">
-              <span className="text-xs font-semibold tabular-nums text-slate-700">
-                {currentStep} / {totalScenarios}
+            {/* Progress (Desktop inline) */}
+            <div className="hidden items-center gap-2 border-2 border-[#111111] bg-white px-2.5 py-1.5 md:flex">
+              <span className="font-mono text-xs font-bold tabular-nums text-[#111111]">
+                {currentStep}/{totalScenarios}
               </span>
               <div className="flex items-center gap-1">
                 {scenarios.map((s, idx) => {
@@ -103,12 +87,12 @@ export default function Navbar({
                   return (
                     <span
                       key={s.id}
-                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                      className={`h-2 border border-[#111111] transition-all duration-200 ${
                         active
-                          ? 'w-4 bg-[#0E7C5B]'
+                          ? 'w-4 bg-[#CCFF00]'
                           : done
-                          ? 'w-1.5 bg-emerald-400'
-                          : 'w-1.5 bg-slate-300'
+                          ? 'w-2 bg-[#111111]'
+                          : 'w-2 bg-white'
                       }`}
                     />
                   );
@@ -116,28 +100,27 @@ export default function Navbar({
               </div>
             </div>
 
-            {/* How to Play Tutorial */}
+            {/* How to Play */}
             <button
               type="button"
               onClick={onOpenTutorial}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50/60 hover:text-[#0E7C5B] active:scale-95 sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs sm:font-semibold"
+              className="brutal-btn flex h-8 w-8 items-center justify-center bg-white text-[#111111] sm:h-auto sm:w-auto sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:font-mono sm:text-xs sm:font-bold sm:uppercase"
               title="How to Play Tutorial"
               aria-label="How to Play Tutorial"
             >
-              <HelpCircle className="h-3.5 w-3.5 text-slate-500" />
-              <span className="hidden lg:inline">How to Play</span>
+              <HelpCircle className="h-3.5 w-3.5" />
+              <span className="hidden lg:inline">Tour</span>
             </button>
 
             {/* Safety Guide */}
             <button
               type="button"
               onClick={onOpenSafetyGuide}
-              className="flex h-8 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50/60 hover:text-[#0E7C5B] active:scale-95 sm:h-auto sm:px-3 sm:py-1.5"
+              className="brutal-btn flex h-8 items-center gap-1.5 bg-white px-2.5 font-mono text-[11px] font-bold uppercase text-[#111111] sm:h-auto sm:py-1.5 sm:text-xs"
               title="Nigeria Digital Safety Guide"
             >
-              <BookOpen className="h-3.5 w-3.5 text-[#0E7C5B]" />
-              <span className="hidden sm:inline">Safety Guide</span>
-              <span className="sm:hidden">Guide</span>
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>Guide</span>
             </button>
 
             {/* Analyst / Dev Mode Toggle */}
@@ -146,40 +129,25 @@ export default function Navbar({
               role="switch"
               aria-checked={analystMode}
               onClick={onToggleAnalystMode}
-              className={`flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition-all active:scale-95 sm:h-auto sm:gap-2 sm:px-3 sm:py-1.5 ${
+              className={`brutal-btn flex h-8 items-center gap-1.5 px-2.5 font-mono text-[11px] font-bold uppercase sm:h-auto sm:py-1.5 sm:text-xs ${
                 analystMode
-                  ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+                  ? 'bg-[#111111] text-[#CCFF00]'
+                  : 'bg-white text-[#111111]'
               }`}
               title="Toggle Analyst / Dev Mode"
             >
-              <Code2
-                className={`h-3.5 w-3.5 ${
-                  analystMode ? 'text-emerald-400' : 'text-slate-500'
-                }`}
-              />
-              <span className="hidden md:inline">Analyst / Dev Mode</span>
+              <Code2 className="h-3.5 w-3.5" />
+              <span className="hidden md:inline">Dev Mode</span>
               <span className="md:hidden">Dev</span>
-              <span
-                className={`hidden h-4 w-7 items-center rounded-full p-0.5 transition-colors sm:inline-flex ${
-                  analystMode ? 'bg-[#0E7C5B]' : 'bg-slate-200'
-                }`}
-              >
-                <span
-                  className={`h-3 w-3 rounded-full bg-white shadow-sm transition-transform duration-200 ${
-                    analystMode ? 'translate-x-3' : 'translate-x-0'
-                  }`}
-                />
-              </span>
             </button>
           </div>
         </div>
 
         {/* Mobile Compact Progress & Timer Strip */}
-        <div className="mt-2 flex items-center justify-between gap-3 border-t border-slate-100 pt-2 md:hidden">
+        <div className="mt-2.5 flex items-center justify-between gap-3 border-t-2 border-[#111111] pt-2 md:hidden">
           <div className="flex flex-1 items-center gap-2">
-            <span className="text-[11px] font-semibold tabular-nums text-slate-600">
-              {currentStep}/{totalScenarios}
+            <span className="font-mono text-[11px] font-bold tabular-nums text-[#111111]">
+              CASE {currentStep}/{totalScenarios}
             </span>
             <div className="flex flex-1 items-center gap-1">
               {scenarios.map((s, idx) => {
@@ -188,24 +156,34 @@ export default function Navbar({
                 return (
                   <span
                     key={s.id}
-                    className={`h-1.5 flex-1 rounded-full transition-all duration-300 ${
+                    className={`h-2 flex-1 border border-[#111111] transition-all duration-200 ${
                       active
-                        ? 'bg-[#0E7C5B]'
+                        ? 'bg-[#CCFF00]'
                         : done
-                        ? 'bg-emerald-300'
-                        : 'bg-slate-200'
+                        ? 'bg-[#111111]'
+                        : 'bg-[#F4F1EA]'
                     }`}
                   />
                 );
               })}
             </div>
           </div>
-          <div className="flex items-center gap-1 text-[11px] font-medium text-slate-600">
-            <Clock className="h-3 w-3 text-slate-400" />
-            <span className="font-mono font-semibold tabular-nums">
-              {formatTime(elapsedSeconds)}
-            </span>
+          <div className="flex items-center gap-1 font-mono text-[11px] font-bold text-[#111111]">
+            <Clock className="h-3 w-3" />
+            <span className="tabular-nums">{formatTime(elapsedSeconds)}</span>
           </div>
+        </div>
+      </div>
+
+      {/* Brutalist Acid-Lime Flash Ticker Bar (Desktop) */}
+      <div className="hidden border-t-2 border-[#111111] bg-[#CCFF00] px-6 py-1 sm:block">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 text-xs">
+          <span className="border border-[#111111] bg-white px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#111111]">
+            FLASH
+          </span>
+          <p className="truncate font-serif italic text-[#111111]">
+            Verify senders, hover or tap links to check true domains, and never share 6-digit OTPs — stay scam-proof across Nigeria.
+          </p>
         </div>
       </div>
     </header>

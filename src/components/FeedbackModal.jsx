@@ -56,82 +56,73 @@ export default function FeedbackModal({
 
   return (
     <div
-      className="animate-backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-slate-900/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="animate-backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-[#111111]/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="feedback-modal-title"
       onClick={isReviewMode ? onNext : undefined}
     >
       <div
-        className="animate-sheet-in custom-scrollbar max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-3xl"
+        className="animate-sheet-in custom-scrollbar max-h-[92vh] w-full max-w-2xl overflow-x-hidden overflow-y-auto border-2 border-[#111111] bg-white shadow-[6px_6px_0px_#111111] sm:max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Mobile Sheet Handle */}
-        <div className="flex justify-center pt-2.5 sm:hidden">
-          <div className="h-1 w-10 rounded-full bg-slate-300" />
+        <div className="flex justify-center border-b border-[#111111]/10 bg-[#F4F1EA] py-2 sm:hidden">
+          <div className="h-1 w-10 bg-[#111111]" />
         </div>
+
         {/* Header */}
         <div
-          className={`flex items-start justify-between gap-4 border-b px-6 py-5 ${
-            isCorrect
-              ? 'border-emerald-100 bg-emerald-50/80'
-              : 'border-rose-100 bg-rose-50/80'
+          className={`flex items-start justify-between gap-4 border-b-2 border-[#111111] px-4 py-4 sm:px-6 sm:py-5 ${
+            isCorrect ? 'bg-[#CCFF00]' : 'bg-[#FF3B30] text-white'
           }`}
         >
-          <div className="flex items-start gap-3.5">
+          <div className="flex min-w-0 items-start gap-3">
             <div
-              className={`mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white shadow-sm ${
-                isCorrect ? 'bg-[#0E7C5B]' : 'bg-rose-600'
+              className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center border-2 border-[#111111] shadow-[2px_2px_0px_#111111] ${
+                isCorrect
+                  ? 'bg-white text-[#111111]'
+                  : 'bg-[#111111] text-white'
               }`}
             >
               {isCorrect ? (
-                <ShieldCheck className="h-6 w-6" />
+                <ShieldCheck className="h-5 w-5" />
               ) : (
-                <ShieldAlert className="h-6 w-6" />
+                <ShieldAlert className="h-5 w-5" />
               )}
             </div>
-            <div>
+            <div className="min-w-0">
               {scenario.category && (
-                <span className="mb-1 inline-block rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200/80">
+                <span className="mb-1 inline-block border border-[#111111] bg-white px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#111111]">
                   {scenario.category}
                 </span>
               )}
               <h2
                 id="feedback-modal-title"
-                className="font-display text-lg font-extrabold text-slate-900 sm:text-xl"
+                className={`font-serif text-lg font-bold sm:text-xl ${
+                  isCorrect ? 'text-[#111111]' : 'text-white'
+                }`}
               >
                 {headline}
               </h2>
-              <p className="mt-0.5 text-xs text-slate-600">
-                Your answer:{' '}
-                <span className="font-semibold text-slate-900">
-                  {userSaidScam ? 'Report as Scam' : 'Looks Safe'}
-                </span>{' '}
-                · Reality:{' '}
-                <span
-                  className={`font-semibold ${
-                    scenario.isScam ? 'text-rose-700' : 'text-[#0E7C5B]'
-                  }`}
-                >
-                  {scenario.isScam ? 'Digital Scam' : 'Genuine Message'}
-                </span>
+              <p
+                className={`mt-0.5 font-mono text-[11px] ${
+                  isCorrect ? 'text-[#111111]/80' : 'text-white/90'
+                }`}
+              >
+                YOU: {userSaidScam ? 'SCAM' : 'SAFE'} · REALITY:{' '}
+                {scenario.isScam ? 'DIGITAL SCAM' : 'GENUINE'}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {!isReviewMode && typeof scoreDelta === 'number' && (
-              <div
-                className={`shrink-0 rounded-2xl border px-3.5 py-1.5 text-center ${
-                  scoreDelta >= 0
-                    ? 'border-emerald-200 bg-white text-[#0E7C5B]'
-                    : 'border-rose-200 bg-white text-rose-700'
-                }`}
-              >
-                <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+              <div className="border-2 border-[#111111] bg-white px-3 py-1 text-center text-[#111111] shadow-[2px_2px_0px_#111111]">
+                <div className="font-mono text-[9px] font-bold uppercase tracking-wider text-neutral-500">
                   Trust
                 </div>
-                <div className="font-mono text-base font-extrabold">
+                <div className="font-mono text-sm font-bold">
                   {scoreDelta >= 0 ? `+${scoreDelta}` : scoreDelta}
                 </div>
               </div>
@@ -141,53 +132,53 @@ export default function FeedbackModal({
               <button
                 type="button"
                 onClick={onNext}
-                className="rounded-xl p-1.5 text-slate-500 transition hover:bg-white hover:text-slate-900"
+                className="border-2 border-[#111111] bg-white p-1.5 text-[#111111] shadow-[2px_2px_0px_#111111]"
                 aria-label="Close case review"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             )}
           </div>
         </div>
 
         {/* Content */}
-        <div className="space-y-5 p-6">
+        <div className="space-y-4 p-4 sm:space-y-5 sm:p-6">
           {/* Plain-English Explanation */}
-          <div className="rounded-2xl border border-slate-200/80 bg-[#FAFAFA] p-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#0E7C5B]">
-              Why this matters
+          <div className="border-2 border-[#111111] bg-[#F4F1EA] p-4">
+            <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#111111]">
+              Why This Matters
             </h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-slate-700">
+            <p className="mt-1.5 text-sm leading-relaxed text-[#111111]">
               {scenario.citizenExplanation}
             </p>
           </div>
 
-          {/* Red Flags Checklist (for scams) */}
+          {/* Red Flags Checklist */}
           {scenario.isScam && totalPossibleFlags > 0 && (
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-4">
-              <div className="flex items-center justify-between">
-                <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
-                  <Flag className="h-3.5 w-3.5 text-rose-600" />
-                  Clues inside this message
+            <div className="border-2 border-[#111111] bg-white p-4">
+              <div className="flex items-center justify-between border-b border-[#111111]/20 pb-2.5">
+                <h3 className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#111111]">
+                  <Flag className="h-3.5 w-3.5 text-[#FF3B30]" />
+                  Clues Inside Message
                 </h3>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
-                  {totalSpotted} of {totalPossibleFlags} flagged
+                <span className="border border-[#111111] bg-[#CCFF00] px-2 py-0.5 font-mono text-[11px] font-bold text-[#111111]">
+                  {totalSpotted}/{totalPossibleFlags} FLAGGED
                 </span>
               </div>
 
               <ul className="mt-3 space-y-2">
                 {scenario.senderIsRedFlag && (
-                  <li className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3 text-xs">
+                  <li className="flex items-start gap-2.5 border border-[#111111]/30 bg-[#F4F1EA] p-3 text-xs">
                     {senderFlagged ? (
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0E7C5B]" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#111111]" />
                     ) : (
-                      <Circle className="mt-0.5 h-4 w-4 shrink-0 text-slate-300" />
+                      <Circle className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400" />
                     )}
-                    <div>
-                      <span className="font-semibold text-slate-900">
+                    <div className="min-w-0">
+                      <span className="font-bold text-[#111111]">
                         Suspicious sender / domain:{' '}
                       </span>
-                      <span className="font-mono text-rose-700">
+                      <span className="break-all font-mono text-[#FF3B30]">
                         {scenario.browserUrl && scenario.platform === 'Web Portal'
                           ? scenario.browserUrl
                           : scenario.sender}
@@ -201,24 +192,24 @@ export default function FeedbackModal({
                   return (
                     <li
                       key={part.id}
-                      className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3 text-xs"
+                      className="flex items-start gap-2.5 border border-[#111111]/30 bg-[#F4F1EA] p-3 text-xs"
                     >
                       {spotted ? (
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0E7C5B]" />
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#111111]" />
                       ) : (
-                        <Circle className="mt-0.5 h-4 w-4 shrink-0 text-slate-300" />
+                        <Circle className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400" />
                       )}
-                      <div>
-                        <p className="font-semibold text-slate-900">
+                      <div className="min-w-0">
+                        <p className="break-words font-bold text-[#111111]">
                           “{part.text.trim()}”
                         </p>
                         {part.isLink && part.trueUrl && (
-                          <p className="mt-1 font-mono text-[11px] text-amber-700">
+                          <p className="mt-1 break-all font-mono text-[11px] text-[#111111] underline">
                             Real link: {part.trueUrl}
                           </p>
                         )}
                         {part.hint && (
-                          <p className="mt-1 text-slate-600">{part.hint}</p>
+                          <p className="mt-1 text-neutral-700">{part.hint}</p>
                         )}
                       </div>
                     </li>
@@ -228,20 +219,20 @@ export default function FeedbackModal({
             </div>
           )}
 
-          {/* Safe Signals Checklist (for legitimate messages) */}
+          {/* Safe Signals Checklist */}
           {!scenario.isScam && scenario.safeSignals?.length > 0 && (
-            <div className="rounded-2xl border border-emerald-200/70 bg-emerald-50/40 p-4">
-              <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0E7C5B]">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                Signs this message is authentic
+            <div className="border-2 border-[#111111] bg-[#CCFF00]/25 p-4">
+              <h3 className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#111111]">
+                <ShieldCheck className="h-4 w-4" />
+                Signs This Message Is Authentic
               </h3>
               <ul className="mt-3 space-y-2">
                 {scenario.safeSignals.map((signal) => (
                   <li
                     key={signal}
-                    className="flex items-start gap-2.5 rounded-xl bg-white p-3 text-xs text-slate-700 shadow-sm"
+                    className="flex items-start gap-2.5 border border-[#111111] bg-white p-3 text-xs text-[#111111]"
                   >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0E7C5B]" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#111111]" />
                     <span>{signal}</span>
                   </li>
                 ))}
@@ -254,16 +245,16 @@ export default function FeedbackModal({
             <button
               type="button"
               onClick={() => setShowForensics((prev) => !prev)}
-              className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+              className="flex w-full items-center justify-between border-2 border-[#111111] bg-[#F4F1EA] px-4 py-2.5 font-mono text-xs font-bold uppercase text-[#111111] transition hover:bg-[#CCFF00]/40"
             >
               <span className="flex items-center gap-2">
-                <Code2 className="h-4 w-4 text-slate-600" />
-                Developer & Analyst Breakdown (SPF, DKIM, Code Fix)
+                <Code2 className="h-4 w-4" />
+                Analyst & Dev Forensics
               </span>
               {showForensics ? (
-                <ChevronUp className="h-4 w-4 text-slate-500" />
+                <ChevronUp className="h-4 w-4" />
               ) : (
-                <ChevronDown className="h-4 w-4 text-slate-500" />
+                <ChevronDown className="h-4 w-4" />
               )}
             </button>
 
@@ -276,11 +267,11 @@ export default function FeedbackModal({
         </div>
 
         {/* Footer */}
-        <div className="safe-bottom flex items-center justify-end border-t border-slate-100 bg-slate-50/70 px-6 pt-3.5 sm:py-4">
+        <div className="safe-bottom flex items-center justify-end border-t-2 border-[#111111] bg-[#F4F1EA] px-4 pt-3.5 sm:px-6 sm:py-4">
           <button
             type="button"
             onClick={onNext}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0E7C5B] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0B664B] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/40 sm:w-auto sm:py-2.5"
+            className="brutal-btn inline-flex w-full items-center justify-center gap-2 bg-[#CCFF00] px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-[#111111] sm:w-auto sm:py-2.5"
           >
             <span>
               {isReviewMode

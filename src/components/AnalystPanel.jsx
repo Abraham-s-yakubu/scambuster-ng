@@ -15,14 +15,14 @@ function AuthBadge({ label, value }) {
   const isFail = normalized === 'FAIL';
 
   const style = isPass
-    ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+    ? 'bg-[#CCFF00] text-[#111111]'
     : isFail
-    ? 'border-rose-200 bg-rose-50 text-rose-800'
-    : 'border-amber-200 bg-amber-50 text-amber-800';
+    ? 'bg-[#FF3B30] text-white'
+    : 'bg-[#F4F1EA] text-[#111111]';
 
   return (
-    <div className={`rounded-xl border px-3 py-2 ${style}`}>
-      <div className="text-[10px] font-semibold uppercase tracking-wider opacity-75">
+    <div className={`border-2 border-[#111111] px-2.5 py-2 ${style}`}>
+      <div className="font-mono text-[10px] font-bold uppercase tracking-wider opacity-75">
         {label}
       </div>
       <div className="mt-0.5 font-mono text-xs font-bold">{value}</div>
@@ -45,29 +45,27 @@ export default function AnalystPanel({ analystData, compact = false }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      // Clipboard may be unavailable in restricted contexts
+      // Clipboard may be unavailable
     }
   };
 
   return (
     <div
-      className={`rounded-2xl border border-slate-200/90 bg-white text-slate-900 shadow-sm ${
+      className={`border-2 border-[#111111] bg-white text-[#111111] shadow-[4px_4px_0px_#111111] ${
         compact ? 'p-4' : 'p-5'
       }`}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+      <div className="flex items-center justify-between gap-2 border-b-2 border-[#111111] pb-3">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900 text-white">
+          <div className="flex h-7 w-7 items-center justify-center border-2 border-[#111111] bg-[#111111] text-[#CCFF00]">
             <Code2 className="h-4 w-4" />
           </div>
-          <div>
-            <h3 className="font-display text-sm font-bold text-slate-900">
-              Analyst & Dev Inspector
-            </h3>
-          </div>
+          <h3 className="font-serif text-base font-bold text-[#111111]">
+            Analyst & <em className="italic">Dev</em> Telemetry
+          </h3>
         </div>
-        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] font-medium text-slate-600">
-          Telemetry
+        <span className="border border-[#111111] bg-[#CCFF00] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#111111]">
+          FORENSICS
         </span>
       </div>
 
@@ -79,19 +77,25 @@ export default function AnalystPanel({ analystData, compact = false }) {
       </div>
 
       {/* Domain Age & Vector */}
-      <div className="mt-3 space-y-2 rounded-xl border border-slate-200/80 bg-slate-50 p-3 text-xs">
+      <div className="mt-3 space-y-2 border-2 border-dashed border-[#111111]/40 bg-[#F4F1EA] p-3 text-xs">
         <div className="flex items-start gap-2">
-          <Calendar className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
-          <div>
-            <span className="font-semibold text-slate-600">Domain Age: </span>
-            <span className="font-mono text-slate-900">{analystData.domainAge}</span>
+          <Calendar className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#111111]" />
+          <div className="min-w-0">
+            <span className="font-mono text-[11px] font-bold uppercase text-neutral-600">
+              Domain Age:{' '}
+            </span>
+            <span className="break-words font-mono text-[#111111]">
+              {analystData.domainAge}
+            </span>
           </div>
         </div>
         <div className="flex items-start gap-2">
-          <Bug className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
-          <div>
-            <span className="font-semibold text-slate-600">Issue: </span>
-            <span className="text-slate-800">{analystData.vulnerability}</span>
+          <Bug className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF3B30]" />
+          <div className="min-w-0">
+            <span className="font-mono text-[11px] font-bold uppercase text-neutral-600">
+              Vector:{' '}
+            </span>
+            <span className="text-[#111111]">{analystData.vulnerability}</span>
           </div>
         </div>
       </div>
@@ -99,14 +103,14 @@ export default function AnalystPanel({ analystData, compact = false }) {
       {/* Code Comparison */}
       <div className="mt-4">
         <div className="flex items-center justify-between gap-2">
-          <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs">
+          <div className="inline-flex border-2 border-[#111111] bg-[#F4F1EA]">
             <button
               type="button"
               onClick={() => setCodeTab('vulnerable')}
-              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 font-semibold transition ${
+              className={`flex items-center gap-1.5 px-2.5 py-1 font-mono text-[11px] font-bold uppercase transition ${
                 codeTab === 'vulnerable'
-                  ? 'bg-white text-rose-700 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#FF3B30] text-white'
+                  : 'text-[#111111] hover:bg-white'
               }`}
             >
               <ShieldAlert className="h-3.5 w-3.5" />
@@ -115,10 +119,10 @@ export default function AnalystPanel({ analystData, compact = false }) {
             <button
               type="button"
               onClick={() => setCodeTab('patched')}
-              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 font-semibold transition ${
+              className={`flex items-center gap-1.5 border-l-2 border-[#111111] px-2.5 py-1 font-mono text-[11px] font-bold uppercase transition ${
                 codeTab === 'patched'
-                  ? 'bg-white text-emerald-700 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#CCFF00] text-[#111111]'
+                  : 'text-[#111111] hover:bg-white'
               }`}
             >
               <ShieldCheck className="h-3.5 w-3.5" />
@@ -129,11 +133,11 @@ export default function AnalystPanel({ analystData, compact = false }) {
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 transition hover:bg-slate-50"
+            className="brutal-btn inline-flex items-center gap-1 bg-white px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-[#111111]"
           >
             {copied ? (
               <>
-                <Check className="h-3 w-3 text-emerald-600" />
+                <Check className="h-3 w-3" />
                 Copied
               </>
             ) : (
@@ -145,8 +149,8 @@ export default function AnalystPanel({ analystData, compact = false }) {
           </button>
         </div>
 
-        <div className="mt-2 overflow-x-auto rounded-xl bg-[#161B22] p-3.5 shadow-inner">
-          <pre className="font-mono text-[11.5px] leading-relaxed text-slate-100">
+        <div className="mt-2 overflow-x-auto border-2 border-[#111111] bg-[#111111] p-3.5">
+          <pre className="font-mono text-[11.5px] leading-relaxed text-[#F4F1EA]">
             <code>{activeCode}</code>
           </pre>
         </div>
