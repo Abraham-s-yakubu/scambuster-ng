@@ -42,7 +42,7 @@ export default function PCSimulator({
                 setHoveredUrl(part.trueUrl || part.text);
                 onTogglePart(part.id);
               }}
-              className={`inline text-left font-medium underline decoration-2 underline-offset-2 transition ${
+              className={`inline break-all text-left font-medium underline decoration-2 underline-offset-2 transition ${
                 isFlagged
                   ? 'rounded bg-rose-100 px-1.5 py-0.5 text-rose-800 decoration-rose-500 ring-1 ring-rose-400'
                   : 'rounded px-0.5 text-blue-600 decoration-blue-500/60 hover:bg-blue-50'
@@ -107,12 +107,12 @@ export default function PCSimulator({
         </div>
 
         {/* Address Bar (clickable in Web Portal mode to flag suspicious domain) */}
-        <div className="flex items-center gap-2.5 border-b border-slate-200 bg-white px-4 py-2">
-          <RotateCw className="h-3.5 w-3.5 text-slate-400" />
+        <div className="flex min-w-0 items-center gap-2 border-b border-slate-200 bg-white px-3 py-2 sm:gap-2.5 sm:px-4">
+          <RotateCw className="h-3.5 w-3.5 shrink-0 text-slate-400" />
           <button
             type="button"
             onClick={isPortal ? onToggleSender : undefined}
-            className={`flex flex-1 items-center gap-2 rounded-full px-3.5 py-1.5 text-left text-xs transition ${
+            className={`flex min-w-0 flex-1 items-center gap-2 rounded-full px-3 py-1.5 text-left text-xs transition sm:px-3.5 ${
               isPortal && senderFlagged
                 ? 'bg-rose-50 text-rose-900 ring-1 ring-rose-400'
                 : isPortal

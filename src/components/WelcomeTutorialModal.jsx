@@ -49,9 +49,11 @@ const STEPS = [
             <Flag className="h-3 w-3 text-rose-600" />
           </span>
         </div>
-        <div className="flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2 font-mono text-[11px] text-amber-300">
+        <div className="flex min-w-0 items-center gap-2 overflow-hidden rounded-xl bg-slate-900 px-3 py-2 font-mono text-[11px] text-amber-300">
           <Link2 className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">Real URL: http://opay-nin-update-ng.net/login</span>
+          <span className="min-w-0 flex-1 break-all">
+            Real URL: http://opay-nin-update-ng.net/login
+          </span>
         </div>
       </div>
     ),
@@ -109,7 +111,7 @@ export default function WelcomeTutorialModal({ onClose }) {
       onClick={onClose}
     >
       <div
-        className="animate-sheet-in custom-scrollbar max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:rounded-3xl"
+        className="animate-sheet-in custom-scrollbar max-h-[92vh] w-full max-w-lg overflow-x-hidden overflow-y-auto rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Mobile Sheet Handle */}
@@ -118,7 +120,7 @@ export default function WelcomeTutorialModal({ onClose }) {
         </div>
 
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 pb-4 pt-4 sm:pt-5">
+        <div className="flex items-center justify-between border-b border-slate-100 px-4 pb-3.5 pt-3.5 sm:px-6 sm:pb-4 sm:pt-5">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0E7C5B] text-white">
               <ShieldCheck className="h-4 w-4" />
@@ -138,7 +140,7 @@ export default function WelcomeTutorialModal({ onClose }) {
         </div>
 
         {/* Step Body */}
-        <div key={stepIndex} className="animate-stage-in space-y-4 p-6">
+        <div key={stepIndex} className="animate-stage-in space-y-4 p-4 sm:p-6">
           <div className="flex items-center gap-3">
             <div
               className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${current.accentBg}`}
@@ -183,7 +185,7 @@ export default function WelcomeTutorialModal({ onClose }) {
         </div>
 
         {/* Footer Controls */}
-        <div className="safe-bottom flex items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-6 pt-3.5 sm:py-4">
+        <div className="safe-bottom flex items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-4 pt-3.5 sm:px-6 sm:py-4">
           {isFirst ? (
             <button
               type="button"

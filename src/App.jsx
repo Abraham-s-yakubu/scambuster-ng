@@ -286,7 +286,7 @@ export default function App() {
   };
 
   return (
-    <div className="studio-canvas flex min-h-screen flex-col text-slate-900">
+    <div className="studio-canvas flex min-h-screen flex-col overflow-x-hidden text-slate-900">
       <Navbar
         trustScore={trustScore}
         elapsedSeconds={elapsedSeconds}
@@ -526,7 +526,7 @@ export default function App() {
           /* Active Workspace */
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
             {/* Simulator Stage */}
-            <div className="lg:col-span-7 xl:col-span-8">
+            <div className="min-w-0 lg:col-span-7 xl:col-span-8">
               <DeviceFrame
                 scenario={activeScenario}
                 flaggedParts={flaggedParts}
@@ -537,7 +537,7 @@ export default function App() {
             </div>
 
             {/* Friendly Decision & Tips Sidebar (Desktop primary, Analyst/Hint on Mobile) */}
-            <aside className="space-y-4 lg:col-span-5 xl:col-span-4">
+            <aside className="min-w-0 space-y-4 lg:col-span-5 xl:col-span-4">
               {/* Mobile-only Hint Banner if toggled from bottom bar */}
               {showHint && activeScenario.quickHint && (
                 <div className="animate-slide-up flex items-start gap-2 rounded-2xl border border-amber-200/80 bg-amber-50/90 p-3.5 text-xs leading-relaxed text-amber-900 shadow-sm lg:hidden">

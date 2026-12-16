@@ -41,17 +41,17 @@ export default function Navbar({
       <div className="mx-auto max-w-7xl px-3.5 py-2.5 sm:px-6 sm:py-3">
         <div className="flex items-center justify-between gap-2">
           {/* Brand */}
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0E7C5B] text-white shadow-sm sm:h-10 sm:w-10">
-              <ShieldCheck className="h-5 w-5" />
+          <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0E7C5B] text-white shadow-sm sm:h-10 sm:w-10">
+              <ShieldCheck className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <h1 className="font-display text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
+                <h1 className="truncate font-display text-[15px] font-extrabold tracking-tight text-slate-900 sm:text-lg">
                   ScamBuster <span className="text-[#0E7C5B]">NG</span>
                 </h1>
                 <span
-                  className="inline-flex h-2.5 w-4 overflow-hidden rounded-[2px] border border-slate-200"
+                  className="hidden h-2.5 w-4 shrink-0 overflow-hidden rounded-[2px] border border-slate-200 sm:inline-flex"
                   aria-hidden="true"
                   title="Nigeria"
                 >
@@ -67,7 +67,7 @@ export default function Navbar({
           </div>
 
           {/* Right Controls */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             {/* Trust Score */}
             <div
               className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors duration-300 sm:gap-2 sm:px-3 sm:py-1.5 sm:text-xs ${trustTone}`}

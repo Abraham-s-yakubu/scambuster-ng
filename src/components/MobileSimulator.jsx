@@ -209,7 +209,7 @@ export default function MobileSimulator({
                 setInspectedUrl(part.trueUrl || part.text);
                 onTogglePart(part.id);
               }}
-              className={`inline text-left font-medium underline decoration-2 underline-offset-2 transition active:scale-[0.99] ${
+              className={`inline break-all text-left font-medium underline decoration-2 underline-offset-2 transition active:scale-[0.99] ${
                 isFlagged
                   ? 'rounded bg-rose-100 px-1 text-rose-800 decoration-rose-500 ring-1 ring-rose-400'
                   : 'rounded px-0.5 text-[#026AA2] decoration-[#026AA2]/60 hover:bg-sky-50'
