@@ -32,10 +32,20 @@ import DeviceFrame from './components/DeviceFrame';
 import FeedbackModal from './components/FeedbackModal';
 import AnalystPanel from './components/AnalystPanel';
 import SafetyGuideModal from './components/SafetyGuideModal';
+import WelcomeTutorialModal from './components/WelcomeTutorialModal';
 
 const INITIAL_TRUST_SCORE = 50;
 const DEFAULT_ROUND_SIZE = 6;
 const STORAGE_KEY = 'scambuster_ng_stats_v1';
+const TUTORIAL_KEY = 'scambuster_ng_tutorial_seen_v1';
+
+function hasSeenTutorial() {
+  try {
+    return localStorage.getItem(TUTORIAL_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 function loadSavedStats() {
   try {
@@ -82,6 +92,7 @@ export default function App() {
   const [totalSeconds, setTotalSeconds] = useState(0);
   const [analystMode, setAnalystMode] = useState(false);
   const [showSafetyGuide, setShowSafetyGuide] = useState(false);
+  const [showTutorial, setShowTutorial] = useState(() => !hasSeenTutorial());
   const [showHint, setShowHint] = useState(false);
 
   const [flaggedParts, setFlaggedParts] = useState([]);
@@ -95,13 +106,22 @@ export default function App() {
 
   const activeScenario = sessionDeck[currentIndex];
 
+  const handleCloseTutorial = () => {
+    setShowTutorial(false);
+    try {
+      localStorage.setItem(TUTORIAL_KEY, '1');
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
   useEffect(() => {
-    if (feedback || isFinished || showSafetyGuide) return undefined;
+    if (feedback || isFinished || showSafetyGuide || showTutorial) return undefined;
     const interval = setInterval(() => {
       setElapsedSeconds((prev) => prev + 1);
     }, 1000);
     return () => clearInterval(interval);
-  }, [feedback, isFinished, showSafetyGuide]);
+  }, [feedback, isFinished, showSafetyGuide, showTutorial]);
 
   const handleTogglePart = (partId) => {
     setFlaggedParts((prev) =>
@@ -275,6 +295,7 @@ export default function App() {
         analystMode={analystMode}
         onToggleAnalystMode={() => setAnalystMode((prev) => !prev)}
         onOpenSafetyGuide={() => setShowSafetyGuide(true)}
+        onOpenTutorial={() => setShowTutorial(true)}
         completedIds={completedIds}
         scenarios={sessionDeck}
         isFinished={isFinished}
@@ -655,7 +676,11 @@ export default function App() {
       </main>
 
       {/* Sticky Mobile Thumb-Zone Action Bar */}
-      {!isFinished && !feedback && !showSafetyGuide && activeScenario && (
+      {!isFinished &&
+        !feedback &&
+        !showSafetyGuide &&
+        !showTutorial &&
+        activeScenario && (
         <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/90 bg-white/95 px-3.5 pt-2.5 shadow-[0_-10px_30px_-10px_rgba(15,23,42,0.14)] backdrop-blur-md lg:hidden">
           <div className="mx-auto max-w-lg">
             {/* Micro utility row */}
@@ -767,6 +792,10 @@ export default function App() {
 
       {showSafetyGuide && (
         <SafetyGuideModal onClose={() => setShowSafetyGuide(false)} />
+      )}
+
+      {showTutorial && (
+        <WelcomeTutorialModal onClose={handleCloseTutorial} />
       )}
     </div>
   );

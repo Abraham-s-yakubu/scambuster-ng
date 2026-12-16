@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Clock, Code2, BookOpen } from 'lucide-react';
+import { ShieldCheck, Clock, Code2, BookOpen, HelpCircle } from 'lucide-react';
 
 function formatTime(totalSeconds) {
   const mins = Math.floor(totalSeconds / 60);
@@ -15,6 +15,7 @@ export default function Navbar({
   analystMode,
   onToggleAnalystMode,
   onOpenSafetyGuide,
+  onOpenTutorial,
   completedIds,
   scenarios,
   isFinished,
@@ -114,6 +115,18 @@ export default function Navbar({
                 })}
               </div>
             </div>
+
+            {/* How to Play Tutorial */}
+            <button
+              type="button"
+              onClick={onOpenTutorial}
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50/60 hover:text-[#0E7C5B] active:scale-95 sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs sm:font-semibold"
+              title="How to Play Tutorial"
+              aria-label="How to Play Tutorial"
+            >
+              <HelpCircle className="h-3.5 w-3.5 text-slate-500" />
+              <span className="hidden lg:inline">How to Play</span>
+            </button>
 
             {/* Safety Guide */}
             <button
