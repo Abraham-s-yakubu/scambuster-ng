@@ -1,0 +1,771 @@
+[
+  {
+    "id": "scenario_01",
+    "deviceType": "mobile",
+    "platform": "SMS",
+    "difficulty": "Easy",
+    "category": "Bank / Fintech Phishing",
+    "sender": "+234 803 111 2222",
+    "senderName": "+234 803 111 2222",
+    "senderIsRedFlag": true,
+    "timestamp": "11:18 AM",
+    "subject": null,
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "URGENT ALERT: ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Artificial panic and urgency designed to rush you into acting without verifying."
+      },
+      {
+        "id": "p2",
+        "text": "Dear customer, your OPay account will be suspended in 2 hours due to an NIN mismatch. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Fintechs like OPay never threaten a 2-hour account shutdown via a random personal SMS."
+      },
+      {
+        "id": "p3",
+        "text": "Verify immediately here: ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p4",
+        "text": "https://opay.ng/nin-verify",
+        "isRedFlag": true,
+        "isLink": true,
+        "trueUrl": "http://opay-nin-update-ng.net/login",
+        "hint": "The underlying destination uses an unencrypted HTTP lookalike .net domain, not official opayweb.com / opay.ng."
+      }
+    ],
+    "citizenExplanation": "This is a classic phishing SMS. Legitimate Nigerian banks and fintechs like OPay send alerts from verified alphanumeric Sender IDs (e.g., 'OPay'), never from a personal 11-digit phone number like +234 803 111 2222. It also uses a fake 2-hour NIN suspension threat and hides an unofficial HTTP '.net' domain (opay-nin-update-ng.net) built to steal your login PIN and OTP.",
+    "quickHint": "Look at the sender's phone number and hover or tap the link to check where it actually leads.",
+    "analystData": {
+      "spf": "N/A (SMS)",
+      "dkim": "UNVERIFIED",
+      "dmarc": "FAIL",
+      "domainAge": "Registered 2 days ago",
+      "vulnerability": "SMS Smishing / Credential Harvesting & Lookalike Domain",
+      "vulnerableCode": "// Vulnerable: trusts display text or partial substring match\nfunction isOfficialOpayUrl(url) {\n  return url.includes('opay'); // Matches opay-nin-update-ng.net!\n}",
+      "patchedCode": "// Patched: strict HTTPS protocol & exact hostname allowlist\nfunction isOfficialOpayUrl(rawUrl) {\n  const parsed = new URL(rawUrl);\n  const allowed = ['opayweb.com', 'www.opayweb.com', 'opay.ng'];\n  return parsed.protocol === 'https:' && allowed.includes(parsed.hostname);\n}"
+    }
+  },
+  {
+    "id": "scenario_02",
+    "deviceType": "mobile",
+    "platform": "WhatsApp",
+    "difficulty": "Easy",
+    "category": "Job & Task Scam",
+    "sender": "+234 912 448 7701",
+    "senderName": "Blessing (Remote Tasks)",
+    "senderIsRedFlag": true,
+    "forwarded": true,
+    "timestamp": "12:04 PM",
+    "subject": null,
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Earn ₦25,000 daily just by liking TikTok & YouTube videos from your phone! ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Unrealistic daily pay for trivial social-media clicks is the hallmark of 'task scam' rings."
+      },
+      {
+        "id": "p2",
+        "text": "Instant payout to your OPay, PalmPay, or bank account. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "To unlock your ₦5,000 welcome bonus, forward this message to 5 WhatsApp groups now and register here: ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Forcing you to forward to 5 WhatsApp groups spreads their scam link through your personal trust."
+      },
+      {
+        "id": "p4",
+        "text": "https://ng-creator-tasks.com/join",
+        "isRedFlag": true,
+        "isLink": true,
+        "trueUrl": "http://taskpay-ng-bonus.xyz/register",
+        "hint": "Redirects to a newly registered .xyz site that collects personal info and later demands 'VIP upgrade deposits'."
+      }
+    ],
+    "citizenExplanation": "This is a WhatsApp 'Task / Side-Hustle' scam. Nobody pays ₦25,000 daily simply to like videos. Asking you to 'forward to 5 WhatsApp groups' helps scammers spread their trap to your contacts. Once you sign up on the .xyz site, they typically pay ₦500 once to build false trust, then demand a ₦15,000–₦50,000 'VIP deposit' before vanishing.",
+    "quickHint": "Check the daily payout promise, the forwarding requirement, and the true destination of the registration link.",
+    "analystData": {
+      "spf": "N/A (WA E2EE)",
+      "dkim": "NONE",
+      "dmarc": "FAIL",
+      "domainAge": "Registered 5 days ago (.xyz)",
+      "vulnerability": "Viral Social Engineering / Advance-Fee Task Fraud",
+      "vulnerableCode": "# Vulnerable: accepts unverified redirect target from query param\ndef redirect_user(request):\n    next_url = request.GET.get('next')\n    return HttpResponseRedirect(next_url)",
+      "patchedCode": "# Patched: validate redirect target against relative paths only\nfrom urllib.parse import urlparse\ndef redirect_user(request):\n    next_url = request.GET.get('next', '/')\n    if urlparse(next_url).netloc != '':\n        return HttpResponseBadRequest('Untrusted redirect blocked')\n    return HttpResponseRedirect(next_url)"
+    }
+  },
+  {
+    "id": "scenario_03",
+    "deviceType": "pc",
+    "platform": "Email",
+    "difficulty": "Medium",
+    "category": "Fake Government Grant",
+    "sender": "CBN Empowerment Desk <cbn.grant.disbursement@gmail.com>",
+    "senderIsRedFlag": true,
+    "timestamp": "Today, 9:41 AM",
+    "subject": "FINAL NOTICE: Claim Your ₦500,000 CBN MSME Relief Grant Today",
+    "browserUrl": "https://webmail.naijamail.ng/inbox/msg-88412",
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Congratulations Beneficiary, Your business has been shortlisted for the Federal Government ₦500,000 CBN MSME Relief Grant. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "You must submit your BVN, bank account details, and ATM card PIN/CVV within 4 hours or your slot will be forfeited. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "No government agency or bank ever asks for your ATM card PIN or CVV via email."
+      },
+      {
+        "id": "p3",
+        "text": "Complete verification on the official portal: ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p4",
+        "text": "https://portal.cbn.gov.ng/msme-grant",
+        "isRedFlag": true,
+        "isLink": true,
+        "trueUrl": "http://cbn-gov-ng-relief.com/bvn-harvest",
+        "hint": "Hovering shows the real link goes to cbn-gov-ng-relief.com instead of an official .gov.ng domain."
+      },
+      {
+        "id": "p5",
+        "text": " Note: A ₦3,500 processing fee is required to release funds.",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Genuine government grants never demand an upfront 'processing fee' from beneficiaries."
+      }
+    ],
+    "citizenExplanation": "This email impersonates the Central Bank of Nigeria (CBN). Notice three major warning signs: (1) Official CBN emails end in '@cbn.gov.ng', never '@gmail.com'. (2) Hovering over the link reveals 'cbn-gov-ng-relief.com' in the bottom-left status bar, not '.gov.ng'. (3) Demanding your ATM card PIN/CVV and a ₦3,500 upfront fee is a classic identity-theft and advance-fee trap.",
+    "quickHint": "Inspect the sender's email domain after the '@' and hover over the portal link to check the bottom-left bar.",
+    "analystData": {
+      "spf": "FAIL",
+      "dkim": "NONE",
+      "dmarc": "FAIL",
+      "domainAge": "Registered 3 days ago",
+      "vulnerability": "Display-Name Spoofing & Typosquatted Phishing Portal",
+      "vulnerableCode": "# Vulnerable: checks display name or loose substring\ndef is_gov_sender(sender_header: str) -> bool:\n    return 'cbn' in sender_header.lower() and '.ng' in sender_header.lower()",
+      "patchedCode": "# Patched: verify DMARC pass and exact authenticated .gov.ng domain\nimport email.utils\ndef is_gov_sender(sender_header: str, dmarc_passed: bool) -> bool:\n    _, addr = email.utils.parseaddr(sender_header)\n    domain = addr.split('@')[-1].lower()\n    return dmarc_passed and domain == 'cbn.gov.ng'"
+    }
+  },
+  {
+    "id": "scenario_04",
+    "deviceType": "pc",
+    "platform": "Email",
+    "difficulty": "Medium",
+    "category": "Verified Bank Alert",
+    "sender": "GTBank GeNS <gens@gtbank.com>",
+    "senderIsRedFlag": false,
+    "timestamp": "Today, 12:30 PM",
+    "subject": "GeNS Transaction Alert [Debit: ₦14,500.00] - Acc: ******4821",
+    "browserUrl": "https://webmail.naijamail.ng/inbox/msg-88419",
+    "isScam": false,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Dear Valued Customer, This is to notify you of a debit transaction on your Guaranty Trust Bank account. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Amount: ₦14,500.00 | Account: ******4821 | Remarks: NIP/EKEDC PREPAID METER | Available Balance: ₦128,450.00. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "Security Reminder: GTBank will NEVER ask for your PIN, password, BVN, or OTP via email, SMS, or phone call. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p4",
+        "text": "If you do not recognize this transaction, please sign in directly at ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p5",
+        "text": "https://ibank.gtbank.com",
+        "isRedFlag": false,
+        "isLink": true,
+        "trueUrl": "https://ibank.gtbank.com"
+      },
+      {
+        "id": "p6",
+        "text": " or call GTConnect on 0700 4826 66327.",
+        "isRedFlag": false,
+        "isLink": false
+      }
+    ],
+    "citizenExplanation": "This email is legitimate and safe. The sender uses the official bank domain ('@gtbank.com'), your account number is properly masked ('******4821'), there is no panic or demand for your PIN/OTP/BVN, and hovering over the link confirms it genuinely points to HTTPS 'https://ibank.gtbank.com'. Always cross-check unexpected debits inside your banking app.",
+    "quickHint": "Check the sender's exact email domain, whether sensitive account numbers are masked, and where the link really goes.",
+    "safeSignals": [
+      "Official verified domain (@gtbank.com) with passing SPF/DKIM/DMARC",
+      "Account number is masked (******4821) and no PIN, BVN, or OTP is requested",
+      "Link destination genuinely resolves to HTTPS ibank.gtbank.com"
+    ],
+    "analystData": {
+      "spf": "PASS",
+      "dkim": "PASS",
+      "dmarc": "PASS",
+      "domainAge": "Registered 24 years ago (gtbank.com)",
+      "vulnerability": "None — Authenticated Transactional Notification",
+      "vulnerableCode": "# Vulnerable: renders raw HTML from email body without escaping\nreturn f\"<div class='email-body'>{raw_email_html}</div>\"",
+      "patchedCode": "# Patched: structured token rendering + verified SPF/DMARC checks\nsafe_parts = [escape(part['text']) for part in message_parts]\nassert auth_results['spf'] == 'PASS' and auth_results['dmarc'] == 'PASS'"
+    }
+  },
+  {
+    "id": "scenario_05",
+    "deviceType": "mobile",
+    "platform": "WhatsApp",
+    "difficulty": "Hard",
+    "category": "Account Takeover & OTP Hijack",
+    "sender": "+234 809 551 0934",
+    "senderName": "Tunde (UniLag)",
+    "senderIsRedFlag": false,
+    "forwarded": false,
+    "timestamp": "12:19 PM",
+    "subject": null,
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Guy abeg, my Zenith app dey do network issue and I need to settle one dispatch rider right now. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Help me send ₦45,000 sharp-sharp to his OPay account (8142093312), I'll transfer back before 5pm. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Scammers who hijack a friend's WhatsApp urgently ask for money sent to an unrelated third-party account."
+      },
+      {
+        "id": "p3",
+        "text": "Also abeg forward that 6-digit WhatsApp code wey just enter your SMS now — na mistake, I dey try restore my backup.",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Sharing a 6-digit WhatsApp SMS code hands over YOUR WhatsApp account to the attacker immediately!"
+      }
+    ],
+    "citizenExplanation": "Tricky! Notice there is NO suspicious link here, and the name looks like your friend 'Tunde'. When scammers hijack a friend's WhatsApp account, they message contacts pretending to have an urgent transfer emergency to a third-party account—and simultaneously try to steal your own WhatsApp account using the '6-digit SMS code' trick. Always place a real voice call to your friend before sending money, and NEVER share any 6-digit code.",
+    "quickHint": "No link doesn't mean safe — look at who gets the transfer and what they're asking for in your SMS inbox.",
+    "analystData": {
+      "spf": "N/A (WA E2EE)",
+      "dkim": "N/A",
+      "dmarc": "N/A",
+      "domainAge": "No external domain (Pure Social Engineering)",
+      "vulnerability": "WhatsApp Session Hijacking via 6-Digit SMS OTP Relay",
+      "vulnerableCode": "// Vulnerable: allows account recovery without rate-limiting or 2FA PIN\nfunction verifyOtp(phone, code) {\n  return otpStore.get(phone) === code;\n}",
+      "patchedCode": "// Patched: enforce secondary 2FA PIN + attempt lockout + device alert\nfunction verifyOtp(phone, code, twoStepPin) {\n  if (attempts.get(phone) >= 3) throw new Error('Account locked');\n  return timingSafeEqual(otpStore.get(phone), code) && checkPin(phone, twoStepPin);\n}"
+    }
+  },
+  {
+    "id": "scenario_06",
+    "deviceType": "mobile",
+    "platform": "SMS",
+    "difficulty": "Hard",
+    "category": "Verified Bank Alert",
+    "sender": "AccessBank",
+    "senderName": "AccessBank",
+    "senderIsRedFlag": false,
+    "timestamp": "12:26 PM",
+    "subject": null,
+    "isScam": false,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Txn: Debit | Acct: 004***8912 | Amt: NGN 8,500.00 | ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Desc: POS/SHOPRITE IKEJA CITY MALL | Date: 08-DEC-2026 | Bal: NGN 64,210.50. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "Access Bank will never ask for your PIN, card details, or OTP. For disputes call 0700-300-0000.",
+        "isRedFlag": false,
+        "isLink": false
+      }
+    ],
+    "citizenExplanation": "This SMS is legitimate! Unlike scam texts, it comes from the bank's registered alphanumeric Sender ID ('AccessBank', not an 11-digit personal number), properly masks your account number ('004***8912'), contains zero urgent links asking you to 'verify' or 'update' anything, and points only to the bank's official published helpline.",
+    "quickHint": "Compare the Sender ID against a personal phone number, and check if any clickable link or urgent credential request is present.",
+    "safeSignals": [
+      "Registered alphanumeric bank Sender ID ('AccessBank'), not a personal phone number",
+      "Account number is properly masked (004***8912) with zero clickable phishing links",
+      "Explicitly reminds you never to share your PIN, card details, or OTP"
+    ],
+    "analystData": {
+      "spf": "N/A (Registered SMS ID)",
+      "dkim": "CARRIER-VERIFIED",
+      "dmarc": "PASS",
+      "domainAge": "Official NCC-Registered Sender ID",
+      "vulnerability": "None — Standard Masked Transactional SMS",
+      "vulnerableCode": "# Vulnerable: exposing full unmasked NUBAN in SMS notifications\nsms_body = f\"Acct: {user.account_number} | Amt: {amount}\"",
+      "patchedCode": "# Patched: mask account digits & omit clickable login URLs in SMS\nmasked = f\"{user.account_number[:3]}***{user.account_number[-4:]}\"\nsms_body = f\"Acct: {masked} | Amt: {amount} | Call 0700-300-0000\""
+    }
+  },
+  {
+    "id": "scenario_07",
+    "deviceType": "pc",
+    "platform": "Web Portal",
+    "difficulty": "Hard",
+    "category": "HTTPS Typosquatting Portal",
+    "sender": "it-helpdesk@mircosoft-ng.com",
+    "senderIsRedFlag": true,
+    "timestamp": "Today, 11:52 AM",
+    "subject": "Office 365 Session Expired — Re-authenticate to Receive Payroll",
+    "browserUrl": "https://login.mircosoft-ng.com/auth/session-expired",
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Your corporate Microsoft 365 & payroll portal session has expired due to a security policy update. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Sign in within 30 minutes to prevent your work inbox and December salary slip access from being locked. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Using salary/payroll anxiety and a 30-minute countdown is a classic corporate phishing tactic."
+      },
+      {
+        "id": "p3",
+        "text": "Continue securely at: ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p4",
+        "text": "https://login.microsoftonline.com",
+        "isRedFlag": true,
+        "isLink": true,
+        "trueUrl": "https://login.mircosoft-ng.com/auth/capture",
+        "hint": "Look closely at the spelling: 'mircosoft-ng.com' swaps the 'r' and 'c' — even though it has an HTTPS padlock!"
+      }
+    ],
+    "citizenExplanation": "Very sneaky! Notice the browser address bar shows a green HTTPS padlock (🔒), which tricks many people into trusting the page. Look closely at the spelling: 'mircosoft-ng.com' swaps 'c' and 'r' (typosquatting) instead of official 'microsoft.com' or 'microsoftonline.com'. Remember: an HTTPS padlock only means your connection is encrypted—scammers easily get free HTTPS certificates for fake websites too!",
+    "quickHint": "Read every single letter of the website domain in the address bar and hover over the link below.",
+    "analystData": {
+      "spf": "FAIL",
+      "dkim": "NONE",
+      "dmarc": "FAIL",
+      "domainAge": "Registered 1 day ago (HTTPS via Let's Encrypt)",
+      "vulnerability": "Typosquatted Credential Harvesting (Adversary-in-the-Middle)",
+      "vulnerableCode": "// Vulnerable: trusts any HTTPS link without checking exact registered domain\nfunction isSafePortal(url) {\n  return url.startsWith('https://') && url.includes('soft');\n}",
+      "patchedCode": "// Patched: enforce exact official domain + WebAuthn/FIDO2 origin binding\nfunction isSafePortal(rawUrl) {\n  const { protocol, hostname } = new URL(rawUrl);\n  return protocol === 'https:' && hostname === 'login.microsoftonline.com';\n}"
+    }
+  },
+  {
+    "id": "scenario_08",
+    "deviceType": "mobile",
+    "platform": "WhatsApp",
+    "difficulty": "Medium",
+    "category": "Fake Credit Alert Refund",
+    "sender": "+234 706 882 3104",
+    "senderName": "+234 706 882 3104",
+    "senderIsRedFlag": true,
+    "forwarded": false,
+    "timestamp": "12:38 PM",
+    "subject": null,
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "[Alert! Acct 012***441 Credited with NGN 85,000.00. Ref: NIP/CHUKWUEMEKA. Bal: NGN 102,400.00] ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "A bank credit alert pasted inside a WhatsApp chat from a stranger's personal number is easily fabricated."
+      },
+      {
+        "id": "p2",
+        "text": "Bros/Sis please I mistakenly sent ₦85,000 to your account instead of my supplier! ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "My boss is shouting at me right now, please help me refund it immediately to this OPay account: 8102938475 (OPay).",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Pressure to refund immediately before you check your actual banking app is the #1 Nigerian 'fake alert' scam."
+      }
+    ],
+    "citizenExplanation": "This is the notorious 'Mistaken Transfer / Fake Credit Alert' scam that targets POS operators, small business owners, and everyday citizens across Nigeria. Scammers paste forged alert text or use fake alert apps to make it look like ₦85,000 entered your account, then pressure you emotionally to 'refund' to an OPay wallet before checking. Rule: NEVER refund money based on an SMS or WhatsApp message—always open your official bank app and confirm your Available Balance actually went up!",
+    "quickHint": "Notice how the 'credit alert' is formatted inside a WhatsApp chat and whether they want you to act before checking your bank app.",
+    "analystData": {
+      "spf": "N/A (WA E2EE)",
+      "dkim": "NONE",
+      "dmarc": "N/A",
+      "domainAge": "No external domain (Fake SMS Payload)",
+      "vulnerability": "Out-of-Band Ledger Spoofing / Social Pressure Fraud",
+      "vulnerableCode": "// Vulnerable: merchant POS relies on unverified SMS text instead of bank webhook\nfunction confirmPayment(smsText) {\n  return smsText.includes('Credited with NGN');\n}",
+      "patchedCode": "// Patched: verify settlement via signed NIBSS/bank API webhook & ledger balance\nfunction confirmPayment(webhookSig, txRecord) {\n  return verifyHmac(webhookSig) && txRecord.status === 'SETTLED';\n}"
+    }
+  },
+  {
+    "id": "scenario_09",
+    "deviceType": "mobile",
+    "platform": "SMS",
+    "difficulty": "Hard",
+    "category": "GSM Call-Forwarding OTP Trap",
+    "sender": "+234 905 234 8810",
+    "senderName": "+234 905 234 8810",
+    "senderIsRedFlag": true,
+    "timestamp": "10:15 AM",
+    "subject": null,
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "MTN/Airtel Customer Bonus: Activate 10GB free data + enhanced NIN/BVN alert protection valid for 30 days. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Telecom promos never bundle 'free 10GB' with 'BVN alert protection' from a random personal number."
+      },
+      {
+        "id": "p2",
+        "text": "Simply dial ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "*21*09052348810#",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Dangerous! *21*<number># is a GSM unconditional call-forwarding code that diverts your bank voice OTPs and WhatsApp calls to the scammer!"
+      },
+      {
+        "id": "p4",
+        "text": " right now to claim before midnight.",
+        "isRedFlag": false,
+        "isLink": false
+      }
+    ],
+    "citizenExplanation": "This is a dangerous GSM call-forwarding scam. Notice there is no website link at all! Dialing '*21*09052348810#' secretly activates unconditional call forwarding on your SIM card—sending all your incoming phone calls (including automated bank voice OTP calls and WhatsApp verification calls) directly to the scammer's phone. If you ever dialed a *21* code by mistake, dial ##21# immediately to cancel all call forwarding.",
+    "quickHint": "Pay close attention to the USSD/MMI code starting with *21* and who the sender number is.",
+    "analystData": {
+      "spf": "N/A (SMS / MMI)",
+      "dkim": "UNVERIFIED",
+      "dmarc": "FAIL",
+      "domainAge": "No domain (Telecom MMI Call-Forwarding Hijack)",
+      "vulnerability": "GSM MMI Code Social Engineering (*21* Call Divert)",
+      "vulnerableCode": "// Vulnerable: sends sensitive 2FA OTP solely via fallback voice call\nif (smsDeliveryFailed) {\n  placeVoiceOtpCall(user.phoneNumber, otpCode);\n}",
+      "patchedCode": "// Patched: prefer app-based TOTP/passkeys & warn users before voice OTP\nfunction sendAuthChallenge(user) {\n  return user.hasPasskey ? verifyPasskey(user) : sendPushApproval(user.deviceId);\n}"
+    }
+  },
+  {
+    "id": "scenario_10",
+    "deviceType": "pc",
+    "platform": "Email",
+    "difficulty": "Easy",
+    "category": "Verified Payment Receipt",
+    "sender": "Paystack <receipts@paystack.com>",
+    "senderIsRedFlag": false,
+    "timestamp": "Today, 1:05 PM",
+    "subject": "Receipt for your payment of ₦18,200.00 to Chicken Republic",
+    "browserUrl": "https://webmail.naijamail.ng/inbox/msg-88435",
+    "isScam": false,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Hi there, Here is your payment receipt for ₦18,200.00 paid to Chicken Republic via Paystack. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Reference: PSTK_88492019 | Card: Visa ending in 3914 | Status: Successful. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "If you have questions about your order, contact the merchant directly or learn about buyer protection at ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p4",
+        "text": "https://paystack.com/help",
+        "isRedFlag": false,
+        "isLink": true,
+        "trueUrl": "https://paystack.com/help"
+      },
+      {
+        "id": "p5",
+        "text": ". Paystack will never ask for your full card number or PIN.",
+        "isRedFlag": false,
+        "isLink": false
+      }
+    ],
+    "citizenExplanation": "This payment receipt is legitimate. It comes from the verified official domain ('receipts@paystack.com'), shows only the last 4 digits of your card ('3914'), creates zero false urgency, makes no request for your PIN or password, and hovering over the help link confirms it genuinely points to HTTPS 'https://paystack.com/help'.",
+    "quickHint": "Check the sender email domain, card digit masking, and whether the support link matches the official domain.",
+    "safeSignals": [
+      "Authenticated sender from official domain (receipts@paystack.com)",
+      "Only the last 4 digits of your card (3914) are shown",
+      "Help link points cleanly to official HTTPS paystack.com/help"
+    ],
+    "analystData": {
+      "spf": "PASS",
+      "dkim": "PASS",
+      "dmarc": "PASS",
+      "domainAge": "Registered 11 years ago (paystack.com)",
+      "vulnerability": "None — Authenticated Payment Receipt",
+      "vulnerableCode": "// Vulnerable: displays full PAN digits in customer receipt emails\nconst cardLabel = `${card.bin}${card.mid}${card.last4}`;",
+      "patchedCode": "// Patched: PCI-DSS compliant PAN masking & strict DKIM/DMARC signing\nconst cardLabel = `**** **** **** ${card.last4}`; // Only last 4 exposed"
+    }
+  },
+  {
+    "id": "scenario_11",
+    "deviceType": "pc",
+    "platform": "Web Portal",
+    "portalTitle": "Remita Official Portal",
+    "difficulty": "Hard",
+    "category": "Verified Government / Payment Portal",
+    "sender": "support@remita.net",
+    "senderIsRedFlag": false,
+    "timestamp": "Today, 11:10 AM",
+    "subject": "Verify Your RRR Payment Receipt",
+    "browserUrl": "https://login.remita.net/remita/verify-rrr",
+    "isScam": false,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Enter your 12-digit Remita Retrieval Reference (RRR) to view or download your official Federal Government / institutional payment receipt. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Notice: Remita will NEVER ask for your ATM card PIN, CVV, BVN, or banking password just to verify a receipt. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "Need assistance? Visit ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p4",
+        "text": "https://www.remita.net/contact",
+        "isRedFlag": false,
+        "isLink": true,
+        "trueUrl": "https://www.remita.net/contact"
+      }
+    ],
+    "citizenExplanation": "This Web Portal is legitimate and safe! Check the browser address bar carefully: it uses exact official HTTPS 'login.remita.net' (no swapped letters or extra hyphens), asks ONLY for a public 12-digit RRR reference (not your ATM PIN, CVV, or BVN), and the support link points directly to 'https://www.remita.net/contact'.",
+    "quickHint": "Check the exact spelling in the browser address bar and what kind of information the portal is asking for.",
+    "safeSignals": [
+      "Exact official HTTPS domain (login.remita.net) with zero typos",
+      "Requests only a public 12-digit RRR reference — never PIN, CVV, or BVN",
+      "Contact link resolves directly to official remita.net"
+    ],
+    "analystData": {
+      "spf": "PASS",
+      "dkim": "PASS",
+      "dmarc": "PASS",
+      "domainAge": "Registered 15 years ago (remita.net)",
+      "vulnerability": "None — Verified Official Payment Gateway",
+      "vulnerableCode": "// Vulnerable: allows RRR enumeration without rate limits or CAPTCHA\napp.get('/verify-rrr/:rrr', (req, res) => db.findReceipt(req.params.rrr));",
+      "patchedCode": "// Patched: rate-limited RRR lookup returning non-sensitive receipt status\napp.get('/verify-rrr/:rrr', rateLimiter, (req, res) => {\n  return res.json(sanitizeReceipt(db.findReceipt(req.params.rrr)));\n});"
+    }
+  },
+  {
+    "id": "scenario_12",
+    "deviceType": "mobile",
+    "platform": "WhatsApp",
+    "difficulty": "Medium",
+    "category": "Ponzi / Crypto Doubling Scam",
+    "sender": "+234 816 774 1902",
+    "senderName": "Coach Emeka (FX Signals)",
+    "senderIsRedFlag": true,
+    "forwarded": true,
+    "timestamp": "12:49 PM",
+    "subject": null,
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "CBN-APPROVED INVESTMENT PROMO: Invest ₦50,000 today and cash out ₦180,000 guaranteed in 3 hours! ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "No legitimate investment—and certainly not the CBN—guarantees 360% returns in 3 hours."
+      },
+      {
+        "id": "p2",
+        "text": "Over 400 Nigerians received payouts this morning with screenshot proof. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "Only 4 slots left before closing! Lock your slot now: ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Fake scarcity ('only 4 slots left') pushes victims to transfer money before thinking."
+      },
+      {
+        "id": "p4",
+        "text": "https://fx-capital-ng.com/invest",
+        "isRedFlag": true,
+        "isLink": true,
+        "trueUrl": "http://emeka-fastcash-promo.xyz/pay",
+        "hint": "Redirects to an unencrypted .xyz payment site operated by scammers."
+      }
+    ],
+    "citizenExplanation": "This is a classic 'double your money' Ponzi scam. The Central Bank of Nigeria (CBN) and SEC Nigeria never endorse schemes promising ₦180,000 profit from ₦50,000 in 3 hours. WhatsApp 'cash-out screenshots' are easily faked, and the link hides an unencrypted .xyz payment page designed to vanish once you transfer.",
+    "quickHint": "Evaluate the promised return timeframe, urgency ('only 4 slots left'), and the true destination of the link.",
+    "analystData": {
+      "spf": "N/A (WA E2EE)",
+      "dkim": "NONE",
+      "dmarc": "FAIL",
+      "domainAge": "Registered 4 days ago (.xyz)",
+      "vulnerability": "High-Yield Investment Program (HYIP) / Ponzi Fraud",
+      "vulnerableCode": "// Vulnerable: client-side fake payout ticker & fabricated testimonials\nconst fakePayouts = [{ user: 'Chinedu', amount: '₦180,000', ago: '2m' }];",
+      "patchedCode": "// Patched: SEC/CBN license verification lookup before listing investment firms\nasync function isLicensedOperator(regNumber) {\n  const res = await fetch(`https://sec.gov.ng/api/verify/${encodeURIComponent(regNumber)}`);\n  return res.ok && (await res.json()).active === true;\n}"
+    }
+  },
+  {
+    "id": "scenario_13",
+    "deviceType": "mobile",
+    "platform": "Voice Call",
+    "difficulty": "Hard",
+    "category": "Bank Fraud Desk Vishing (Voice)",
+    "sender": "+234 814 992 0183",
+    "senderName": "Bank Central Fraud Desk",
+    "senderIsRedFlag": true,
+    "audioDurationSeconds": 16,
+    "timestamp": "1:12 PM",
+    "subject": null,
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Good afternoon, this is Inspector Adewale calling from your bank's Central Fraud Desk. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "We just flagged an unauthorized ₦120,000 POS transfer from your account in Abuja two minutes ago. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Vishing callers invent a sudden large debit in another city to trigger panic so you comply fast."
+      },
+      {
+        "id": "p3",
+        "text": "To reverse this debit and lock your account, please read out the 6-digit OTP code that just entered your SMS right now.",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "No legitimate bank fraud officer ever needs your 6-digit SMS OTP to block a card or reverse a transaction!"
+      }
+    ],
+    "citizenExplanation": "This is a classic 'Bank Fraud Desk' voice phishing (vishing) call—and scammers increasingly use calm, authoritative AI voices or impersonators to sound official. Remember: (1) A real bank fraud team already has internal systems to freeze your account; they NEVER ask you to read out a 6-digit OTP, PIN, or card CVV. (2) Calling from a personal +234 814 line claiming to represent 'your bank' without verifying anything is a clear warning sign. Hang up immediately and call the official helpline on the back of your ATM card.",
+    "quickHint": "Check the caller's phone number and listen closely to what they ask you to read out to 'reverse' the debit.",
+    "analystData": {
+      "spf": "N/A (PSTN / VoIP)",
+      "dkim": "UNVERIFIED",
+      "dmarc": "FAIL",
+      "domainAge": "Personal +234 814 SIM / Spoofed VoIP (No STIR/SHAKEN)",
+      "vulnerability": "Voice Phishing (Vishing) & Real-Time SMS OTP Relay",
+      "vulnerableCode": "// Vulnerable: generic SMS OTP with no transaction context or binding\nconst msg = `Your OTP is ${otp}. Do not share.`;",
+      "patchedCode": "// Patched: transaction-bound push approval + explicit amount/merchant warning\nawait sendInAppApproval(userId, {\n  action: 'TRANSFER_NGN_120000',\n  warning: 'Never read this code to ANY caller claiming to be bank staff'\n});"
+    }
+  },
+  {
+    "id": "scenario_14",
+    "deviceType": "mobile",
+    "platform": "WhatsApp",
+    "difficulty": "Medium",
+    "category": "Verified Delivery Notification",
+    "sender": "+234 700 444 5000",
+    "senderName": "GIG Logistics Support",
+    "senderIsRedFlag": false,
+    "forwarded": false,
+    "timestamp": "1:35 PM",
+    "subject": null,
+    "isScam": false,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Hello, your package #GIG-94821 from Ikeja has arrived at our Yaba Pickup Center. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "No extra fee or bank transfer is required—delivery was already settled at checkout. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "Track your shipment anytime at ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p4",
+        "text": "https://giglogistics.com/track",
+        "isRedFlag": false,
+        "isLink": true,
+        "trueUrl": "https://giglogistics.com/track"
+      },
+      {
+        "id": "p5",
+        "text": " or walk in with a valid ID to collect.",
+        "isRedFlag": false,
+        "isLink": false
+      }
+    ],
+    "citizenExplanation": "This WhatsApp update is legitimate and safe. Notice it references a specific shipment number without asking for an upfront 'clearance fee', BVN, or 6-digit OTP, is NOT a forwarded chain message, and inspecting the tracking link confirms it genuinely resolves to official HTTPS 'https://giglogistics.com/track'.",
+    "quickHint": "Check whether the sender is asking for money, an OTP, or forwarding—and inspect where the tracking link actually opens.",
+    "safeSignals": [
+      "No unexpected delivery fee, ATM PIN, or 6-digit OTP requested",
+      "Direct update (not a viral 'forwarded many times' chain)",
+      "Tracking link resolves cleanly to official HTTPS giglogistics.com/track"
+    ],
+    "analystData": {
+      "spf": "N/A (WA Business)",
+      "dkim": "VERIFIED",
+      "dmarc": "PASS",
+      "domainAge": "Registered 12 years ago (giglogistics.com)",
+      "vulnerability": "None — Verified Logistics Pickup Notification",
+      "vulnerableCode": "// Vulnerable: accepts arbitrary tracking URLs in WhatsApp templates\nconst trackUrl = req.body.customTrackingUrl;",
+      "patchedCode": "// Patched: construct tracking URL server-side on allowlisted official origin\nconst trackUrl = `https://giglogistics.com/track/${encodeURIComponent(waybillId)}`;"
+    }
+  }
+]
