@@ -38,6 +38,8 @@ const INITIAL_TRUST_SCORE = 50;
 const DEFAULT_ROUND_SIZE = 6;
 const STORAGE_KEY = 'scambuster_ng_stats_v1';
 const TUTORIAL_KEY = 'scambuster_ng_tutorial_seen_v1';
+const APP_URL = 'https://scambuster-ng.vercel.app';
+const VALID_IDS = new Set(scenariosData.map((s) => s.id));
 
 function hasSeenTutorial() {
   try {
@@ -55,7 +57,10 @@ function loadSavedStats() {
     return {
       bestScore: Number(parsed.bestScore) || 0,
       roundsCompleted: Number(parsed.roundsCompleted) || 0,
-      seenIds: Array.isArray(parsed.seenIds) ? parsed.seenIds : [],
+      // Drop IDs of scenarios that were renamed or removed since the stats were saved.
+      seenIds: Array.isArray(parsed.seenIds)
+        ? parsed.seenIds.filter((id) => VALID_IDS.has(id))
+        : [],
     };
   } catch {
     return { bestScore: 0, roundsCompleted: 0, seenIds: [] };
@@ -102,7 +107,7 @@ export default function App() {
   const [reviewItem, setReviewItem] = useState(null);
   const [history, setHistory] = useState([]);
   const [isFinished, setIsFinished] = useState(false);
-  const [copiedSummary, setCopiedSummary] = useState(false);
+  const [shareStatus, setShareStatus] = useState(null); // null | 'copied' | 'failed'
 
   const activeScenario = sessionDeck[currentIndex];
 
@@ -150,6 +155,14 @@ export default function App() {
     const totalRedFlags =
       actualRedFlags.length + (activeScenario.senderIsRedFlag ? 1 : 0);
 
+    // Clues the player flagged that are not actually suspicious. They cancel
+    // out correct clues so flagging everything no longer earns the bonus.
+    const redFlagIds = new Set(actualRedFlags.map((p) => p.id));
+    const falseFlagCount =
+      flaggedParts.filter((id) => !redFlagIds.has(id)).length +
+      (senderFlagged && !activeScenario.senderIsRedFlag ? 1 : 0);
+    const netSpotted = Math.max(0, spottedCount - falseFlagCount);
+
     const baseReward = Math.ceil(42 / sessionDeck.length);
     const maxBonus = sessionDeck.length <= 6 ? 2 : 1;
     const wrongPenalty = sessionDeck.length <= 6 ? -15 : -10;
@@ -157,8 +170,8 @@ export default function App() {
     let scoreDelta = 0;
     if (isCorrect) {
       const flagBonus =
-        activeScenario.isScam && totalRedFlags > 0 && spottedCount > 0
-          ? Math.min(maxBonus, Math.ceil((spottedCount / totalRedFlags) * maxBonus))
+        activeScenario.isScam && totalRedFlags > 0 && netSpotted > 0
+          ? Math.min(maxBonus, Math.ceil((netSpotted / totalRedFlags) * maxBonus))
           : 0;
       scoreDelta = baseReward + flagBonus;
     } else {
@@ -202,6 +215,7 @@ export default function App() {
         senderFlagged,
         spottedCount,
         totalRedFlags,
+        falseFlagCount,
         timeSpent: elapsedSeconds,
       },
     ]);
@@ -257,7 +271,7 @@ export default function App() {
     setReviewItem(null);
     setHistory([]);
     setIsFinished(false);
-    setCopiedSummary(false);
+    setShareStatus(null);
   };
 
   const activeModeObj =
@@ -274,15 +288,32 @@ export default function App() {
       ? 'Sharp Digital Citizen'
       : 'Good Practice — Keep Going!';
 
-  const handleCopySummary = async () => {
+  const handleShareSummary = async () => {
     const summaryText = `ScamBuster NG Result: ${trustScore}/100 Trust Score (${correctCount}/${sessionDeck.length} scenarios right in ${totalSeconds}s) — Rank: ${rankLabel}. Stay alert against fake bank alerts, WhatsApp OTP hijacks & spoofed links!`;
-    try {
-      await navigator.clipboard.writeText(summaryText);
-      setCopiedSummary(true);
-      setTimeout(() => setCopiedSummary(false), 2000);
-    } catch {
-      // Clipboard may be unavailable
+
+    // Prefer the native share sheet (WhatsApp, SMS, ...) where available.
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: 'ScamBuster NG',
+          text: summaryText,
+          url: APP_URL,
+        });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return; // User closed the share sheet
+        // Otherwise fall through to the clipboard.
+      }
     }
+
+    try {
+      await navigator.clipboard.writeText(`${summaryText} ${APP_URL}`);
+      setShareStatus('copied');
+    } catch {
+      // Clipboard can be blocked, e.g. inside some in-app browsers.
+      setShareStatus('failed');
+    }
+    setTimeout(() => setShareStatus(null), 2500);
   };
 
   return (
@@ -438,6 +469,9 @@ export default function App() {
                         {item.totalRedFlags > 0
                           ? `FLAGGED ${item.spottedCount}/${item.totalRedFlags}`
                           : 'NO RED FLAGS'}
+                        {item.falseFlagCount > 0
+                          ? ` · ${item.falseFlagCount} WRONG FLAG${item.falseFlagCount === 1 ? '' : 'S'}`
+                          : ''}
                       </p>
                     </div>
                   </div>
@@ -494,13 +528,18 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={handleCopySummary}
+                onClick={handleShareSummary}
                 className="brutal-btn inline-flex items-center gap-2 bg-white px-4 py-2.5 font-mono text-xs font-bold uppercase text-[#111111]"
               >
-                {copiedSummary ? (
+                {shareStatus === 'copied' ? (
                   <>
                     <Check className="h-4 w-4" />
                     <span>Copied!</span>
+                  </>
+                ) : shareStatus === 'failed' ? (
+                  <>
+                    <XCircle className="h-4 w-4" />
+                    <span>Copy failed</span>
                   </>
                 ) : (
                   <>
@@ -525,6 +564,13 @@ export default function App() {
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
             {/* Simulator Stage */}
             <div className="min-w-0 lg:col-span-7 xl:col-span-8">
+              {/* Mobile-only Hint Banner (above the phone so it is not pushed off-screen) */}
+              {showHint && activeScenario.quickHint && (
+                <div className="animate-slide-up mb-4 flex items-start gap-2 border-2 border-[#111111] bg-[#CCFF00] p-3.5 text-xs leading-relaxed text-[#111111] shadow-[3px_3px_0px_#111111] lg:hidden">
+                  <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[#111111]" />
+                  <span>{activeScenario.quickHint}</span>
+                </div>
+              )}
               <DeviceFrame
                 scenario={activeScenario}
                 flaggedParts={flaggedParts}
@@ -536,14 +582,6 @@ export default function App() {
 
             {/* Brutalist Decision Sidebar (Desktop primary, Hint/Analyst on Mobile) */}
             <aside className="min-w-0 space-y-4 lg:col-span-5 xl:col-span-4">
-              {/* Mobile-only Hint Banner */}
-              {showHint && activeScenario.quickHint && (
-                <div className="animate-slide-up flex items-start gap-2 border-2 border-[#111111] bg-[#CCFF00] p-3.5 text-xs leading-relaxed text-[#111111] shadow-[3px_3px_0px_#111111] lg:hidden">
-                  <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[#111111]" />
-                  <span>{activeScenario.quickHint}</span>
-                </div>
-              )}
-
               <div className="brutal-card hidden p-5 sm:p-6 lg:block">
                 <div className="flex items-center justify-between gap-2 border-b-2 border-[#111111] pb-3">
                   <div className="flex items-center gap-2">
@@ -595,7 +633,8 @@ export default function App() {
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-neutral-700">
                   Tap any suspicious phrase, sender, or address bar inside the screen
-                  to flag clues for bonus Trust points.
+                  to flag clues for bonus Trust points. Wrong flags cancel out
+                  correct ones.
                 </p>
 
                 {/* Optional Hint Toggle */}

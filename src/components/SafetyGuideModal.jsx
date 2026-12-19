@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   X,
   ShieldCheck,
@@ -8,8 +8,12 @@ import {
   CheckCircle2,
   Building2,
 } from 'lucide-react';
+import useDialogFocus from '../hooks/useDialogFocus';
 
 export default function SafetyGuideModal({ onClose }) {
+  const dialogRef = useRef(null);
+  useDialogFocus(dialogRef);
+
   useEffect(() => {
     const handleKey = (e) => {
       if (e.key === 'Escape') onClose();
@@ -27,7 +31,9 @@ export default function SafetyGuideModal({ onClose }) {
       onClick={onClose}
     >
       <div
-        className="animate-sheet-in custom-scrollbar max-h-[92vh] w-full max-w-2xl overflow-x-hidden overflow-y-auto border-2 border-[#111111] bg-white shadow-[6px_6px_0px_#111111] sm:max-h-[90vh]"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="animate-sheet-in custom-scrollbar max-h-[92vh] w-full max-w-2xl overflow-x-hidden overflow-y-auto border-2 border-[#111111] bg-white shadow-[6px_6px_0px_#111111] outline-none sm:max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Mobile Sheet Handle */}

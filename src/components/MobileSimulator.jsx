@@ -70,17 +70,38 @@ export default function MobileSimulator({
   const platformLower = scenario.platform.toLowerCase();
   const isWhatsApp = platformLower === 'whatsapp';
   const isVoiceCall = platformLower === 'voice call';
-  const duration = scenario.audioDurationSeconds || 16;
+  // Spoken text runs at roughly 2.3 words per second. Never let the simulated
+  // call end before the voice has finished reading the whole transcript.
+  const wordCount = scenario.messageParts.reduce(
+    (total, part) => total + part.text.trim().split(/\s+/).length,
+    0
+  );
+  const duration = Math.max(
+    scenario.audioDurationSeconds || 0,
+    Math.ceil(wordCount / 2.3),
+    1
+  );
 
-  const stopPlayback = () => {
-    setIsPlaying(false);
+  const clearPlaybackTimer = () => {
     if (timerRef.current) {
       clearInterval(timerRef.current);
       timerRef.current = null;
     }
+  };
+
+  // Pause / reset: stops the timer and silences the voice.
+  const stopPlayback = () => {
+    setIsPlaying(false);
+    clearPlaybackTimer();
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
+  };
+
+  // Natural end of the call: stop the timer but let any remaining speech finish.
+  const finishPlayback = () => {
+    setIsPlaying(false);
+    clearPlaybackTimer();
   };
 
   // Cleanup speech & timer on unmount or scenario change
@@ -100,21 +121,18 @@ export default function MobileSimulator({
   useEffect(() => {
     if (!isPlaying) return undefined;
     timerRef.current = setInterval(() => {
-      setCallProgress((prev) => {
-        if (prev + 0.1 >= duration) {
-          stopPlayback();
-          return duration;
-        }
-        return Number((prev + 0.1).toFixed(1));
-      });
+      setCallProgress((prev) =>
+        Math.min(duration, Number((prev + 0.1).toFixed(1)))
+      );
     }, 100);
-    return () => {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-        timerRef.current = null;
-      }
-    };
+    return clearPlaybackTimer;
   }, [isPlaying, duration]);
+
+  // End the call once progress reaches the end (kept out of the state updater
+  // above because it has side effects).
+  useEffect(() => {
+    if (isPlaying && callProgress >= duration) finishPlayback();
+  }, [isPlaying, callProgress, duration]);
 
   const speakTranscript = () => {
     if (
@@ -197,30 +215,46 @@ export default function MobileSimulator({
         const isSpokenNow = isVoiceCall && idx === activePartIdx;
 
         if (part.isLink) {
+          // Inspecting a link and flagging it are separate actions: tapping the
+          // link previews its real destination, the small flag button beside it
+          // marks it as suspicious.
           return (
-            <button
-              key={part.id}
-              type="button"
-              onMouseEnter={() => setInspectedUrl(part.trueUrl || part.text)}
-              onMouseLeave={() => setInspectedUrl(null)}
-              onFocus={() => setInspectedUrl(part.trueUrl || part.text)}
-              onBlur={() => setInspectedUrl(null)}
-              onClick={() => {
-                setInspectedUrl(part.trueUrl || part.text);
-                onTogglePart(part.id);
-              }}
-              className={`inline break-all text-left font-medium underline decoration-2 underline-offset-2 transition active:scale-[0.99] ${
-                isFlagged
-                  ? 'rounded bg-rose-100 px-1 text-rose-800 decoration-rose-500 ring-1 ring-rose-400'
-                  : 'rounded px-0.5 text-[#026AA2] decoration-[#026AA2]/60 hover:bg-sky-50'
-              }`}
-              title="Tap to inspect or flag this link"
-            >
-              {part.text}
-              {isFlagged && (
-                <Flag className="ml-1 inline h-3 w-3 text-rose-600" />
-              )}
-            </button>
+            <span key={part.id} className="inline">
+              <button
+                type="button"
+                onMouseEnter={() => setInspectedUrl(part.trueUrl || part.text)}
+                onMouseLeave={() => setInspectedUrl(null)}
+                onFocus={() => setInspectedUrl(part.trueUrl || part.text)}
+                onBlur={() => setInspectedUrl(null)}
+                onClick={() => setInspectedUrl(part.trueUrl || part.text)}
+                className={`inline break-all text-left font-medium underline decoration-2 underline-offset-2 transition active:scale-[0.99] ${
+                  isFlagged
+                    ? 'rounded bg-rose-100 px-1 text-rose-800 decoration-rose-500 ring-1 ring-rose-400'
+                    : 'rounded px-0.5 text-[#026AA2] decoration-[#026AA2]/60 hover:bg-sky-50'
+                }`}
+                title="Tap to see where this link really goes"
+              >
+                {part.text}
+              </button>
+              <button
+                type="button"
+                onClick={() => onTogglePart(part.id)}
+                aria-pressed={isFlagged}
+                aria-label={
+                  isFlagged ? 'Remove flag from this link' : 'Flag this link as suspicious'
+                }
+                title={isFlagged ? 'Remove flag' : 'Flag this link as suspicious'}
+                className={`ml-1 inline-flex items-center rounded border px-1 py-0.5 align-middle transition ${
+                  isFlagged
+                    ? 'border-rose-400 bg-rose-100 text-rose-700'
+                    : darkMode
+                    ? 'border-white/30 bg-white/10 text-slate-200'
+                    : 'border-slate-300 bg-white text-slate-500'
+                }`}
+              >
+                <Flag className="h-3 w-3" />
+              </button>
+            </span>
           );
         }
 
@@ -229,6 +263,7 @@ export default function MobileSimulator({
             key={part.id}
             role="button"
             tabIndex={0}
+            aria-pressed={isFlagged}
             onClick={() => onTogglePart(part.id)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -315,6 +350,7 @@ export default function MobileSimulator({
 
                 <button
                   type="button"
+                  aria-pressed={senderFlagged}
                   onClick={onToggleSender}
                   className={`mt-3 flex flex-col items-center rounded-2xl px-4 py-2 transition ${
                     senderFlagged
@@ -470,6 +506,7 @@ export default function MobileSimulator({
                     </div>
                     <button
                       type="button"
+                      aria-pressed={senderFlagged}
                       onClick={onToggleSender}
                       className={`min-w-0 rounded-lg px-1.5 py-0.5 text-left transition ${
                         senderFlagged
@@ -505,6 +542,7 @@ export default function MobileSimulator({
                   </div>
                   <button
                     type="button"
+                    aria-pressed={senderFlagged}
                     onClick={onToggleSender}
                     className={`flex flex-col items-center rounded-xl px-2.5 py-1 transition ${
                       senderFlagged

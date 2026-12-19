@@ -30,30 +30,44 @@ export default function PCSimulator({
         const isFlagged = flaggedParts.includes(part.id);
 
         if (part.isLink) {
+          // Inspecting a link and flagging it are separate actions: the link
+          // itself only previews its real destination, the small flag button
+          // beside it marks it as suspicious.
           return (
-            <button
-              key={part.id}
-              type="button"
-              onMouseEnter={() => setHoveredUrl(part.trueUrl || part.text)}
-              onMouseLeave={() => setHoveredUrl(null)}
-              onFocus={() => setHoveredUrl(part.trueUrl || part.text)}
-              onBlur={() => setHoveredUrl(null)}
-              onClick={() => {
-                setHoveredUrl(part.trueUrl || part.text);
-                onTogglePart(part.id);
-              }}
-              className={`inline break-all text-left font-medium underline decoration-2 underline-offset-2 transition ${
-                isFlagged
-                  ? 'rounded bg-rose-100 px-1.5 py-0.5 text-rose-800 decoration-rose-500 ring-1 ring-rose-400'
-                  : 'rounded px-0.5 text-blue-600 decoration-blue-500/60 hover:bg-blue-50'
-              }`}
-              title="Tap or hover to preview link destination; tap to flag"
-            >
-              {part.text}
-              {isFlagged && (
-                <Flag className="ml-1 inline h-3.5 w-3.5 text-rose-600" />
-              )}
-            </button>
+            <span key={part.id} className="inline">
+              <button
+                type="button"
+                onMouseEnter={() => setHoveredUrl(part.trueUrl || part.text)}
+                onMouseLeave={() => setHoveredUrl(null)}
+                onFocus={() => setHoveredUrl(part.trueUrl || part.text)}
+                onBlur={() => setHoveredUrl(null)}
+                onClick={() => setHoveredUrl(part.trueUrl || part.text)}
+                className={`inline break-all text-left font-medium underline decoration-2 underline-offset-2 transition ${
+                  isFlagged
+                    ? 'rounded bg-rose-100 px-1.5 py-0.5 text-rose-800 decoration-rose-500 ring-1 ring-rose-400'
+                    : 'rounded px-0.5 text-blue-600 decoration-blue-500/60 hover:bg-blue-50'
+                }`}
+                title="Hover or click to preview where this link really goes"
+              >
+                {part.text}
+              </button>
+              <button
+                type="button"
+                onClick={() => onTogglePart(part.id)}
+                aria-pressed={isFlagged}
+                aria-label={
+                  isFlagged ? 'Remove flag from this link' : 'Flag this link as suspicious'
+                }
+                title={isFlagged ? 'Remove flag' : 'Flag this link as suspicious'}
+                className={`ml-1 inline-flex items-center rounded border px-1 py-0.5 align-middle transition ${
+                  isFlagged
+                    ? 'border-rose-400 bg-rose-100 text-rose-700'
+                    : 'border-slate-300 bg-white text-slate-500 hover:bg-amber-50'
+                }`}
+              >
+                <Flag className="h-3.5 w-3.5" />
+              </button>
+            </span>
           );
         }
 
@@ -62,6 +76,7 @@ export default function PCSimulator({
             key={part.id}
             role="button"
             tabIndex={0}
+            aria-pressed={isFlagged}
             onClick={() => onTogglePart(part.id)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -111,6 +126,7 @@ export default function PCSimulator({
           <RotateCw className="h-3.5 w-3.5 shrink-0 text-[#111111]" />
           <button
             type="button"
+            aria-pressed={isPortal ? senderFlagged : undefined}
             onClick={isPortal ? onToggleSender : undefined}
             className={`flex min-w-0 flex-1 items-center gap-2 border-2 border-[#111111] px-3 py-1.5 text-left text-xs transition sm:px-3.5 ${
               isPortal && senderFlagged
@@ -191,6 +207,7 @@ export default function PCSimulator({
                       </p>
                       <button
                         type="button"
+                        aria-pressed={senderFlagged}
                         onClick={onToggleSender}
                         className={`flex items-center gap-1 rounded px-1 py-0.5 text-[11px] transition ${
                           senderFlagged
@@ -219,7 +236,7 @@ export default function PCSimulator({
                   {renderMessageParts()}
                 </div>
 
-                <p className="mt-3 text-center text-[11.5px] text-slate-400">
+                <p className="mt-3 text-center text-[11.5px] text-slate-600">
                   Tip: Check the browser address bar above or hover the link to verify the real domain
                 </p>
               </div>
@@ -242,6 +259,7 @@ export default function PCSimulator({
                     <div>
                       <button
                         type="button"
+                        aria-pressed={senderFlagged}
                         onClick={onToggleSender}
                         className={`flex items-center gap-1.5 rounded-lg px-1.5 py-0.5 text-left text-xs font-semibold transition sm:text-sm ${
                           senderFlagged
@@ -275,8 +293,8 @@ export default function PCSimulator({
                   {renderMessageParts()}
                 </div>
 
-                <p className="mt-3 text-xs text-slate-400">
-                  Click any suspicious sentence or sender address to flag it · Hover links to check their true URL below
+                <p className="mt-3 text-xs text-slate-600">
+                  Click any suspicious sentence or sender address to flag it · Hover links to check their true URL below, then use the small flag beside a link to mark it
                 </p>
               </div>
             </div>

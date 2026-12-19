@@ -29,7 +29,7 @@ ScamBuster NG is an interactive browser-based simulator for practicing how to sp
 
 ### Prerequisites
 
-- Node.js 18 or newer
+- Node.js 20.19 or newer (or 22.12+), as required by Vite 7
 - npm
 
 ### Installation
@@ -80,7 +80,7 @@ Each round starts from a shuffled set of scenarios. The active scenario is rende
 3. Review the explanation and the scenario's true red flags.
 4. Continue through the round and inspect final results.
 
-Scores begin at 50. Correct classifications add points, incorrect classifications subtract points, and correctly identified clues can add a small bonus. The score is capped between 0 and 100.
+Scores begin at 50. Correct classifications add points, incorrect classifications subtract points, and correctly identified clues can add a small bonus. Clues you flag that are not actually suspicious cancel out correct ones one-for-one, and the feedback screen lists them. The score is capped between 0 and 100.
 
 ## Scenario Data
 
@@ -93,9 +93,15 @@ Scenarios are stored in `src/data/scenarios.json`. Each scenario may include:
 - Difficulty, category, and hints
 - Analyst metadata for the optional inspector view
 
-The existing deck includes 14 scenarios, with both scam and legitimate examples.
+The existing deck includes 17 scenarios, with both scam and legitimate examples. Each practice mode keeps a healthy scam/legit mix so that answering "scam" every time does not score well.
 
-To add a scenario, append a unique object to `scenarios.json` and follow the structure of the existing entries. Reload the app to include it in practice rounds.
+To add a scenario, append a unique object to `scenarios.json` and follow the structure of the existing entries, then run:
+
+```bash
+npm run validate
+```
+
+The validator checks required fields, unique IDs, link `trueUrl`s, that legitimate scenarios carry no red flags, that SPF/DKIM/DMARC are only used for email, and that every practice mode stays between 30% and 70% scams. Check any real brand names, domains, and phone numbers against the organisation's official site before adding them. Reload the app to include the scenario in practice rounds.
 
 ## Data and Privacy
 

@@ -34,23 +34,23 @@
       },
       {
         "id": "p4",
-        "text": "https://opay.ng/nin-verify",
+        "text": "https://opayweb.com/nin-verify",
         "isRedFlag": true,
         "isLink": true,
         "trueUrl": "http://opay-nin-update-ng.net/login",
-        "hint": "The underlying destination uses an unencrypted HTTP lookalike .net domain, not official opayweb.com / opay.ng."
+        "hint": "The underlying destination uses an unencrypted HTTP lookalike .net domain, not OPay's real website, opayweb.com."
       }
     ],
     "citizenExplanation": "This is a classic phishing SMS. Legitimate Nigerian banks and fintechs like OPay send alerts from verified alphanumeric Sender IDs (e.g., 'OPay'), never from a personal 11-digit phone number like +234 803 111 2222. It also uses a fake 2-hour NIN suspension threat and hides an unofficial HTTP '.net' domain (opay-nin-update-ng.net) built to steal your login PIN and OTP.",
     "quickHint": "Look at the sender's phone number and hover or tap the link to check where it actually leads.",
     "analystData": {
       "spf": "N/A (SMS)",
-      "dkim": "UNVERIFIED",
-      "dmarc": "FAIL",
+      "dkim": "N/A (SMS)",
+      "dmarc": "N/A (SMS)",
       "domainAge": "Registered 2 days ago",
       "vulnerability": "SMS Smishing / Credential Harvesting & Lookalike Domain",
       "vulnerableCode": "// Vulnerable: trusts display text or partial substring match\nfunction isOfficialOpayUrl(url) {\n  return url.includes('opay'); // Matches opay-nin-update-ng.net!\n}",
-      "patchedCode": "// Patched: strict HTTPS protocol & exact hostname allowlist\nfunction isOfficialOpayUrl(rawUrl) {\n  const parsed = new URL(rawUrl);\n  const allowed = ['opayweb.com', 'www.opayweb.com', 'opay.ng'];\n  return parsed.protocol === 'https:' && allowed.includes(parsed.hostname);\n}"
+      "patchedCode": "// Patched: strict HTTPS protocol & exact hostname allowlist\nfunction isOfficialOpayUrl(rawUrl) {\n  const parsed = new URL(rawUrl);\n  const allowed = ['opayweb.com', 'www.opayweb.com'];\n  return parsed.protocol === 'https:' && allowed.includes(parsed.hostname);\n}"
     }
   },
   {
@@ -99,13 +99,13 @@
     "citizenExplanation": "This is a WhatsApp 'Task / Side-Hustle' scam. Nobody pays ₦25,000 daily simply to like videos. Asking you to 'forward to 5 WhatsApp groups' helps scammers spread their trap to your contacts. Once you sign up on the .xyz site, they typically pay ₦500 once to build false trust, then demand a ₦15,000–₦50,000 'VIP deposit' before vanishing.",
     "quickHint": "Check the daily payout promise, the forwarding requirement, and the true destination of the registration link.",
     "analystData": {
-      "spf": "N/A (WA E2EE)",
-      "dkim": "NONE",
-      "dmarc": "FAIL",
+      "spf": "N/A (WhatsApp)",
+      "dkim": "N/A (WhatsApp)",
+      "dmarc": "N/A (WhatsApp)",
       "domainAge": "Registered 5 days ago (.xyz)",
       "vulnerability": "Viral Social Engineering / Advance-Fee Task Fraud",
-      "vulnerableCode": "# Vulnerable: accepts unverified redirect target from query param\ndef redirect_user(request):\n    next_url = request.GET.get('next')\n    return HttpResponseRedirect(next_url)",
-      "patchedCode": "# Patched: validate redirect target against relative paths only\nfrom urllib.parse import urlparse\ndef redirect_user(request):\n    next_url = request.GET.get('next', '/')\n    if urlparse(next_url).netloc != '':\n        return HttpResponseBadRequest('Untrusted redirect blocked')\n    return HttpResponseRedirect(next_url)"
+      "vulnerableCode": "// Vulnerable: one tap forwards an unverified link to many chats at once\nfunction forwardMessage(msg, chats) {\n  chats.forEach((chat) => send(chat, msg));\n}",
+      "patchedCode": "// Patched: cap bulk forwards and warn before spreading links\nfunction forwardMessage(msg, chats) {\n  if (msg.forwardCount >= 5 && msg.hasLink) {\n    return warnUser('Forwarded many times. Verify before sharing.');\n  }\n  chats.slice(0, 5).forEach((chat) => send(chat, { ...msg, forwardCount: msg.forwardCount + 1 }));\n}"
     }
   },
   {
@@ -214,7 +214,7 @@
       },
       {
         "id": "p6",
-        "text": " or call GTConnect on 0700 4826 66327.",
+        "text": " or call GTConnect on 0700 4826 66328.",
         "isRedFlag": false,
         "isLink": false
       }
@@ -274,9 +274,9 @@
     "citizenExplanation": "Tricky! Notice there is NO suspicious link here, and the name looks like your friend 'Tunde'. When scammers hijack a friend's WhatsApp account, they message contacts pretending to have an urgent transfer emergency to a third-party account—and simultaneously try to steal your own WhatsApp account using the '6-digit SMS code' trick. Always place a real voice call to your friend before sending money, and NEVER share any 6-digit code.",
     "quickHint": "No link doesn't mean safe — look at who gets the transfer and what they're asking for in your SMS inbox.",
     "analystData": {
-      "spf": "N/A (WA E2EE)",
-      "dkim": "N/A",
-      "dmarc": "N/A",
+      "spf": "N/A (WhatsApp)",
+      "dkim": "N/A (WhatsApp)",
+      "dmarc": "N/A (WhatsApp)",
       "domainAge": "No external domain (Pure Social Engineering)",
       "vulnerability": "WhatsApp Session Hijacking via 6-Digit SMS OTP Relay",
       "vulnerableCode": "// Vulnerable: allows account recovery without rate-limiting or 2FA PIN\nfunction verifyOtp(phone, code) {\n  return otpStore.get(phone) === code;\n}",
@@ -323,9 +323,9 @@
       "Explicitly reminds you never to share your PIN, card details, or OTP"
     ],
     "analystData": {
-      "spf": "N/A (Registered SMS ID)",
-      "dkim": "CARRIER-VERIFIED",
-      "dmarc": "PASS",
+      "spf": "N/A (SMS)",
+      "dkim": "N/A (SMS)",
+      "dmarc": "N/A (SMS)",
       "domainAge": "Official NCC-Registered Sender ID",
       "vulnerability": "None — Standard Masked Transactional SMS",
       "vulnerableCode": "# Vulnerable: exposing full unmasked NUBAN in SMS notifications\nsms_body = f\"Acct: {user.account_number} | Amt: {amount}\"",
@@ -373,7 +373,7 @@
         "hint": "Look closely at the spelling: 'mircosoft-ng.com' swaps the 'r' and 'c' — even though it has an HTTPS padlock!"
       }
     ],
-    "citizenExplanation": "Very sneaky! Notice the browser address bar shows a green HTTPS padlock (🔒), which tricks many people into trusting the page. Look closely at the spelling: 'mircosoft-ng.com' swaps 'c' and 'r' (typosquatting) instead of official 'microsoft.com' or 'microsoftonline.com'. Remember: an HTTPS padlock only means your connection is encrypted—scammers easily get free HTTPS certificates for fake websites too!",
+    "citizenExplanation": "Very sneaky! Notice the browser address bar shows an HTTPS padlock (🔒), which tricks many people into trusting the page. Look closely at the spelling: 'mircosoft-ng.com' swaps 'c' and 'r' (typosquatting) instead of official 'microsoft.com' or 'microsoftonline.com'. Remember: an HTTPS padlock only means your connection is encrypted—scammers easily get free HTTPS certificates for fake websites too!",
     "quickHint": "Read every single letter of the website domain in the address bar and hover over the link below.",
     "analystData": {
       "spf": "FAIL",
@@ -423,9 +423,9 @@
     "citizenExplanation": "This is the notorious 'Mistaken Transfer / Fake Credit Alert' scam that targets POS operators, small business owners, and everyday citizens across Nigeria. Scammers paste forged alert text or use fake alert apps to make it look like ₦85,000 entered your account, then pressure you emotionally to 'refund' to an OPay wallet before checking. Rule: NEVER refund money based on an SMS or WhatsApp message—always open your official bank app and confirm your Available Balance actually went up!",
     "quickHint": "Notice how the 'credit alert' is formatted inside a WhatsApp chat and whether they want you to act before checking your bank app.",
     "analystData": {
-      "spf": "N/A (WA E2EE)",
-      "dkim": "NONE",
-      "dmarc": "N/A",
+      "spf": "N/A (WhatsApp)",
+      "dkim": "N/A (WhatsApp)",
+      "dmarc": "N/A (WhatsApp)",
       "domainAge": "No external domain (Fake SMS Payload)",
       "vulnerability": "Out-of-Band Ledger Spoofing / Social Pressure Fraud",
       "vulnerableCode": "// Vulnerable: merchant POS relies on unverified SMS text instead of bank webhook\nfunction confirmPayment(smsText) {\n  return smsText.includes('Credited with NGN');\n}",
@@ -475,9 +475,9 @@
     "citizenExplanation": "This is a dangerous GSM call-forwarding scam. Notice there is no website link at all! Dialing '*21*09052348810#' secretly activates unconditional call forwarding on your SIM card—sending all your incoming phone calls (including automated bank voice OTP calls and WhatsApp verification calls) directly to the scammer's phone. If you ever dialed a *21* code by mistake, dial ##21# immediately to cancel all call forwarding.",
     "quickHint": "Pay close attention to the USSD/MMI code starting with *21* and who the sender number is.",
     "analystData": {
-      "spf": "N/A (SMS / MMI)",
-      "dkim": "UNVERIFIED",
-      "dmarc": "FAIL",
+      "spf": "N/A (SMS)",
+      "dkim": "N/A (SMS)",
+      "dmarc": "N/A (SMS)",
       "domainAge": "No domain (Telecom MMI Call-Forwarding Hijack)",
       "vulnerability": "GSM MMI Code Social Engineering (*21* Call Divert)",
       "vulnerableCode": "// Vulnerable: sends sensitive 2FA OTP solely via fallback voice call\nif (smsDeliveryFailed) {\n  placeVoiceOtpCall(user.phoneNumber, otpCode);\n}",
@@ -649,13 +649,13 @@
     "citizenExplanation": "This is a classic 'double your money' Ponzi scam. The Central Bank of Nigeria (CBN) and SEC Nigeria never endorse schemes promising ₦180,000 profit from ₦50,000 in 3 hours. WhatsApp 'cash-out screenshots' are easily faked, and the link hides an unencrypted .xyz payment page designed to vanish once you transfer.",
     "quickHint": "Evaluate the promised return timeframe, urgency ('only 4 slots left'), and the true destination of the link.",
     "analystData": {
-      "spf": "N/A (WA E2EE)",
-      "dkim": "NONE",
-      "dmarc": "FAIL",
+      "spf": "N/A (WhatsApp)",
+      "dkim": "N/A (WhatsApp)",
+      "dmarc": "N/A (WhatsApp)",
       "domainAge": "Registered 4 days ago (.xyz)",
       "vulnerability": "High-Yield Investment Program (HYIP) / Ponzi Fraud",
       "vulnerableCode": "// Vulnerable: client-side fake payout ticker & fabricated testimonials\nconst fakePayouts = [{ user: 'Chinedu', amount: '₦180,000', ago: '2m' }];",
-      "patchedCode": "// Patched: SEC/CBN license verification lookup before listing investment firms\nasync function isLicensedOperator(regNumber) {\n  const res = await fetch(`https://sec.gov.ng/api/verify/${encodeURIComponent(regNumber)}`);\n  return res.ok && (await res.json()).active === true;\n}"
+      "patchedCode": "// Patched: only list operators found in a manually verified licence registry\nconst VERIFIED_OPERATORS = new Set(loadRegistryFromSecPublishedList());\nfunction isLicensedOperator(regNumber) {\n  return VERIFIED_OPERATORS.has(regNumber);\n}"
     }
   },
   {
@@ -696,9 +696,9 @@
     "citizenExplanation": "This is a classic 'Bank Fraud Desk' voice phishing (vishing) call—and scammers increasingly use calm, authoritative AI voices or impersonators to sound official. Remember: (1) A real bank fraud team already has internal systems to freeze your account; they NEVER ask you to read out a 6-digit OTP, PIN, or card CVV. (2) Calling from a personal +234 814 line claiming to represent 'your bank' without verifying anything is a clear warning sign. Hang up immediately and call the official helpline on the back of your ATM card.",
     "quickHint": "Check the caller's phone number and listen closely to what they ask you to read out to 'reverse' the debit.",
     "analystData": {
-      "spf": "N/A (PSTN / VoIP)",
-      "dkim": "UNVERIFIED",
-      "dmarc": "FAIL",
+      "spf": "N/A (voice call)",
+      "dkim": "N/A (voice call)",
+      "dmarc": "N/A (voice call)",
       "domainAge": "Personal +234 814 SIM / Spoofed VoIP (No STIR/SHAKEN)",
       "vulnerability": "Voice Phishing (Vishing) & Real-Time SMS OTP Relay",
       "vulnerableCode": "// Vulnerable: generic SMS OTP with no transaction context or binding\nconst msg = `Your OTP is ${otp}. Do not share.`;",
@@ -759,13 +759,156 @@
       "Tracking link resolves cleanly to official HTTPS giglogistics.com/track"
     ],
     "analystData": {
-      "spf": "N/A (WA Business)",
-      "dkim": "VERIFIED",
-      "dmarc": "PASS",
+      "spf": "N/A (WhatsApp)",
+      "dkim": "N/A (WhatsApp)",
+      "dmarc": "N/A (WhatsApp)",
       "domainAge": "Registered 12 years ago (giglogistics.com)",
       "vulnerability": "None — Verified Logistics Pickup Notification",
       "vulnerableCode": "// Vulnerable: accepts arbitrary tracking URLs in WhatsApp templates\nconst trackUrl = req.body.customTrackingUrl;",
       "patchedCode": "// Patched: construct tracking URL server-side on allowlisted official origin\nconst trackUrl = `https://giglogistics.com/track/${encodeURIComponent(waybillId)}`;"
+    }
+  },
+  {
+    "id": "scenario_15",
+    "deviceType": "mobile",
+    "platform": "WhatsApp",
+    "difficulty": "Easy",
+    "category": "Genuine Community Message",
+    "sender": "+234 803 000 1234",
+    "senderName": "Aunty Ngozi",
+    "senderIsRedFlag": false,
+    "forwarded": false,
+    "timestamp": "2:10 PM",
+    "subject": null,
+    "isScam": false,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Good afternoon dear, we are meeting at the community hall by 4pm on Saturday to plan the end-of-year party. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Please bring a chair if you can. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "No need to reply if you are coming. Call me on this number if anything changes.",
+        "isRedFlag": false,
+        "isLink": false
+      }
+    ],
+    "citizenExplanation": "This message is safe. It is from a saved contact you know, it fits the group you belong to, and it asks for nothing urgent: no money, no link, no code. Compare it with the hijacked-friend scam, where the 'friend' suddenly needs a transfer or a 6-digit code. If a message like this ever turned into a request for money or a code, call the person on a number you already have before doing anything.",
+    "quickHint": "Is this person asking for money, a code, or a link, or creating any pressure to act fast?",
+    "safeSignals": [
+      "Comes from a saved contact and matches a real group or event you know about",
+      "No money, link, OTP, or account details requested",
+      "No urgency or threat; a normal, low-pressure request"
+    ],
+    "analystData": {
+      "spf": "N/A (WhatsApp)",
+      "dkim": "N/A (WhatsApp)",
+      "dmarc": "N/A (WhatsApp)",
+      "domainAge": "No external domain (ordinary peer message)",
+      "vulnerability": "None. Ordinary message from a known contact",
+      "vulnerableCode": "// Vulnerable: trusts a display name instead of the saved contact record\nconst label = message.profileName;",
+      "patchedCode": "// Patched: show the saved contact name and flag unknown numbers\nconst label = contacts.get(message.from)?.name ?? `${message.from} (not in contacts)`;"
+    }
+  },
+  {
+    "id": "scenario_16",
+    "deviceType": "mobile",
+    "platform": "SMS",
+    "difficulty": "Hard",
+    "category": "Genuine One-Time Code",
+    "sender": "NaijaShop",
+    "senderName": "NaijaShop",
+    "senderIsRedFlag": false,
+    "timestamp": "3:02 PM",
+    "subject": null,
+    "isScam": false,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Your NaijaShop verification code is 482913. It expires in 10 minutes. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Enter it only in the NaijaShop app or website where you requested it. NaijaShop staff will never call or message you to ask for this code.",
+        "isRedFlag": false,
+        "isLink": false
+      }
+    ],
+    "citizenExplanation": "This SMS is legitimate, if you just tried to sign in or sign up on NaijaShop. One-time codes are normal. The danger is never the code arriving; it is someone asking you to read it out, forward it, or send it to them. You type this code yourself, only into the service that sent it. If you did not just request it, ignore the message and do not share it with anyone.",
+    "quickHint": "Did you just request this code yourself, and is anyone asking you to hand it over?",
+    "safeSignals": [
+      "Registered alphanumeric Sender ID, not a personal phone number",
+      "No link and no request to forward or read the code to anyone",
+      "Tells you to enter the code only where you requested it and warns staff will never ask for it"
+    ],
+    "analystData": {
+      "spf": "N/A (SMS)",
+      "dkim": "N/A (SMS)",
+      "dmarc": "N/A (SMS)",
+      "domainAge": "Registered alphanumeric Sender ID",
+      "vulnerability": "None. Standard transactional verification SMS",
+      "vulnerableCode": "// Vulnerable: predictable, non-expiring, reusable code\nconst otp = String(Math.floor(100000 + Math.random() * 900000));\nstore.set(phone, otp);",
+      "patchedCode": "// Patched: CSPRNG, 10-minute expiry, single use, attempt limit\nimport { randomInt } from 'node:crypto';\nconst otp = String(randomInt(100000, 1000000));\nstore.set(phone, { otp, expiresAt: Date.now() + 10 * 60 * 1000, attempts: 0 });"
+    }
+  },
+  {
+    "id": "scenario_17",
+    "deviceType": "mobile",
+    "platform": "Voice Call",
+    "difficulty": "Medium",
+    "category": "Genuine Delivery Call",
+    "sender": "+234 805 000 4411",
+    "senderName": "Dispatch Rider (NaijaShop)",
+    "senderIsRedFlag": false,
+    "audioDurationSeconds": 20,
+    "timestamp": "4:25 PM",
+    "subject": null,
+    "isScam": false,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Good afternoon ma, I am the dispatch rider with your NaijaShop order. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "I am close to your street. Please let me know the nearest landmark so I can find you. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "You already paid online, so there is nothing to pay on delivery.",
+        "isRedFlag": false,
+        "isLink": false
+      }
+    ],
+    "citizenExplanation": "This call is consistent with a real delivery. It matches an order you actually placed, the caller only needs help finding your street, and nothing is asked of you that involves money, a PIN, or a code. Compare it with the fake bank fraud-desk call, which created panic and wanted an OTP. If you were not expecting a delivery, hang up and check the order status in the shop's own app.",
+    "quickHint": "Were you expecting this delivery, and is the caller asking for anything beyond directions?",
+    "safeSignals": [
+      "Matches an order you actually placed",
+      "Only asks for directions, never for money, a PIN, or an OTP",
+      "No urgency, threat, or pressure to act"
+    ],
+    "analystData": {
+      "spf": "N/A (voice call)",
+      "dkim": "N/A (voice call)",
+      "dmarc": "N/A (voice call)",
+      "domainAge": "Standard mobile number, no spoofing indicators",
+      "vulnerability": "None. Ordinary delivery coordination call",
+      "vulnerableCode": "// Vulnerable: rider sees the customer's real phone number\ncallRider(order.riderId, order.customerPhone);",
+      "patchedCode": "// Patched: route the call through a temporary masked number\ncallRider(order.riderId, createMaskedNumber(order.id, { ttlMinutes: 60 }));"
     }
   }
 ]

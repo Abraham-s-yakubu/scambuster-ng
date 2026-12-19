@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ShieldCheck,
   ShieldAlert,
@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import AnalystPanel from './AnalystPanel';
+import useDialogFocus from '../hooks/useDialogFocus';
 
 export default function FeedbackModal({
   scenario,
@@ -26,6 +27,8 @@ export default function FeedbackModal({
   onNext,
 }) {
   const [showForensics, setShowForensics] = useState(analystMode);
+  const dialogRef = useRef(null);
+  useDialogFocus(dialogRef);
 
   useEffect(() => {
     if (!isReviewMode) return undefined;
@@ -46,6 +49,12 @@ export default function FeedbackModal({
   const totalSpotted =
     spottedPartsCount + (scenario.senderIsRedFlag && senderFlagged ? 1 : 0);
 
+  // Things the player flagged that are actually fine.
+  const falseFlaggedParts = scenario.messageParts.filter(
+    (p) => flaggedParts.includes(p.id) && !p.isRedFlag
+  );
+  const falseSenderFlag = senderFlagged && !scenario.senderIsRedFlag;
+
   const headline = isCorrect
     ? scenario.isScam
       ? 'Nice catch — that was a scam!'
@@ -63,7 +72,9 @@ export default function FeedbackModal({
       onClick={isReviewMode ? onNext : undefined}
     >
       <div
-        className="animate-sheet-in custom-scrollbar max-h-[92vh] w-full max-w-2xl overflow-x-hidden overflow-y-auto border-2 border-[#111111] bg-white shadow-[6px_6px_0px_#111111] sm:max-h-[90vh]"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="animate-sheet-in custom-scrollbar max-h-[92vh] w-full max-w-2xl overflow-x-hidden overflow-y-auto border-2 border-[#111111] bg-white shadow-[6px_6px_0px_#111111] outline-none sm:max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Mobile Sheet Handle */}
@@ -216,6 +227,36 @@ export default function FeedbackModal({
                   );
                 })}
               </ul>
+            </div>
+          )}
+
+          {/* Clues the player flagged that were not actually suspicious */}
+          {(falseFlaggedParts.length > 0 || falseSenderFlag) && (
+            <div className="border-2 border-dashed border-[#111111] bg-[#FFE4E6] p-4">
+              <h3 className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#111111]">
+                <Flag className="h-3.5 w-3.5 text-[#FF3B30]" />
+                You Flagged These, But They Were Fine
+              </h3>
+              <ul className="mt-3 space-y-2">
+                {falseSenderFlag && (
+                  <li className="border border-[#111111]/30 bg-white p-3 text-xs">
+                    <span className="font-bold text-[#111111]">Sender: </span>
+                    <span className="break-all font-mono">{scenario.sender}</span>
+                  </li>
+                )}
+                {falseFlaggedParts.map((part) => (
+                  <li
+                    key={part.id}
+                    className="break-words border border-[#111111]/30 bg-white p-3 text-xs font-bold text-[#111111]"
+                  >
+                    “{part.text.trim()}”
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-xs text-neutral-700">
+                Flagging harmless parts cancels out correct clues, so only mark what
+                genuinely looks wrong.
+              </p>
             </div>
           )}
 

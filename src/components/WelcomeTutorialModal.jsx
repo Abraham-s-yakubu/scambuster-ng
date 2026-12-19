@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ShieldCheck,
   Smartphone,
@@ -10,6 +10,7 @@ import {
   X,
   Code2,
 } from 'lucide-react';
+import useDialogFocus from '../hooks/useDialogFocus';
 
 const STEPS = [
   {
@@ -21,13 +22,13 @@ const STEPS = [
     demoCard: (
       <div className="border-2 border-[#111111] bg-[#F4F1EA] p-3.5 text-xs text-[#111111]">
         <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase text-neutral-600">
-          <span>+234 803 111 2222</span>
+          <span>+234 802 000 5678</span>
           <span className="border border-[#111111] bg-[#CCFF00] px-1.5 py-0.5 text-[#111111]">
             SANDBOX
           </span>
         </div>
         <p className="mt-2 leading-relaxed">
-          “Dear customer, your account will be suspended in 2 hours. Tap here to verify…”
+          “Dear subscriber, your line will be blocked today unless you re-register. Tap here…”
         </p>
       </div>
     ),
@@ -36,21 +37,21 @@ const STEPS = [
     badge: '02 / SPOT CLUES',
     title: 'Tap suspicious text, senders, or links',
     description:
-      'Spot something fishy? Tap any suspicious phrase or the sender name/number inside the screen to mark it as a clue for bonus Trust points. Hover or tap links to check where they truly lead.',
+      'Spot something fishy? Tap any suspicious phrase or the sender name/number inside the screen to mark it as a clue for bonus Trust points. Tap a link to see where it truly leads, then use the small flag beside it to mark it. Wrong flags cancel out correct ones.',
     icon: Flag,
     demoCard: (
       <div className="space-y-2 border-2 border-[#111111] bg-[#F4F1EA] p-3.5 text-xs">
         <div className="flex flex-wrap items-center gap-1.5 leading-relaxed text-[#111111]">
-          <span>Your account will be</span>
+          <span>Your line will be</span>
           <span className="inline-flex items-center gap-1 border border-[#111111] bg-[#FFE4E6] px-1.5 py-0.5 font-bold text-[#111111]">
-            suspended in 2 hours
+            blocked today
             <Flag className="h-3 w-3 text-[#FF3B30]" />
           </span>
         </div>
         <div className="flex min-w-0 items-center gap-2 overflow-hidden border-2 border-[#111111] bg-[#111111] px-3 py-2 font-mono text-[11px] text-[#CCFF00]">
           <Link2 className="h-3.5 w-3.5 shrink-0" />
           <span className="min-w-0 flex-1 break-all">
-            Real URL: http://opay-nin-update-ng.net/login
+            Real URL: http://sim-reregister-ng.xyz/login
           </span>
         </div>
       </div>
@@ -85,6 +86,8 @@ const STEPS = [
 
 export default function WelcomeTutorialModal({ onClose }) {
   const [stepIndex, setStepIndex] = useState(0);
+  const dialogRef = useRef(null);
+  useDialogFocus(dialogRef);
 
   useEffect(() => {
     const handleKey = (e) => {
@@ -108,7 +111,9 @@ export default function WelcomeTutorialModal({ onClose }) {
       onClick={onClose}
     >
       <div
-        className="animate-sheet-in custom-scrollbar max-h-[92vh] w-full max-w-lg overflow-x-hidden overflow-y-auto border-2 border-[#111111] bg-white shadow-[6px_6px_0px_#111111]"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="animate-sheet-in custom-scrollbar max-h-[92vh] w-full max-w-lg overflow-x-hidden overflow-y-auto border-2 border-[#111111] bg-white shadow-[6px_6px_0px_#111111] outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Mobile Sheet Handle */}
