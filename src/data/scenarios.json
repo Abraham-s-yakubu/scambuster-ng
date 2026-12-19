@@ -910,5 +910,1202 @@
       "vulnerableCode": "// Vulnerable: rider sees the customer's real phone number\ncallRider(order.riderId, order.customerPhone);",
       "patchedCode": "// Patched: route the call through a temporary masked number\ncallRider(order.riderId, createMaskedNumber(order.id, { ttlMinutes: 60 }));"
     }
+  },
+  {
+    "id": "scenario_18",
+    "deviceType": "mobile",
+    "platform": "WhatsApp",
+    "difficulty": "Medium",
+    "category": "Fake Visa / Japa Job Offer",
+    "sender": "+234 811 000 4620",
+    "senderName": "Global Talent Desk",
+    "senderIsRedFlag": true,
+    "forwarded": false,
+    "timestamp": "11:05 AM",
+    "subject": null,
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Good morning! Your CV was selected for the UK Care Worker visa sponsorship programme. Salary: £2,400 monthly plus free accommodation. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "We only have 12 slots left, so pay the ₦180,000 sponsorship processing fee before Friday to secure yours. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Genuine employers and licensed agencies do not charge candidates a fee to 'secure' visa sponsorship."
+      },
+      {
+        "id": "p3",
+        "text": "Send payment to this personal account: 0123456789 (Chidi Okeke, Opay). ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Real agencies collect fees, if any, into a registered company account, never a personal wallet."
+      },
+      {
+        "id": "p4",
+        "text": "No need for interview, we handle everything. Visa guaranteed or your money back!",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "No one can guarantee a visa, and a job offer with no interview is a major red flag."
+      }
+    ],
+    "citizenExplanation": "This is a fake visa-sponsorship ('Japa') job offer, a very common advance-fee scam. The giveaways: you never applied, the salary is unrealistically high, you must pay a 'processing fee' into a personal account, and the visa is 'guaranteed' with no interview. Before paying anyone, check that the agency and the employer are really registered with the official authorities, and speak to them through contact details you found yourself.",
+    "quickHint": "Who is asking you to pay, what for, and into what kind of account?",
+    "analystData": {
+      "spf": "N/A (WhatsApp)",
+      "dkim": "N/A (WhatsApp)",
+      "dmarc": "N/A (WhatsApp)",
+      "domainAge": "Unverified personal SIM, no WhatsApp Business verification",
+      "vulnerability": "Advance-Fee Fraud (Fake Visa Sponsorship)",
+      "vulnerableCode": "// Vulnerable: job posts accepted with no employer verification\nfunction publishJob(post) {\n  return db.jobs.insert(post);\n}",
+      "patchedCode": "// Patched: verified employers only, and block requests for candidate fees\nfunction publishJob(post, employer) {\n  if (!employer.verified || /processing fee|pay .* to secure/i.test(post.body)) {\n    throw new Error('Rejected');\n  }\n  return db.jobs.insert(post);\n}"
+    }
+  },
+  {
+    "id": "scenario_19",
+    "deviceType": "mobile",
+    "platform": "WhatsApp",
+    "difficulty": "Medium",
+    "category": "Hijacked Contact Voting Link",
+    "sender": "+234 906 000 3318",
+    "senderName": "Bisi (Cousin)",
+    "senderIsRedFlag": false,
+    "forwarded": false,
+    "timestamp": "6:48 PM",
+    "subject": null,
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Hi dear, please help me vote in the Campus Queen contest, I am just 2 votes behind. It takes 10 seconds. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "https://vote.campusqueen-ng.com/bisi",
+        "isRedFlag": true,
+        "isLink": true,
+        "trueUrl": "https://wa-verify-vote.net/confirm",
+        "hint": "The address you tap does not lead to the contest site. It leads to a lookalike page designed to take over your WhatsApp."
+      },
+      {
+        "id": "p3",
+        "text": " WhatsApp will send you a 6-digit code to confirm your vote. Just send the code back to me here, thanks!",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "A WhatsApp verification code is the key to your account. Nobody legitimate ever needs you to send it to them."
+      }
+    ],
+    "citizenExplanation": "The message really did come from your cousin's number, but her WhatsApp account has most likely been hijacked, and the scammer is now using it to get to you. The 'code to confirm your vote' is actually the registration code for YOUR WhatsApp. If you send it, they take over your account and message your contacts too. Never share a WhatsApp code with anyone, and call your cousin on a normal phone call to tell her she may have been hacked.",
+    "quickHint": "Look at what they want you to send back, and where the link really leads.",
+    "analystData": {
+      "spf": "N/A (WhatsApp)",
+      "dkim": "N/A (WhatsApp)",
+      "dmarc": "N/A (WhatsApp)",
+      "domainAge": "Link domain registered 1 day ago",
+      "vulnerability": "Account Takeover via Social Engineering (Registration Code Relay)",
+      "vulnerableCode": "// Vulnerable: account registration works with an SMS code alone\nasync function registerDevice(phone, code) {\n  return verifySms(phone, code) && issueSession(phone);\n}",
+      "patchedCode": "// Patched: require the two-step verification PIN and alert existing devices\nasync function registerDevice(phone, code, pin) {\n  if (!verifySms(phone, code) || !verifyPin(phone, pin)) throw new Error('Denied');\n  notifyExistingDevices(phone, 'A new device was registered');\n  return issueSession(phone);\n}"
+    }
+  },
+  {
+    "id": "scenario_20",
+    "deviceType": "mobile",
+    "platform": "WhatsApp",
+    "difficulty": "Medium",
+    "category": "Fake Boss Urgent Request",
+    "sender": "+234 703 000 9150",
+    "senderName": "MD Mr. Adeyemi",
+    "senderIsRedFlag": true,
+    "forwarded": false,
+    "timestamp": "2:31 PM",
+    "subject": null,
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Good afternoon, this is Mr. Adeyemi. This is my new number, my phone fell in water. Save it. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Fraudsters claim to have a 'new number' to impersonate bosses and relatives. Confirm on the old number or in person."
+      },
+      {
+        "id": "p2",
+        "text": "I am in a closed-door meeting and cannot take calls. I need you to urgently buy ₦150,000 worth of airtime vouchers for a client. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "'Cannot call' plus 'urgent purchase' is designed to stop you from checking."
+      },
+      {
+        "id": "p3",
+        "text": "Send me the pins here and I will refund you before close of work today. Keep this between us.",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Secrecy and gift/airtime PINs are classic fraud demands, because the PINs can be sold on instantly."
+      }
+    ],
+    "citizenExplanation": "This is an impersonation scam. The 'boss' appears from a brand-new number, cannot be called, wants airtime or gift-card PINs, and asks you to keep it secret. Each of these is a deliberate trick to stop you from checking. Verify by calling your boss on the number you already have, or by asking a colleague, before spending any money.",
+    "quickHint": "Does a real boss ask for secret airtime purchases from a number you have never saved?",
+    "analystData": {
+      "spf": "N/A (WhatsApp)",
+      "dkim": "N/A (WhatsApp)",
+      "dmarc": "N/A (WhatsApp)",
+      "domainAge": "Unverified personal SIM, display name copied from real executive",
+      "vulnerability": "Executive Impersonation / Business Messaging Fraud",
+      "vulnerableCode": "// Vulnerable: approves purchases requested over any chat channel\nfunction approvePurchase(request) {\n  return request.fromContact.title === 'MD';\n}",
+      "patchedCode": "// Patched: out-of-band approval through the finance system, never by chat\nfunction approvePurchase(request) {\n  return request.approvalTicket && verifyInFinanceSystem(request.approvalTicket);\n}"
+    }
+  },
+  {
+    "id": "scenario_21",
+    "deviceType": "mobile",
+    "platform": "WhatsApp",
+    "difficulty": "Hard",
+    "category": "Genuine Landlord Reminder",
+    "sender": "+234 802 000 5190",
+    "senderName": "Mr. Okonkwo (Landlord)",
+    "senderIsRedFlag": false,
+    "forwarded": false,
+    "timestamp": "7:20 PM",
+    "subject": null,
+    "isScam": false,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Good evening, this is a reminder that the rent for the flat is due on 1st January. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "It is the same account as usual, the one you have always paid into. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "If you want to pay in two instalments, call me and we will agree. Thank you.",
+        "isRedFlag": false,
+        "isLink": false
+      }
+    ],
+    "citizenExplanation": "This message is safe. It comes from a saved contact with an existing relationship, the payment details have NOT changed, there is no link and no pressure, and the landlord invites you to call. The warning sign to watch for is the opposite: a message saying 'my account number has changed, pay here instead'. If that ever happens, phone the landlord on a number you already have before paying anything.",
+    "quickHint": "Has anything changed: the account, the amount, or the way you are asked to pay?",
+    "safeSignals": [
+      "Saved contact with an existing relationship",
+      "Payment details unchanged: same account as always",
+      "No link, no urgency, and an invitation to call to discuss"
+    ],
+    "analystData": {
+      "spf": "N/A (WhatsApp)",
+      "dkim": "N/A (WhatsApp)",
+      "dmarc": "N/A (WhatsApp)",
+      "domainAge": "No external domain (ordinary peer message)",
+      "vulnerability": "None. Routine reminder from a known contact",
+      "vulnerableCode": "// Vulnerable: accepts a change of payee details from any chat message\nfunction updatePayee(tenant, details) {\n  tenant.payee = details;\n}",
+      "patchedCode": "// Patched: payee changes need confirmation on a number already on file\nfunction updatePayee(tenant, details, confirmedByCallback) {\n  if (!confirmedByCallback) throw new Error('Confirm by phone first');\n  tenant.payee = details;\n}"
+    }
+  },
+  {
+    "id": "scenario_22",
+    "deviceType": "mobile",
+    "platform": "WhatsApp",
+    "difficulty": "Medium",
+    "category": "Genuine School Announcement",
+    "sender": "+234 809 000 2200",
+    "senderName": "Lagoon Primary School (PTA)",
+    "senderIsRedFlag": false,
+    "forwarded": false,
+    "timestamp": "9:15 AM",
+    "subject": null,
+    "isScam": false,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Dear parents, the PTA meeting holds this Saturday at 10am in the school hall. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "The second term fee schedule is on the notice board and on the school website: ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "https://lagoonprimary.sch.ng/fees",
+        "isRedFlag": false,
+        "isLink": true,
+        "trueUrl": "https://lagoonprimary.sch.ng/fees"
+      },
+      {
+        "id": "p4",
+        "text": " Fees are paid only at the bursar's office or into the school account printed on the schedule. Nobody will ask you to send money to a staff member's personal account.",
+        "isRedFlag": false,
+        "isLink": false
+      }
+    ],
+    "citizenExplanation": "This is a normal school broadcast. It matches a real group you belong to, the link text and its real destination are identical, and it points you to a printed schedule and the bursar's office rather than demanding a transfer. It even warns you against personal-account payments. If a later message told you to pay a teacher's personal account 'because the school account is down', that would be the red flag.",
+    "quickHint": "Compare what the link says with where it really goes, and how fees are collected.",
+    "safeSignals": [
+      "Matches a group and an event you know about",
+      "Link text and real destination are identical",
+      "Fees only via the bursar or the printed school account, with a warning against personal accounts"
+    ],
+    "analystData": {
+      "spf": "N/A (WhatsApp)",
+      "dkim": "N/A (WhatsApp)",
+      "dmarc": "N/A (WhatsApp)",
+      "domainAge": "School domain registered 6 years ago",
+      "vulnerability": "None. Legitimate group announcement",
+      "vulnerableCode": "// Vulnerable: any group member can post links as the school\nfunction postAnnouncement(user, text) {\n  return broadcast(text);\n}",
+      "patchedCode": "// Patched: only verified admins can post announcements containing links\nfunction postAnnouncement(user, text) {\n  if (hasLink(text) && !user.isVerifiedAdmin) throw new Error('Not allowed');\n  return broadcast(text);\n}"
+    }
+  },
+  {
+    "id": "scenario_23",
+    "deviceType": "mobile",
+    "platform": "SMS",
+    "difficulty": "Easy",
+    "category": "Fake Instant Loan Approval",
+    "sender": "+234 809 000 2251",
+    "senderName": "+234 809 000 2251",
+    "senderIsRedFlag": true,
+    "timestamp": "10:12 AM",
+    "subject": null,
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "CONGRATS! Your ₦300,000 instant loan has been PRE-APPROVED with no collateral. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "To receive the money in 5 minutes, pay a ₦9,500 insurance and activation fee first. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Real lenders deduct charges from the loan itself. Asking you to pay upfront is the classic advance-fee trick."
+      },
+      {
+        "id": "p3",
+        "text": "Apply now: ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p4",
+        "text": "https://quickcash-loans.ng/apply",
+        "isRedFlag": true,
+        "isLink": true,
+        "trueUrl": "http://quickcash-ng-apply.top/claim",
+        "hint": "The real link is an unencrypted http page on a throwaway .top domain."
+      }
+    ],
+    "citizenExplanation": "You never applied, yet a loan is 'pre-approved'. The message demands an upfront 'activation fee' and sends you to a lookalike .top page. Genuine lenders never ask for money before releasing a loan, and fake loan apps also steal your contacts and photos. Only borrow from lenders you looked up yourself and whose registration you can verify.",
+    "quickHint": "Did you apply for this loan, and why would a lender need money from you first?",
+    "analystData": {
+      "spf": "N/A (SMS)",
+      "dkim": "N/A (SMS)",
+      "dmarc": "N/A (SMS)",
+      "domainAge": "Registered 4 days ago, privacy-protected registrant",
+      "vulnerability": "Advance-Fee Loan Fraud and Data Harvesting",
+      "vulnerableCode": "// Vulnerable: marks any message with 'approved' as a trusted lender notice\nfunction isLenderNotice(text) {\n  return /approved/i.test(text);\n}",
+      "patchedCode": "// Patched: trust only registered sender IDs, flag upfront-fee language\nfunction isLenderNotice(msg) {\n  return REGISTERED_SENDER_IDS.has(msg.senderId) && !/activation fee|insurance fee/i.test(msg.text);\n}"
+    }
+  },
+  {
+    "id": "scenario_24",
+    "deviceType": "mobile",
+    "platform": "SMS",
+    "difficulty": "Medium",
+    "category": "Fake Traffic Fine Notice",
+    "sender": "LASTMA-ALERT",
+    "senderName": "LASTMA-ALERT",
+    "senderIsRedFlag": true,
+    "timestamp": "8:40 AM",
+    "subject": null,
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "LASTMA NOTICE: Your vehicle was captured contravening traffic rules at Ikeja on 14/12/2026. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Pay the ₦25,000 fine within 24 hours or it rises to ₦75,000 and your vehicle will be impounded. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "A countdown with a threat of a bigger penalty is meant to make you pay before you think."
+      },
+      {
+        "id": "p3",
+        "text": "Pay online: ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p4",
+        "text": "https://fines.lastma.gov.ng",
+        "isRedFlag": true,
+        "isLink": true,
+        "trueUrl": "http://lastma-fines-pay.xyz/card",
+        "hint": "The text looks official, but the real address is a .xyz site that asks for your card details."
+      }
+    ],
+    "citizenExplanation": "Anyone can set a sender name like 'LASTMA-ALERT'. Real offences are not settled by a text with a payment link: the notice gives no plate number, and the real destination is a .xyz page that collects card details. Official government websites end in .gov.ng, but even then, do not pay from a text. Check with the agency yourself through its official channels.",
+    "quickHint": "Does the notice name your vehicle, and does the real link end in .gov.ng?",
+    "analystData": {
+      "spf": "N/A (SMS)",
+      "dkim": "N/A (SMS)",
+      "dmarc": "N/A (SMS)",
+      "domainAge": "Registered 2 days ago, hosted offshore",
+      "vulnerability": "Smishing: Fake Government Penalty Notice",
+      "vulnerableCode": "// Vulnerable: treats a matching sender name as proof of identity\nfunction isOfficial(msg) {\n  return msg.sender.toLowerCase().includes('lastma');\n}",
+      "patchedCode": "// Patched: verify the sender ID against the registered list and the link against .gov.ng\nfunction isOfficial(msg) {\n  return REGISTERED_GOV_SENDERS.has(msg.sender) && msg.links.every((u) => new URL(u).hostname.endsWith('.gov.ng'));\n}"
+    }
+  },
+  {
+    "id": "scenario_25",
+    "deviceType": "mobile",
+    "platform": "SMS",
+    "difficulty": "Medium",
+    "category": "Fake Electricity Disconnection Threat",
+    "sender": "+234 818 000 6043",
+    "senderName": "+234 818 000 6043",
+    "senderIsRedFlag": true,
+    "timestamp": "3:50 PM",
+    "subject": null,
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Dear customer, your prepaid meter account has an outstanding bill of ₦18,750. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Prepaid meters work by paying in advance, so they do not accumulate an 'outstanding bill' like this."
+      },
+      {
+        "id": "p2",
+        "text": "Your electricity will be DISCONNECTED today by 5pm unless you pay immediately. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Same-day disconnection threats are a pressure tactic."
+      },
+      {
+        "id": "p3",
+        "text": "Call our agent now to pay by transfer and avoid reconnection fee: 0818 000 6043",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "A personal mobile number and payment by transfer to an 'agent' is not how a power company collects."
+      }
+    ],
+    "citizenExplanation": "A prepaid meter works on credit you buy in advance, so it cannot have an 'outstanding bill' that cuts you off at 5pm. This message comes from a personal number, adds a deadline and asks for a transfer to an 'agent'. Buy tokens only from your power company's official app, website, or an agent you already know, and call the number on your own bill if you are unsure.",
+    "quickHint": "Does a prepaid meter even have an unpaid bill, and who exactly are you being told to pay?",
+    "analystData": {
+      "spf": "N/A (SMS)",
+      "dkim": "N/A (SMS)",
+      "dmarc": "N/A (SMS)",
+      "domainAge": "Personal SIM, no registered sender ID",
+      "vulnerability": "Utility Impersonation Fraud",
+      "vulnerableCode": "// Vulnerable: accepts a payment instruction from any inbound message\nfunction handleInbound(sms) {\n  if (/disconnect/i.test(sms.text)) return promptPayment(sms.from);\n}",
+      "patchedCode": "// Patched: customer notices only from verified sender IDs, never with transfer instructions\nfunction handleInbound(sms) {\n  if (!VERIFIED_SENDERS.has(sms.from)) return quarantine(sms);\n}"
+    }
+  },
+  {
+    "id": "scenario_26",
+    "deviceType": "mobile",
+    "platform": "SMS",
+    "difficulty": "Easy",
+    "category": "Genuine Telecom Data Alert",
+    "sender": "NaijaTel",
+    "senderName": "NaijaTel",
+    "senderIsRedFlag": false,
+    "timestamp": "7:05 PM",
+    "subject": null,
+    "isScam": false,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "NaijaTel: You have used 90% of your 10GB monthly data bundle. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Renew or buy more in the MyNaijaTel app, or dial *123# on your phone. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "We will never ask for your PIN, BVN or password by SMS.",
+        "isRedFlag": false,
+        "isLink": false
+      }
+    ],
+    "citizenExplanation": "This is a normal usage alert. It comes from your network's own sender name, asks you to use the official app or a short code you dial yourself, includes no link, and tells you the company never asks for your PIN or BVN by SMS. Compare it with the SIM-blocking robocall: that one made threats and demanded personal data.",
+    "quickHint": "Is it asking for anything beyond opening your own app?",
+    "safeSignals": [
+      "Registered sender name and no personal phone number",
+      "No link; points to the official app or a code you dial yourself",
+      "Explicitly says it will never ask for your PIN, BVN or password"
+    ],
+    "analystData": {
+      "spf": "N/A (SMS)",
+      "dkim": "N/A (SMS)",
+      "dmarc": "N/A (SMS)",
+      "domainAge": "Registered alphanumeric Sender ID",
+      "vulnerability": "None. Standard network usage notification",
+      "vulnerableCode": "// Vulnerable: usage alert includes a payment link that can be copied by scammers\nconst msg = `You used 90% of data. Pay here: ${paymentLink}`;",
+      "patchedCode": "// Patched: point to the official app or a short code, never a link\nconst msg = 'You used 90% of data. Open the MyNaijaTel app or dial *123#.';"
+    }
+  },
+  {
+    "id": "scenario_27",
+    "deviceType": "mobile",
+    "platform": "SMS",
+    "difficulty": "Medium",
+    "category": "Genuine Delivery Tracking Link",
+    "sender": "NaijaShop",
+    "senderName": "NaijaShop",
+    "senderIsRedFlag": false,
+    "timestamp": "1:30 PM",
+    "subject": null,
+    "isScam": false,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Your NaijaShop order #NS48210 is out for delivery today between 2pm and 6pm. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Track it here: ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "https://naijashop.ng/track/NS48210",
+        "isRedFlag": false,
+        "isLink": true,
+        "trueUrl": "https://naijashop.ng/track/NS48210"
+      },
+      {
+        "id": "p4",
+        "text": " Your order is already paid for. The rider will not ask for any extra payment.",
+        "isRedFlag": false,
+        "isLink": false
+      }
+    ],
+    "citizenExplanation": "This SMS is genuine. It names a specific order you placed, comes from the shop's registered sender name, and the tracking link text matches its real destination on the shop's own domain. It also says that no extra payment is needed. Compare with the fake courier texts that ask for a small 'redelivery fee' on a lookalike domain.",
+    "quickHint": "Do you have an order that matches, and does the link really go to that shop's own domain?",
+    "safeSignals": [
+      "Refers to a specific order you actually placed",
+      "Link text matches its real destination on the shop's own domain",
+      "States clearly that no extra payment is needed"
+    ],
+    "analystData": {
+      "spf": "N/A (SMS)",
+      "dkim": "N/A (SMS)",
+      "dmarc": "N/A (SMS)",
+      "domainAge": "naijashop.ng registered 5 years ago",
+      "vulnerability": "None. Legitimate order notification",
+      "vulnerableCode": "// Vulnerable: tracking link is a guessable sequential id\nconst link = `https://naijashop.ng/track/${order.id}`;",
+      "patchedCode": "// Patched: use an unguessable token for the tracking link\nconst link = `https://naijashop.ng/track/${order.trackingToken}`;"
+    }
+  },
+  {
+    "id": "scenario_28",
+    "deviceType": "mobile",
+    "platform": "Voice Call",
+    "difficulty": "Medium",
+    "category": "Fake Customs Parcel Fee (Voice)",
+    "sender": "+44 7700 900 123",
+    "senderName": "Customs Clearance Unit",
+    "senderIsRedFlag": true,
+    "audioDurationSeconds": 22,
+    "timestamp": "12:20 PM",
+    "subject": null,
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Hello, this is the Customs Clearance Unit at Lagos airport. A parcel addressed to you from abroad has been seized. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "You were not expecting a parcel, and genuine customs notices do not come from random foreign numbers."
+      },
+      {
+        "id": "p2",
+        "text": "It contains foreign currency and phones, so you must pay a ₦95,000 clearance fee today to avoid arrest. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "A threat of arrest unless you pay a fee immediately is intimidation, not procedure."
+      },
+      {
+        "id": "p3",
+        "text": "Do not tell anyone. I will send you an account number to pay into immediately.",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Secrecy and payment into a personal account are strong signs of fraud."
+      }
+    ],
+    "citizenExplanation": "This is a 'parcel seized' intimidation scam. The caller uses a foreign number, claims to be from customs, says arrest is near, demands a fee today, and tells you to keep it secret. Real agencies do not settle cases by phone with immediate transfers to private accounts. Hang up, do not pay, and if you are worried, contact the agency through its official published contacts.",
+    "quickHint": "Were you expecting a parcel, and why does a government officer want secrecy and a transfer?",
+    "analystData": {
+      "spf": "N/A (voice call)",
+      "dkim": "N/A (voice call)",
+      "dmarc": "N/A (voice call)",
+      "domainAge": "Foreign VoIP number, caller ID not verified",
+      "vulnerability": "Voice Phishing: Authority Impersonation and Intimidation",
+      "vulnerableCode": "// Vulnerable: shows the caller's claimed name as if it were verified\nfunction showCaller(call) {\n  return call.claimedName;\n}",
+      "patchedCode": "// Patched: show 'Unverified caller' for foreign VoIP numbers with no attestation\nfunction showCaller(call) {\n  return call.attestation === 'verified' ? call.claimedName : 'Unverified caller';\n}"
+    }
+  },
+  {
+    "id": "scenario_29",
+    "deviceType": "mobile",
+    "platform": "Voice Call",
+    "difficulty": "Easy",
+    "category": "SIM Block Robocall",
+    "sender": "+234 700 000 1122",
+    "senderName": "NaijaTel Service",
+    "senderIsRedFlag": true,
+    "audioDurationSeconds": 20,
+    "timestamp": "9:02 AM",
+    "subject": null,
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "This is an automated message from your network provider. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Your SIM card will be permanently blocked in 2 hours because your NIN is not linked. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Robocalls with a two-hour deadline are designed to panic you into acting."
+      },
+      {
+        "id": "p3",
+        "text": "Press 1 now to speak to an agent and enter your NIN and BVN to avoid disconnection.",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "No genuine network collects your NIN and BVN through your keypad on an unsolicited call."
+      }
+    ],
+    "citizenExplanation": "A recorded voice, a 2-hour deadline and a request to type in your NIN and BVN: this is a scam that takes advantage of the real NIN-SIM linking rules. Genuine linking is done through official network channels you open yourself, such as the official app or a service centre. Hang up and do not press anything.",
+    "quickHint": "Why would a recording ask you to key in your NIN and BVN?",
+    "analystData": {
+      "spf": "N/A (voice call)",
+      "dkim": "N/A (voice call)",
+      "dmarc": "N/A (voice call)",
+      "domainAge": "Auto-dialled VoIP number",
+      "vulnerability": "Robocall Phishing (IVR Data Harvesting)",
+      "vulnerableCode": "// Vulnerable: IVR accepts sensitive IDs from any inbound call flow\nivr.onDigits((digits) => storeIdentity(digits));",
+      "patchedCode": "// Patched: IVR never collects NIN or BVN; direct callers to official channels\nivr.onDigits(() => say('We never collect identity numbers by phone.'));"
+    }
+  },
+  {
+    "id": "scenario_30",
+    "deviceType": "mobile",
+    "platform": "Voice Call",
+    "difficulty": "Hard",
+    "category": "Genuine Bank Callback (Voice)",
+    "sender": "0700 000 3030",
+    "senderName": "Ibadan Trust Bank Customer Care",
+    "senderIsRedFlag": false,
+    "audioDurationSeconds": 22,
+    "timestamp": "10:35 AM",
+    "subject": null,
+    "isScam": false,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Good morning, this is Funke from Ibadan Trust Bank customer care, returning the complaint you logged yesterday about a failed transfer. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Your ticket number is 40817, and the reversal will reflect within 24 hours. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "I will never ask for your PIN, OTP or card details. If you prefer, hang up and call the number on the back of your card to confirm this ticket.",
+        "isRedFlag": false,
+        "isLink": false
+      }
+    ],
+    "citizenExplanation": "This call is consistent with a genuine customer-care callback. It answers a complaint YOU raised, gives a ticket number, asks for no PIN, OTP or card details, and invites you to hang up and call the number on your card to verify. That last offer is the key difference: a fraudster never encourages you to check. You can still verify it yourself, and nothing is lost by doing so.",
+    "quickHint": "Did you raise this complaint, and is the caller asking for anything secret?",
+    "safeSignals": [
+      "Relates to a complaint you raised yourself",
+      "Gives a ticket number and asks for no PIN, OTP or card details",
+      "Invites you to hang up and call the number on your card to verify"
+    ],
+    "analystData": {
+      "spf": "N/A (voice call)",
+      "dkim": "N/A (voice call)",
+      "dmarc": "N/A (voice call)",
+      "domainAge": "Registered bank customer-care line",
+      "vulnerability": "None. Callback relating to a customer-initiated complaint",
+      "vulnerableCode": "// Vulnerable: agent tool shows full card data during a callback\nrenderCustomer(customer, { showFullCard: true });",
+      "patchedCode": "// Patched: mask sensitive data, and prove identity without secrets\nrenderCustomer(customer, { showFullCard: false, verifyWith: 'account-opening-details' });"
+    }
+  },
+  {
+    "id": "scenario_31",
+    "deviceType": "pc",
+    "platform": "Email",
+    "difficulty": "Medium",
+    "category": "Fake HR Salary Document",
+    "sender": "Brightwave HR <hr-notice@brightwave-hr.com>",
+    "senderIsRedFlag": true,
+    "timestamp": "Today, 8:15 AM",
+    "subject": "Action Required: Updated December Salary Structure, Review & Sign",
+    "browserUrl": "https://webmail.naijamail.ng/inbox/msg-90117",
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Dear Colleague, following the new tax regime, all staff must review and e-sign their updated salary breakdown. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Failure to sign by 5pm today will delay your December salary. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Threatening your pay with a same-day deadline is a pressure tactic."
+      },
+      {
+        "id": "p3",
+        "text": "Open the document: ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p4",
+        "text": "https://brightwave.ng/hr/salary-2026.pdf",
+        "isRedFlag": true,
+        "isLink": true,
+        "trueUrl": "https://docs-brightwave-hr.com/sign/login",
+        "hint": "The real link goes to brightwave-hr.com, not to your company's own domain, brightwave.ng."
+      },
+      {
+        "id": "p5",
+        "text": " You will be asked to sign in with your work email password.",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "A document that needs your work password on an unfamiliar site is a credential-harvesting page."
+      }
+    ],
+    "citizenExplanation": "This is a spoofed 'HR' email. The sender domain 'brightwave-hr.com' is NOT your company's real domain (brightwave.ng), the link leads to a copycat site, and it asks for your work password under a payroll deadline. Corporate phishing like this is how criminals get into email accounts and then redirect real payments. Check HR announcements on the intranet or ask HR directly.",
+    "quickHint": "Compare the sender domain and link domain with your company's real domain.",
+    "analystData": {
+      "spf": "FAIL",
+      "dkim": "NONE",
+      "dmarc": "FAIL",
+      "domainAge": "brightwave-hr.com registered 2 days ago",
+      "vulnerability": "Lookalike-Domain Credential Phishing",
+      "vulnerableCode": "# Vulnerable: trusts mail when the display name contains the company name\ndef is_internal(sender):\n    return 'brightwave' in sender.lower()",
+      "patchedCode": "# Patched: require DMARC pass and an exact company domain\ndef is_internal(addr_domain, dmarc_pass):\n    return dmarc_pass and addr_domain == 'brightwave.ng'"
+    }
+  },
+  {
+    "id": "scenario_32",
+    "deviceType": "pc",
+    "platform": "Email",
+    "difficulty": "Hard",
+    "category": "Vendor Bank Details Change (BEC)",
+    "sender": "Chinedu Obi (Accounts) <c.obi@globalpartsng.co>",
+    "senderIsRedFlag": true,
+    "timestamp": "Today, 2:05 PM",
+    "subject": "Urgent: Updated Bank Details for Invoice INV-2291",
+    "browserUrl": "https://webmail.naijamail.ng/inbox/msg-90234",
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Dear Accounts Team, please note that our bank details have changed with immediate effect. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "A change of payee bank details by email is the central trick of business email compromise."
+      },
+      {
+        "id": "p2",
+        "text": "Kindly pay the outstanding invoice INV-2291 (₦4,850,000) into our new account: 2012345678 (Globalparts Nigeria Ltd). ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "Please do not call us to confirm, as our phone lines are down. Reply to this email once payment is done.",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Discouraging a phone check is deliberate, because a quick call to a known number would expose the fraud."
+      }
+    ],
+    "citizenExplanation": "This is business email compromise. The sender's address ends in .co while your earlier emails from this supplier came from .com, the bank details changed, and you are told not to call. A single call to a phone number you already hold would stop a multi-million naira loss. Treat every change of payment details as unverified until confirmed by phone on a known number.",
+    "quickHint": "Check the sender's domain, then ask: why can't I phone to confirm?",
+    "analystData": {
+      "spf": "SOFTFAIL",
+      "dkim": "NONE",
+      "dmarc": "FAIL",
+      "domainAge": "globalpartsng.co registered 6 days ago (real supplier uses .com)",
+      "vulnerability": "Business Email Compromise via Lookalike Domain",
+      "vulnerableCode": "# Vulnerable: pays whatever account the latest email says\ndef pay_invoice(invoice, email):\n    send_transfer(email.account, invoice.amount)",
+      "patchedCode": "# Patched: payee changes require callback verification on the stored number\ndef pay_invoice(invoice, email, callback_verified):\n    if email.account != invoice.vendor.account and not callback_verified:\n        raise PermissionError('Verify the change by phone')\n    send_transfer(invoice.vendor.account, invoice.amount)"
+    }
+  },
+  {
+    "id": "scenario_33",
+    "deviceType": "pc",
+    "platform": "Email",
+    "difficulty": "Easy",
+    "category": "Fake Job Interview Fee",
+    "sender": "Lekki Prime Oil Careers <lekkiprime.careers@gmail.com>",
+    "senderIsRedFlag": true,
+    "timestamp": "Today, 10:22 AM",
+    "subject": "Interview Invitation: Graduate Trainee (₦450,000 monthly)",
+    "browserUrl": "https://webmail.naijamail.ng/inbox/msg-90388",
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Congratulations! You have been shortlisted for our Graduate Trainee programme. No experience required. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "A mandatory ₦15,000 training and ID card fee must be paid before the interview on Monday. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Legitimate employers do not charge applicants to attend an interview."
+      },
+      {
+        "id": "p3",
+        "text": "Pay to account 3098765432 (Lekki Prime Staffing Services) and send proof of payment to this email. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Payment into an account with an unverified name, with proof sent to a free email address."
+      }
+    ],
+    "citizenExplanation": "No reputable company charges for an interview or an ID card. This 'oil company' writes from a free Gmail address, offers a very high salary for no experience, and wants money first. Search for the company's official careers page yourself, and apply only there.",
+    "quickHint": "Would a large company recruit from a Gmail address and charge you to be interviewed?",
+    "analystData": {
+      "spf": "PASS",
+      "dkim": "PASS",
+      "dmarc": "PASS",
+      "domainAge": "Free consumer mailbox (gmail.com): authentication passes but proves nothing about the company",
+      "vulnerability": "Advance-Fee Recruitment Fraud",
+      "vulnerableCode": "# Vulnerable: treats a passing SPF as proof the sender is the company\ndef is_company(auth):\n    return auth.spf == 'pass'",
+      "patchedCode": "# Patched: authentication passing is not enough, check the domain belongs to the employer\ndef is_company(auth, domain):\n    return auth.dmarc == 'pass' and domain == 'lekkiprime.com'"
+    }
+  },
+  {
+    "id": "scenario_34",
+    "deviceType": "pc",
+    "platform": "Email",
+    "difficulty": "Easy",
+    "category": "Fake Streaming Payment Failure",
+    "sender": "Netflix Billing <billing@netflix-support-ng.com>",
+    "senderIsRedFlag": true,
+    "timestamp": "Today, 7:30 AM",
+    "subject": "Payment declined: your membership will be cancelled",
+    "browserUrl": "https://webmail.naijamail.ng/inbox/msg-90412",
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "We were unable to process your latest payment. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Update your card details within 12 hours or your membership will be cancelled. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "A short deadline and threat to cancel is meant to rush you."
+      },
+      {
+        "id": "p3",
+        "text": "Update payment details: ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p4",
+        "text": "https://www.netflix.com/youraccount",
+        "isRedFlag": true,
+        "isLink": true,
+        "trueUrl": "https://netflix-billing-update.com/card",
+        "hint": "The link text shows the real brand, but it leads to netflix-billing-update.com, a different domain."
+      }
+    ],
+    "citizenExplanation": "Both the sender domain (netflix-support-ng.com) and the real link (netflix-billing-update.com) are lookalikes, not the company's own. The email pushes you with a 12-hour deadline to enter card details. If you are unsure, open the service's app or type its address yourself, and check your billing page there.",
+    "quickHint": "Compare the displayed link with the real destination, and the sender's domain with the brand's real domain.",
+    "analystData": {
+      "spf": "FAIL",
+      "dkim": "NONE",
+      "dmarc": "FAIL",
+      "domainAge": "netflix-billing-update.com registered 3 days ago",
+      "vulnerability": "Card-Harvesting Phishing",
+      "vulnerableCode": "// Vulnerable: renders the link text without comparing it to the destination\nfunction renderLink(a) {\n  return `<a href=\"${a.href}\">${a.text}</a>`;\n}",
+      "patchedCode": "// Patched: warn when displayed text and destination domains differ\nfunction renderLink(a) {\n  const mismatch = new URL(a.href).hostname !== hostnameOf(a.text);\n  return mismatch ? warnBeforeOpen(a) : openNormally(a);\n}"
+    }
+  },
+  {
+    "id": "scenario_35",
+    "deviceType": "pc",
+    "platform": "Email",
+    "difficulty": "Hard",
+    "category": "Genuine Password Reset (Requested)",
+    "sender": "NaijaShop <no-reply@naijashop.ng>",
+    "senderIsRedFlag": false,
+    "timestamp": "Today, 4:44 PM",
+    "subject": "Reset your NaijaShop password",
+    "browserUrl": "https://webmail.naijamail.ng/inbox/msg-90571",
+    "isScam": false,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "We received a request to reset the password for your NaijaShop account. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "If you made this request, use the link below within 30 minutes: ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "https://naijashop.ng/account/reset?token=8f2a91",
+        "isRedFlag": false,
+        "isLink": true,
+        "trueUrl": "https://naijashop.ng/account/reset?token=8f2a91"
+      },
+      {
+        "id": "p4",
+        "text": " If you did not ask for this, ignore this email and your password will stay the same. We will never ask for your password by email.",
+        "isRedFlag": false,
+        "isLink": false
+      }
+    ],
+    "citizenExplanation": "This is a normal password-reset email, and it is safe if you just clicked 'Forgot password'. The sender is the shop's own domain, the link goes to that same domain, it asks for no password in the email, and it explains what to do if you did not request it. The danger sign would be a reset email you did not ask for that urges you to log in at once.",
+    "quickHint": "Did you just ask for a reset, and does the link go to the shop's own domain?",
+    "safeSignals": [
+      "Sender and link are both on the shop's own domain",
+      "You can confirm it is a reply to a reset you requested",
+      "No password requested, and it says what to do if you did not ask"
+    ],
+    "analystData": {
+      "spf": "PASS",
+      "dkim": "PASS",
+      "dmarc": "PASS",
+      "domainAge": "naijashop.ng registered 5 years ago",
+      "vulnerability": "None. Standard account recovery email",
+      "vulnerableCode": "// Vulnerable: reset tokens never expire and can be reused\nconst token = md5(user.email + Date.now());",
+      "patchedCode": "// Patched: random single-use token that expires in 30 minutes\nconst token = crypto.randomBytes(32).toString('hex');\nstore(token, { userId: user.id, expiresAt: Date.now() + 30 * 60 * 1000, used: false });"
+    }
+  },
+  {
+    "id": "scenario_36",
+    "deviceType": "pc",
+    "platform": "Email",
+    "difficulty": "Medium",
+    "category": "Genuine HR Payslip Notice",
+    "sender": "Brightwave HR <hr@brightwave.ng>",
+    "senderIsRedFlag": false,
+    "timestamp": "Today, 8:00 AM",
+    "subject": "December payslips are now available",
+    "browserUrl": "https://webmail.naijamail.ng/inbox/msg-90602",
+    "isScam": false,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Dear colleague, your December payslip is now available in the staff portal. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Sign in with your usual company single sign-on at ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "https://staff.brightwave.ng/payslips",
+        "isRedFlag": false,
+        "isLink": true,
+        "trueUrl": "https://staff.brightwave.ng/payslips"
+      },
+      {
+        "id": "p4",
+        "text": ". HR will never ask for your password or send salary documents as attachments.",
+        "isRedFlag": false,
+        "isLink": false
+      }
+    ],
+    "citizenExplanation": "This email is genuine. It comes from the company's real domain, brightwave.ng, links to a subdomain of that same domain, asks for no new information, and reminds you of HR's rules. Compare it with the fake 'salary structure' email from brightwave-hr.com, where the domain was different and a work password was demanded under pressure.",
+    "quickHint": "Does every address belong to your company's exact domain?",
+    "safeSignals": [
+      "Sender and link are on the company's exact domain",
+      "No password request and no unusual deadline",
+      "Reminds staff HR never asks for passwords or sends salary attachments"
+    ],
+    "analystData": {
+      "spf": "PASS",
+      "dkim": "PASS",
+      "dmarc": "PASS",
+      "domainAge": "brightwave.ng registered 9 years ago",
+      "vulnerability": "None. Routine internal notice",
+      "vulnerableCode": "# Vulnerable: HR emails attach payslips as unprotected PDFs\nsend_mail(user.email, attachments=[payslip_pdf])",
+      "patchedCode": "# Patched: notify only, and require SSO to view the payslip\nsend_mail(user.email, body='Your payslip is available in the staff portal.')"
+    }
+  },
+  {
+    "id": "scenario_37",
+    "deviceType": "pc",
+    "platform": "Email",
+    "difficulty": "Medium",
+    "category": "Genuine Interview Invitation",
+    "sender": "Harbour Logistics Talent <talent@harbourlogistics.ng>",
+    "senderIsRedFlag": false,
+    "timestamp": "Today, 11:40 AM",
+    "subject": "Interview invitation: Operations Analyst, Tuesday 10:00",
+    "browserUrl": "https://webmail.naijamail.ng/inbox/msg-90640",
+    "isScam": false,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Thank you for applying for Operations Analyst. We would like to invite you to an interview at our Apapa office on Tuesday at 10:00. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Please bring your CV and a valid ID. There is no fee at any stage of our recruitment. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "Confirm your slot by replying to this email, or see our careers page: ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p4",
+        "text": "https://harbourlogistics.ng/careers",
+        "isRedFlag": false,
+        "isLink": true,
+        "trueUrl": "https://harbourlogistics.ng/careers"
+      }
+    ],
+    "citizenExplanation": "This is a normal interview invitation. It follows an application you made, comes from the company's own domain, gives a physical office and a time, asks for no payment, and says so explicitly. Compare with the fake 'oil company' invite that came from Gmail and demanded a fee.",
+    "quickHint": "Did you apply, is the sender on the company's own domain, and is any money requested?",
+    "safeSignals": [
+      "Follows an application you actually submitted",
+      "Sender and careers link are on the company's own domain",
+      "States clearly that there is no fee at any stage"
+    ],
+    "analystData": {
+      "spf": "PASS",
+      "dkim": "PASS",
+      "dmarc": "PASS",
+      "domainAge": "harbourlogistics.ng registered 12 years ago",
+      "vulnerability": "None. Standard recruitment email",
+      "vulnerableCode": "# Vulnerable: anyone can send invitations through the careers form\ndef send_invite(address):\n    mail(address, template='invite')",
+      "patchedCode": "# Patched: only invite applicants who applied, from a DMARC-aligned domain\ndef send_invite(applicant):\n    if applicant.applied:\n        mail(applicant.email, template='invite', sender='talent@harbourlogistics.ng')"
+    }
+  },
+  {
+    "id": "scenario_38",
+    "deviceType": "pc",
+    "platform": "Web Portal",
+    "portalTitle": "NaijaShop Secure Checkout",
+    "difficulty": "Hard",
+    "category": "Fake Card Checkout Page",
+    "sender": "payments@naijashop-secure-pay.com",
+    "senderIsRedFlag": true,
+    "timestamp": "Today, 12:50 PM",
+    "subject": "Complete your payment",
+    "browserUrl": "https://naijashop-secure-pay.com/checkout",
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Your order total is ₦48,500. Enter your card details to complete payment. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Card number, expiry, CVV and your 4-digit card PIN are required for verification. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "No genuine online checkout ever asks for your card PIN."
+      },
+      {
+        "id": "p3",
+        "text": "Your cart will be released in 3 minutes. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "A countdown timer is used to stop you from checking the address."
+      },
+      {
+        "id": "p4",
+        "text": "Powered by SecurePay.",
+        "isRedFlag": false,
+        "isLink": false
+      }
+    ],
+    "citizenExplanation": "The padlock and the shop's logo prove nothing. Look at the address bar: 'naijashop-secure-pay.com' is not the shop's real domain, and the page asks for your card PIN, which genuine checkouts never do. If you reached it through an ad or a message, close it, and go to the shop by typing its address yourself.",
+    "quickHint": "Read the domain in the address bar, then check what the page asks for.",
+    "analystData": {
+      "spf": "FAIL",
+      "dkim": "NONE",
+      "dmarc": "FAIL",
+      "domainAge": "naijashop-secure-pay.com registered 1 day ago (HTTPS via free certificate)",
+      "vulnerability": "Fake Checkout Page (Card and PIN Skimming)",
+      "vulnerableCode": "// Vulnerable: accepts a PIN field on any payment form\nfunction validateCard(form) {\n  return form.number && form.cvv && form.pin;\n}",
+      "patchedCode": "// Patched: never collect PINs, and tokenise card data through the payment provider\nfunction validateCard(form) {\n  if ('pin' in form) throw new Error('PIN must never be collected');\n  return tokenise(form);\n}"
+    }
+  },
+  {
+    "id": "scenario_39",
+    "deviceType": "pc",
+    "platform": "Web Portal",
+    "portalTitle": "JAMB Registration Portal",
+    "difficulty": "Medium",
+    "category": "Fake Exam Registration Portal",
+    "sender": "info@jamb-registration-ng.com",
+    "senderIsRedFlag": true,
+    "timestamp": "Today, 9:20 PM",
+    "subject": "2027 UTME Registration",
+    "browserUrl": "http://jamb-registration-ng.com/2027-utme",
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Register for the 2027 UTME. Registration closes tonight. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "A 'closes tonight' deadline pushes candidates to skip checking."
+      },
+      {
+        "id": "p2",
+        "text": "Pay the ₦12,500 registration fee by direct transfer to 2045678901 (J. Danjuma, Moniepoint). ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Official exam fees are not paid by transfer to an individual's account."
+      },
+      {
+        "id": "p3",
+        "text": "Enter your email password to import your details automatically. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "No registration site needs your email password."
+      },
+      {
+        "id": "p4",
+        "text": "Need help? WhatsApp 0812 000 7788.",
+        "isRedFlag": false,
+        "isLink": false
+      }
+    ],
+    "citizenExplanation": "This page copies an exam body's registration site. The address is a .com lookalike over plain http, it asks you to pay a person's personal account, and it asks for your email password. The official site of the exam board ends in .gov.ng (for JAMB, jamb.gov.ng), and fees go through its approved payment channels. Always type the official address yourself, and never give anyone your email password.",
+    "quickHint": "What does the address bar say, and who are you being told to pay?",
+    "analystData": {
+      "spf": "FAIL",
+      "dkim": "NONE",
+      "dmarc": "FAIL",
+      "domainAge": "jamb-registration-ng.com registered 5 days ago, no HTTPS",
+      "vulnerability": "Fake Registration Portal (Payment and Credential Theft)",
+      "vulnerableCode": "// Vulnerable: embeds a third-party form with no origin checks\nfunction loadForm(src) {\n  document.body.append(iframeFor(src));\n}",
+      "patchedCode": "// Patched: only load forms from allow-listed .gov.ng origins\nfunction loadForm(src) {\n  const { hostname } = new URL(src);\n  if (!hostname.endsWith('.gov.ng')) throw new Error('Blocked');\n  document.body.append(iframeFor(src));\n}"
+    }
+  },
+  {
+    "id": "scenario_40",
+    "deviceType": "pc",
+    "platform": "Web Portal",
+    "portalTitle": "Lagoon University Student Portal",
+    "difficulty": "Medium",
+    "category": "Genuine University Portal",
+    "sender": "ict@lagoon.edu.ng",
+    "senderIsRedFlag": false,
+    "timestamp": "Today, 10:05 AM",
+    "subject": "Student Portal Sign-in",
+    "browserUrl": "https://portal.lagoon.edu.ng/student/login",
+    "isScam": false,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Sign in with your matric number and portal password to view results and register courses. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Fees are paid through the university's payment gateway and generate a receipt. The bursary will never ask you to transfer to a personal account. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "Forgot your password? Use ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p4",
+        "text": "https://portal.lagoon.edu.ng/reset",
+        "isRedFlag": false,
+        "isLink": true,
+        "trueUrl": "https://portal.lagoon.edu.ng/reset"
+      }
+    ],
+    "citizenExplanation": "This portal is legitimate. The address is the university's own HTTPS domain, it asks only for the credentials you already hold for this service, it explains how fees are paid, and the reset link stays on the same domain. A copy of this page would usually differ in the address, ask for an email password, or request a transfer to a personal account.",
+    "quickHint": "Check the exact address, and ask whether any request is outside the normal sign-in.",
+    "safeSignals": [
+      "Exact institutional HTTPS domain with no typos",
+      "Asks only for the credentials you already use for this portal",
+      "Reset link and fee guidance both stay on the official domain"
+    ],
+    "analystData": {
+      "spf": "PASS",
+      "dkim": "PASS",
+      "dmarc": "PASS",
+      "domainAge": "lagoon.edu.ng registered 14 years ago",
+      "vulnerability": "None. Official institution portal",
+      "vulnerableCode": "// Vulnerable: login errors reveal whether a matric number exists\nif (!user) return res.status(404).send('No such matric number');",
+      "patchedCode": "// Patched: generic error plus rate limiting\nif (!user || !ok) return res.status(401).send('Invalid credentials');"
+    }
   }
 ]
