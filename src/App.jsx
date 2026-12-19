@@ -26,7 +26,19 @@ import {
   Sparkles,
 } from 'lucide-react';
 import scenariosData from './data/scenarios.json';
-import { PRACTICE_MODES, buildSessionDeck } from './utils/deck';
+import {
+  PRACTICE_MODES,
+  DEFAULT_ROUND_SIZE,
+  FOCUS_ROUND_SIZE,
+  MARATHON_ROUND_SIZE,
+  buildSessionDeck,
+} from './utils/deck';
+import {
+  INITIAL_TRUST_SCORE,
+  computeScoreDelta,
+  clampScore,
+  getRankLabel,
+} from './utils/scoring';
 import Navbar from './components/Navbar';
 import DeviceFrame from './components/DeviceFrame';
 import FeedbackModal from './components/FeedbackModal';
@@ -34,8 +46,6 @@ import AnalystPanel from './components/AnalystPanel';
 import SafetyGuideModal from './components/SafetyGuideModal';
 import WelcomeTutorialModal from './components/WelcomeTutorialModal';
 
-const INITIAL_TRUST_SCORE = 50;
-const DEFAULT_ROUND_SIZE = 6;
 const STORAGE_KEY = 'scambuster_ng_stats_v1';
 const TUTORIAL_KEY = 'scambuster_ng_tutorial_seen_v1';
 const APP_URL = 'https://scambuster-ng.vercel.app';
@@ -146,39 +156,16 @@ export default function App() {
   const handleVerdict = (userSaidScam) => {
     if (!activeScenario || feedback) return;
 
-    const isCorrect = userSaidScam === activeScenario.isScam;
+    const { isCorrect, scoreDelta, spottedCount, totalRedFlags, falseFlagCount } =
+      computeScoreDelta({
+        scenario: activeScenario,
+        userSaidScam,
+        flaggedParts,
+        senderFlagged,
+        deckLength: sessionDeck.length,
+      });
 
-    const actualRedFlags = activeScenario.messageParts.filter((p) => p.isRedFlag);
-    const spottedCount =
-      actualRedFlags.filter((p) => flaggedParts.includes(p.id)).length +
-      (activeScenario.senderIsRedFlag && senderFlagged ? 1 : 0);
-    const totalRedFlags =
-      actualRedFlags.length + (activeScenario.senderIsRedFlag ? 1 : 0);
-
-    // Clues the player flagged that are not actually suspicious. They cancel
-    // out correct clues so flagging everything no longer earns the bonus.
-    const redFlagIds = new Set(actualRedFlags.map((p) => p.id));
-    const falseFlagCount =
-      flaggedParts.filter((id) => !redFlagIds.has(id)).length +
-      (senderFlagged && !activeScenario.senderIsRedFlag ? 1 : 0);
-    const netSpotted = Math.max(0, spottedCount - falseFlagCount);
-
-    const baseReward = Math.ceil(42 / sessionDeck.length);
-    const maxBonus = sessionDeck.length <= 6 ? 2 : 1;
-    const wrongPenalty = sessionDeck.length <= 6 ? -15 : -10;
-
-    let scoreDelta = 0;
-    if (isCorrect) {
-      const flagBonus =
-        activeScenario.isScam && totalRedFlags > 0 && netSpotted > 0
-          ? Math.min(maxBonus, Math.ceil((netSpotted / totalRedFlags) * maxBonus))
-          : 0;
-      scoreDelta = baseReward + flagBonus;
-    } else {
-      scoreDelta = wrongPenalty;
-    }
-
-    const updatedTrust = Math.max(0, Math.min(100, trustScore + scoreDelta));
+    const updatedTrust = clampScore(trustScore + scoreDelta);
     setTrustScore(updatedTrust);
     setTotalSeconds((prev) => prev + elapsedSeconds);
 
@@ -255,7 +242,7 @@ export default function App() {
     setSessionDeck(
       buildSessionDeck(scenariosData, {
         mode,
-        count: count ?? (mode === 'all' ? DEFAULT_ROUND_SIZE : null),
+        count: count ?? (mode === 'all' ? DEFAULT_ROUND_SIZE : FOCUS_ROUND_SIZE),
         previousFirstId,
         seenIds: nextSeen,
       })
@@ -281,12 +268,7 @@ export default function App() {
   const flaggedTotal = flaggedParts.length + (senderFlagged ? 1 : 0);
 
   const correctCount = history.filter((h) => h.isCorrect).length;
-  const rankLabel =
-    trustScore >= 88
-      ? 'Scam-Proof Champion'
-      : trustScore >= 68
-      ? 'Sharp Digital Citizen'
-      : 'Good Practice — Keep Going!';
+  const rankLabel = getRankLabel(trustScore);
 
   const handleShareSummary = async () => {
     const summaryText = `ScamBuster NG Result: ${trustScore}/100 Trust Score (${correctCount}/${sessionDeck.length} scenarios right in ${totalSeconds}s) — Rank: ${rankLabel}. Stay alert against fake bank alerts, WhatsApp OTP hijacks & spoofed links!`;
@@ -517,12 +499,12 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() =>
-                    startNewRound({ mode: 'all', count: scenariosData.length })
+                    startNewRound({ mode: 'all', count: MARATHON_ROUND_SIZE })
                   }
                   className="brutal-btn inline-flex items-center gap-2 bg-white px-4 py-2.5 font-mono text-xs font-bold uppercase text-[#111111]"
                 >
                   <Layers className="h-4 w-4" />
-                  Full Deck ({scenariosData.length})
+                  Marathon ({Math.min(MARATHON_ROUND_SIZE, scenariosData.length)})
                 </button>
               )}
 

@@ -1,3 +1,9 @@
+// Round lengths. Focus modes and the marathon draw a balanced subset of their
+// pool instead of replaying every scenario, so rounds stay short as the archive grows.
+export const DEFAULT_ROUND_SIZE = 6;
+export const FOCUS_ROUND_SIZE = 8;
+export const MARATHON_ROUND_SIZE = 20;
+
 export const PRACTICE_MODES = [
   {
     id: 'all',
@@ -67,8 +73,8 @@ export function buildSessionDeck(
     typeof count === 'number'
       ? Math.min(count, filteredPool.length)
       : mode === 'all'
-      ? Math.min(6, filteredPool.length)
-      : filteredPool.length;
+      ? Math.min(DEFAULT_ROUND_SIZE, filteredPool.length)
+      : Math.min(FOCUS_ROUND_SIZE, filteredPool.length);
 
   let selected;
 

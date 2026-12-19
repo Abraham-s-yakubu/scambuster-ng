@@ -57,6 +57,16 @@ npm run preview
 
 The build output is generated in `dist/`.
 
+### Checks
+
+```bash
+npm run validate   # scenario data checks
+npm test           # unit tests for scoring and deck building
+npm run check      # validate + test + production build
+```
+
+The same checks run in GitHub Actions on every pull request.
+
 ## Project Structure
 
 ```text
@@ -65,10 +75,15 @@ src/
 ├── components/             # Device frames, modals, navigation, and feedback UI
 ├── data/
 │   └── scenarios.json      # Scam and legitimate training scenarios
+├── hooks/                  # Shared hooks (dialog focus management)
 ├── utils/
-│   └── deck.js             # Practice filters and randomized deck selection
+│   ├── deck.js             # Practice filters and randomized, balanced deck selection
+│   └── scoring.js          # Trust score, clue bonus and rank rules (unit tested)
 ├── index.css               # Tailwind styles and shared visual utilities
 └── main.jsx                 # React entry point
+scripts/
+└── validate-scenarios.mjs  # Scenario data checks (npm run validate)
+tests/                      # Unit tests (npm test)
 ```
 
 ## How It Works
@@ -93,7 +108,7 @@ Scenarios are stored in `src/data/scenarios.json`. Each scenario may include:
 - Difficulty, category, and hints
 - Analyst metadata for the optional inspector view
 
-The existing deck includes 17 scenarios, with both scam and legitimate examples. Each practice mode keeps a healthy scam/legit mix so that answering "scam" every time does not score well.
+The archive includes 40 scenarios across WhatsApp, SMS, voice calls, email and web portals (23 scams and 17 legitimate messages), covering fake visa/job offers, hijacked-contact links, boss impersonation, loan and fine scams, utility and customs threats, robocalls, business email compromise, fake checkout and exam portals, and their genuine look-alikes. Rounds draw a balanced subset (6 cases for Random Mix, 8 for a focus mode, 20 for the Marathon), and each practice mode keeps a healthy scam/legit mix so that answering "scam" every time does not score well.
 
 To add a scenario, append a unique object to `scenarios.json` and follow the structure of the existing entries, then run:
 
