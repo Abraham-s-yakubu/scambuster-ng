@@ -12,6 +12,7 @@ import {
   computeScoreDelta,
   clampScore,
   getRankLabel,
+  getRankId,
 } from './utils/scoring';
 import Navbar from './components/Navbar';
 import DeviceFrame from './components/DeviceFrame';
@@ -23,6 +24,9 @@ import FocusBar from './components/FocusBar';
 import ResultsScreen from './components/ResultsScreen';
 import DecisionPanel from './components/DecisionPanel';
 import MobileActionBar from './components/MobileActionBar';
+import ToolsBar from './components/ToolsBar';
+import MessageCheckerModal from './components/MessageCheckerModal';
+import ScammedHelpModal from './components/ScammedHelpModal';
 
 const STORAGE_KEY = 'scambuster_ng_stats_v1';
 const TUTORIAL_KEY = 'scambuster_ng_tutorial_seen_v1';
@@ -85,6 +89,8 @@ export default function App() {
   const [totalSeconds, setTotalSeconds] = useState(0);
   const [analystMode, setAnalystMode] = useState(false);
   const [showSafetyGuide, setShowSafetyGuide] = useState(false);
+  const [showChecker, setShowChecker] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   const [showTutorial, setShowTutorial] = useState(() => !hasSeenTutorial());
   const [showHint, setShowHint] = useState(false);
 
@@ -109,12 +115,14 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (feedback || isFinished || showSafetyGuide || showTutorial) return undefined;
+    if (feedback || isFinished || showSafetyGuide || showTutorial || showChecker || showHelp) {
+      return undefined;
+    }
     const interval = setInterval(() => {
       setElapsedSeconds((prev) => prev + 1);
     }, 1000);
     return () => clearInterval(interval);
-  }, [feedback, isFinished, showSafetyGuide, showTutorial]);
+  }, [feedback, isFinished, showSafetyGuide, showTutorial, showChecker, showHelp]);
 
   const handleTogglePart = (partId) => {
     setFlaggedParts((prev) =>
@@ -250,6 +258,15 @@ export default function App() {
 
   const correctCount = history.filter((h) => h.isCorrect).length;
   const rankLabel = getRankLabel(trustScore);
+  const rankId = getRankId(trustScore);
+  const openChecker = () => {
+    setShowHelp(false);
+    setShowChecker(true);
+  };
+  const openHelp = () => {
+    setShowChecker(false);
+    setShowHelp(true);
+  };
 
   const handleShareSummary = async () => {
     const summaryText = `ScamBuster NG Result: ${trustScore}/100 Trust Score (${correctCount}/${sessionDeck.length} scenarios right in ${totalSeconds}s) — Rank: ${rankLabel}. Stay alert against fake bank alerts, WhatsApp OTP hijacks & spoofed links!`;
@@ -295,6 +312,8 @@ export default function App() {
         isFinished={isFinished}
       />
 
+      <ToolsBar onOpenChecker={openChecker} onOpenHelp={openHelp} />
+
       <main
         className={`mx-auto w-full max-w-7xl flex-1 px-3.5 py-4 sm:px-6 lg:py-7 ${
           isFinished ? 'pb-10' : 'pb-36 lg:pb-9'
@@ -311,7 +330,7 @@ export default function App() {
             practiceMode={practiceMode}
             deckLength={sessionDeck.length}
             bestScore={savedStats.bestScore}
-            rankLabel={rankLabel}
+            rankId={rankId}
             archiveSize={scenariosData.length}
             trustScore={trustScore}
             correctCount={correctCount}
@@ -376,6 +395,8 @@ export default function App() {
         !feedback &&
         !showSafetyGuide &&
         !showTutorial &&
+        !showChecker &&
+        !showHelp &&
         activeScenario && (
           <MobileActionBar
             flaggedTotal={flaggedTotal}
@@ -421,6 +442,14 @@ export default function App() {
 
       {showTutorial && (
         <WelcomeTutorialModal onClose={handleCloseTutorial} />
+      )}
+
+      {showChecker && (
+        <MessageCheckerModal onClose={() => setShowChecker(false)} onOpenHelp={openHelp} />
+      )}
+
+      {showHelp && (
+        <ScammedHelpModal onClose={() => setShowHelp(false)} onOpenChecker={openChecker} />
       )}
     </div>
   );

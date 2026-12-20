@@ -2,13 +2,15 @@ import React from 'react';
 import { MessageCircle, Smartphone, Mail, Sparkles } from 'lucide-react';
 import scenariosData from '../data/scenarios.json';
 import { PRACTICE_MODES, DEFAULT_ROUND_SIZE } from '../utils/deck';
+import { useLanguage } from '../i18n/LanguageContext';
 
 /** Row of practice-mode pills ("Focus: #Random Mix #WhatsApp ..."). */
 export default function FocusBar({ practiceMode, onSelectMode }) {
+  const { t } = useLanguage();
   return (
     <div className="mb-4 flex items-center gap-2.5 border-2 border-ink bg-white px-3 py-2 shadow-brutal-3 sm:mb-6 sm:px-4 sm:py-2.5">
       <span className="hidden shrink-0 font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600 sm:inline">
-        Focus:
+        {t('focus.label')}
       </span>
       <div className="no-scrollbar flex flex-1 snap-x items-center gap-2 overflow-x-auto md:flex-wrap">
         {PRACTICE_MODES.map((mode) => {

@@ -16,6 +16,9 @@ ScamBuster NG is an interactive browser-based simulator for practicing how to sp
 - Responsive desktop and mobile layouts
 - Browser-local progress and tutorial preferences
 - Shareable end-of-round summaries
+- **Check a message:** paste an SMS, WhatsApp message or email and see which common scam warning signs it contains (offline, nothing is uploaded)
+- **Been scammed?:** a tick-off checklist of what to do in the first hour, with official reporting channels (bank, CBN, NPF-NCCC, EFCC, NCC)
+- English and Nigerian Pidgin interface (first draft, see below)
 
 ## Tech Stack
 
@@ -61,7 +64,7 @@ The build output is generated in `dist/`.
 
 ```bash
 npm run validate   # scenario data checks
-npm test           # unit tests for scoring and deck building
+npm test           # unit tests: scoring, decks, message checker, translations
 npm run check      # validate + test + production build
 ```
 
@@ -75,10 +78,13 @@ src/
 ├── components/             # Simulators, modals, and screen sections (FocusBar,
 │                           #   ResultsScreen, DecisionPanel, MobileActionBar)
 ├── data/
-│   └── scenarios.json      # Scam and legitimate training scenarios
+│   ├── scenarios.json      # Scam and legitimate training scenarios
+│   └── reportingChannels.js # Official reporting contacts (re-verify periodically)
 ├── hooks/                  # Shared hooks (dialog focus management)
+├── i18n/                   # strings.js (en + pcm) and the language provider
 ├── utils/
 │   ├── deck.js             # Practice filters and randomized, balanced deck selection
+│   ├── messageCheck.js     # Rule-based red-flag checker for pasted messages
 │   └── scoring.js          # Trust score, clue bonus and rank rules (unit tested)
 ├── index.css               # Tailwind styles and shared visual utilities
 └── main.jsx                 # React entry point
@@ -118,6 +124,14 @@ npm run validate
 ```
 
 The validator checks required fields, unique IDs, link `trueUrl`s, that legitimate scenarios carry no red flags, that SPF/DKIM/DMARC are only used for email, and that every practice mode stays between 30% and 70% scams. Check any real brand names, domains, and phone numbers against the organisation's official site before adding them. Reload the app to include the scenario in practice rounds.
+
+## Helper tools and languages
+
+**Message checker.** `src/utils/messageCheck.js` is a list of rules (OTP/PIN requests, upfront fees, call-forwarding codes, shortened or lookalike links, pressure and threats, and so on). It never says a message is safe; "no red flags found" is the best it can say. Add a rule by adding an entry to `RULES`, a weight to `RULE_WEIGHTS`, and `check.rule.<id>.label` / `.why` strings in every language; `npm test` fails if a string is missing.
+
+**Reporting channels.** `src/data/reportingChannels.js` lists the contacts shown in the "Been scammed?" guide, each with the official page it was checked against. Phone numbers, emails and portal addresses change, so re-check them every few months and update `VERIFIED_ON`. Do not add a contact you have not confirmed on the organisation's own site. Bank hotlines are intentionally not listed; users are told to use the number on their card or in the bank's app.
+
+**Pidgin.** `src/i18n/strings.js` holds every UI string in English (`en`) and Nigerian Pidgin (`pcm`). The Pidgin is a first draft and needs review by native speakers. The practice scenarios, Safety Guide and tutorial are still English only. To add a language, add a table to `STRINGS` and its code to `LANGUAGES`.
 
 ## Disclaimer
 

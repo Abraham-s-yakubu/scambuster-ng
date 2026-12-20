@@ -96,3 +96,13 @@ test('rank thresholds', () => {
   assert.equal(getRankLabel(68), 'Sharp Digital Citizen');
   assert.match(getRankLabel(67), /Keep Going/);
 });
+
+test('rank ids map to the same thresholds as the labels', async () => {
+  const { getRankId, getRankLabel } = await import('../src/utils/scoring.js');
+  assert.equal(getRankId(100), 'champion');
+  assert.equal(getRankId(88), 'champion');
+  assert.equal(getRankId(87), 'sharp');
+  assert.equal(getRankId(68), 'sharp');
+  assert.equal(getRankId(67), 'practice');
+  assert.equal(getRankLabel(90), 'Scam-Proof Champion');
+});

@@ -1,5 +1,6 @@
 import React from 'react';
 import { ShieldCheck, Clock, Code2, BookOpen, HelpCircle } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 function formatTime(totalSeconds) {
   const mins = Math.floor(totalSeconds / 60);
@@ -20,6 +21,7 @@ export default function Navbar({
   scenarios,
   isFinished,
 }) {
+  const { t } = useLanguage();
   const trustBg =
     trustScore >= 75
       ? 'bg-acid text-ink'
@@ -59,7 +61,7 @@ export default function Navbar({
             <div
               className={`flex items-center gap-1.5 border-2 border-ink px-2.5 py-1 font-mono text-[11px] font-bold shadow-brutal-2 transition-colors sm:px-3 sm:py-1.5 sm:text-xs ${trustBg}`}
             >
-              <span className="hidden uppercase sm:inline">Trust</span>
+              <span className="hidden uppercase sm:inline">{t('nav.trust')}</span>
               <span className="tabular-nums">
                 {trustScore}
                 <span className="opacity-70">/100</span>
@@ -69,7 +71,7 @@ export default function Navbar({
             {/* Timer (Desktop inline) */}
             <div
               className="hidden items-center gap-1.5 border-2 border-ink bg-parchment px-2.5 py-1.5 font-mono text-xs font-bold text-ink md:flex"
-              title="Time spent on current message"
+              title={t('nav.timeTitle')}
             >
               <Clock className="h-3.5 w-3.5" />
               <span className="tabular-nums">{formatTime(elapsedSeconds)}</span>
@@ -105,11 +107,11 @@ export default function Navbar({
               type="button"
               onClick={onOpenTutorial}
               className="brutal-btn flex h-8 w-8 items-center justify-center bg-white text-ink sm:h-auto sm:w-auto sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:font-mono sm:text-xs sm:font-bold sm:uppercase"
-              title="How to Play Tutorial"
-              aria-label="How to Play Tutorial"
+              title={t('nav.tourTitle')}
+              aria-label={t('nav.tourTitle')}
             >
               <HelpCircle className="h-3.5 w-3.5" />
-              <span className="hidden lg:inline">Tour</span>
+              <span className="hidden lg:inline">{t('nav.tour')}</span>
             </button>
 
             {/* Safety Guide */}
@@ -117,10 +119,10 @@ export default function Navbar({
               type="button"
               onClick={onOpenSafetyGuide}
               className="brutal-btn flex h-8 items-center gap-1.5 bg-white px-2.5 font-mono text-[11px] font-bold uppercase text-ink sm:h-auto sm:py-1.5 sm:text-xs"
-              title="Nigeria Digital Safety Guide"
+              title={t('nav.guideTitle')}
             >
               <BookOpen className="h-3.5 w-3.5" />
-              <span>Guide</span>
+              <span>{t('nav.guide')}</span>
             </button>
 
             {/* Analyst / Dev Mode Toggle */}
@@ -147,7 +149,7 @@ export default function Navbar({
         <div className="mt-2.5 flex items-center justify-between gap-3 border-t-2 border-ink pt-2 md:hidden">
           <div className="flex flex-1 items-center gap-2">
             <span className="font-mono text-[11px] font-bold tabular-nums text-ink">
-              CASE {currentStep}/{totalScenarios}
+              {t('nav.case')} {currentStep}/{totalScenarios}
             </span>
             <div className="flex flex-1 items-center gap-1">
               {scenarios.map((s, idx) => {
@@ -179,10 +181,10 @@ export default function Navbar({
       <div className="hidden border-t-2 border-ink bg-acid px-6 py-1 sm:block">
         <div className="mx-auto flex max-w-7xl items-center gap-3 text-xs">
           <span className="border border-ink bg-white px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-ink">
-            FLASH
+            {t('nav.flash')}
           </span>
           <p className="truncate font-serif italic text-ink">
-            Verify senders, hover or tap links to check true domains, and never share 6-digit OTPs — stay scam-proof across Nigeria.
+            {t('nav.ticker')}
           </p>
         </div>
       </div>
