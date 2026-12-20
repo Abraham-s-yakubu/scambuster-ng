@@ -97,10 +97,11 @@ export default function SafetyGuideModal({ onClose }) {
                 <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-alert" />
                 <span>
                   <strong>Report to Nigerian authorities:</strong> Save screenshots and
-                  account numbers, then report to <strong>EFCC</strong> (Eagle Eye app /{' '}
-                  <span className="font-mono">info@efcc.gov.ng</span>),{' '}
-                  <strong>NPF-NCCC</strong>, or <strong>ngCERT</strong> (
-                  <span className="font-mono">cert.gov.ng</span>).
+                  account numbers, then report to <strong>EFCC</strong> (Eagle Eye
+                  app), <strong>NPF-NCCC</strong>, or <strong>ngCERT</strong> (
+                  <span className="font-mono">cert.gov.ng</span>, Report → Incident →
+                  Individual). Tap <strong>Been scammed?</strong> on the home screen
+                  for the full steps.
                 </span>
               </li>
             </ol>

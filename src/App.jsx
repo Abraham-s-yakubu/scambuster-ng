@@ -375,7 +375,7 @@ export default function App() {
       <ToolsBar onOpenChecker={openChecker} onOpenHelp={openHelp} />
 
       <main
-        className={`mx-auto w-full max-w-7xl flex-1 px-3.5 py-4 sm:px-6 lg:py-7 ${
+        className={`mx-auto w-full max-w-7xl flex-1 px-3.5 py-3 sm:px-6 sm:py-4 lg:py-7 ${
           isFinished ? 'pb-10' : 'pb-36 lg:pb-9'
         }`}
       >
