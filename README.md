@@ -1,6 +1,6 @@
 # ScamBuster NG
 
-ScamBuster NG is an interactive browser-based simulator for practicing how to spot digital scams. It presents realistic Nigerian WhatsApp, SMS, email, web portal, and voice-call scenarios, then asks users to classify each message and flag suspicious clues.
+ScamBuster NG is an interactive browser-based simulator for practicing how to spot digital scams. It presents realistic Nigerian WhatsApp, SMS, email, web portal, and voice-call scenarios, then asks users to classify each message and flag suspicious clues. It also includes a checker for pasted messages and a step-by-step guide for people who have already been scammed.
 
 **Live app:** https://scambuster-ng.vercel.app
 
@@ -10,8 +10,9 @@ ScamBuster NG is an interactive browser-based simulator for practicing how to sp
 - Random mixed rounds or focused practice by channel
 - Interactive clue tagging for suspicious senders, phrases, links, and domains
 - Immediate feedback with explanations and red flags
-- Trust score, completion time, streak-free round history, and rank results
-- Optional analyst and safety-guide panels
+- Trust score, completion time, round history, and rank results
+- Legitimate messages mixed in with scams, so "always say scam" does not score well
+- Optional analyst ("Dev Mode") and safety-guide panels
 - Hints and case-by-case review after each round
 - Responsive desktop and mobile layouts
 - Browser-local progress and tutorial preferences
@@ -27,6 +28,7 @@ ScamBuster NG is an interactive browser-based simulator for practicing how to sp
 - Tailwind CSS
 - Lucide React
 - Local JSON scenario data
+- Node's built-in test runner and GitHub Actions for checks
 
 ## Getting Started
 
@@ -40,7 +42,7 @@ ScamBuster NG is an interactive browser-based simulator for practicing how to sp
 ```bash
 git clone https://github.com/Abraham-s-yakubu/scambuster-ng.git
 cd scambuster-ng
-npm install
+npm ci
 ```
 
 ### Development
@@ -68,7 +70,7 @@ npm test           # unit tests: scoring, decks, message checker, translations
 npm run check      # validate + test + production build
 ```
 
-The same checks run in GitHub Actions on every pull request.
+The same checks run in GitHub Actions on every push to `main` and every pull request.
 
 ## Project Structure
 
@@ -146,8 +148,26 @@ The app stores only:
 - The tutorial completion flag
 - Seen scenario IDs
 - Best score and completed round count
+- Your language choice (English or Pidgin)
 
 This data is saved in `localStorage` on the current browser and can be removed by clearing the site's browser data.
+
+Text pasted into the message checker is analysed on your device and is not stored or sent anywhere. Progress in the "Been scammed?" checklist is kept in memory only and disappears when the dialog closes.
+
+## Contributing
+
+Useful contributions, roughly in order of impact:
+
+- **Pidgin review and other languages:** improve `src/i18n/strings.js`.
+- **New scenarios:** add realistic, current scams, plus genuine look-alikes. Use dummy phone and account numbers, and run `npm run validate`.
+- **Checker rules:** add a rule and a test in `tests/messageCheck.test.mjs`. Please include a legitimate message the rule must not flag.
+- **Reporting contacts:** re-verify the entries in `src/data/reportingChannels.js` against the organisations' official sites.
+
+Run `npm run check` before opening a pull request.
+
+## License
+
+No license has been chosen yet, so by default all rights are reserved. Add a `LICENSE` file (for example MIT) if you want others to be able to reuse the code.
 
 ## Deployment
 
