@@ -22,7 +22,7 @@ const en = {
     'Verify senders, hover or tap links to check true domains, and never share 6-digit OTPs — stay scam-proof across Nigeria.',
 
   // Tools bar
-  'tools.check': 'Check a message',
+  'tools.check': 'Check message',
   'tools.help': 'Been scammed?',
   'tools.langTo': 'Pidgin',
   'tools.langAria': 'Switch the app to Nigerian Pidgin',
@@ -216,6 +216,30 @@ const en = {
   'help.ch.ncc.desc':
     'Call 622 (toll-free) to report illegal telemarketing, spam messages and other telecom problems. Text STOP to 2442 to block promotional SMS.',
   'help.checkCta': 'Not sure it’s a scam? Check a message',
+
+  // Tutorial
+  'tut.skipAria': 'Skip tutorial',
+  'tut.goTo': 'Go to tutorial step {n}',
+  'tut.skip': 'Skip',
+  'tut.back': 'Back',
+  'tut.next': 'Next',
+  'tut.start': 'Start Training',
+  'tut.s1.badge': '01 / SAFE SANDBOX',
+  'tut.s1.title': 'Inspect realistic messages & calls',
+  'tut.s1.desc': 'You will see real-world Nigerian SMS, WhatsApp chats, emails, web portals, and bank fraud calls. Everything runs inside a safe simulator—nothing can charge you or open real scam sites.',
+  'tut.s2.badge': '02 / SPOT CLUES',
+  'tut.s2.title': 'Tap suspicious text, senders, or links',
+  'tut.s2.desc': 'Spot something fishy? Tap any suspicious phrase or the sender name/number inside the screen to mark it as a clue for bonus Trust points. Tap a link to see where it truly leads, then use the small flag beside it to mark it. Wrong flags cancel out correct ones.',
+  'tut.s3.badge': '03 / MAKE YOUR CALL',
+  'tut.s3.title': 'Report Scam or Looks Safe',
+  'tut.s3.desc': 'Not every message is a trap—some are genuine bank or delivery alerts! Make your call to read a plain-English breakdown, or toggle Dev Mode anytime to inspect technical forensics.',
+  'tut.s3.tip': 'Tip: Need a nudge? Tap “HINT” anytime before deciding.',
+  'tut.s4.badge': '04 / CHECK REAL MESSAGES',
+  'tut.s4.title': 'Got a suspicious message in real life?',
+  'tut.s4.desc': 'Tap “Check message” under the top bar, paste the SMS, WhatsApp message or email, and see which scam warning signs it has and why. It runs on your phone only — nothing is uploaded.',
+  'tut.s5.badge': '05 / WHEN IT HAPPENS',
+  'tut.s5.title': 'Been scammed? Help is one tap away',
+  'tut.s5.desc': 'Tap the red “Been scammed?” button for a tick-off checklist and the official places to report: your bank, CBN, Police cybercrime, EFCC and NCC. Prefer Pidgin? Use the language button on the same bar.',
 };
 
 const pcm = {
@@ -419,6 +443,30 @@ const pcm = {
   'help.ch.ncc.desc':
     'Call 622 (toll-free) to report illegal telemarketing, spam messages and other telecom wahala. Text STOP to 2442 to block promotional SMS.',
   'help.checkCta': 'You no sure say na scam? Check message',
+
+  // Tutorial
+  'tut.skipAria': 'Skip tutorial',
+  'tut.goTo': 'Go to step {n}',
+  'tut.skip': 'Skip',
+  'tut.back': 'Go back',
+  'tut.next': 'Next',
+  'tut.start': 'Start Training',
+  'tut.s1.badge': '01 / SAFE SANDBOX',
+  'tut.s1.title': 'Look real-life messages and calls',
+  'tut.s1.desc': 'You go see real Naija SMS, WhatsApp chat, email, web portal and bank fraud calls. Everything dey inside safe simulator — nothing fit charge you or open real scam site.',
+  'tut.s2.badge': '02 / SPOT CLUES',
+  'tut.s2.title': 'Tap any text, sender or link wey no sit well',
+  'tut.s2.desc': 'You see something wey no clear? Tap di phrase or di sender name/number inside di screen to mark am as clue and get bonus Trust points. Tap link to see where e really dey go, then use di small flag beside am to mark am. Wrong marks go cancel di correct ones.',
+  'tut.s3.badge': '03 / MAKE YOUR CALL',
+  'tut.s3.title': 'Na Scam or E Look Safe',
+  'tut.s3.desc': 'No be every message na trap — some na real bank or delivery alert! Make your call to read simple explanation, or turn on Dev Mode anytime to see di technical details.',
+  'tut.s3.tip': 'Tip: You need small help? Tap “HINT” before you decide.',
+  'tut.s4.badge': '04 / CHECK REAL MESSAGES',
+  'tut.s4.title': 'Message dey worry you for real life?',
+  'tut.s4.desc': 'Tap “Check message” under di top bar, paste di SMS, WhatsApp message or email, and see which scam warning signs e get and why. E dey work for your phone only — we no dey upload anything.',
+  'tut.s5.badge': '05 / WHEN IT HAPPENS',
+  'tut.s5.title': 'Dem don scam you? Help dey one tap away',
+  'tut.s5.desc': 'Tap di red “Dem don scam you?” button for checklist wey you go tick and di official places to report: your bank, CBN, Police cybercrime, EFCC and NCC. You prefer English? Use di language button for di same bar.',
 };
 
 export const STRINGS = { en, pcm };

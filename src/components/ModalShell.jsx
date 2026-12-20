@@ -44,7 +44,7 @@ export default function ModalShell({
         </div>
 
         <div
-          className={`flex items-start justify-between gap-4 border-b-2 border-ink px-4 py-4 sm:px-6 sm:py-5 ${headerClass}`}
+          className={`sticky top-0 z-10 flex items-start justify-between gap-4 border-b-2 border-ink px-4 py-4 sm:px-6 sm:py-5 ${headerClass}`}
         >
           <div className="flex items-start gap-3">
             {Icon && (

@@ -9,15 +9,19 @@ import {
   ArrowLeft,
   X,
   Code2,
+  ScanSearch,
+  LifeBuoy,
+  Languages,
+  AlertTriangle,
 } from 'lucide-react';
 import useDialogFocus from '../hooks/useDialogFocus';
+import { useLanguage } from '../i18n/LanguageContext';
 
-const STEPS = [
+const getSteps = (t) => [
   {
-    badge: '01 / SAFE SANDBOX',
-    title: 'Inspect realistic messages & calls',
-    description:
-      'You will see real-world Nigerian SMS, WhatsApp chats, emails, web portals, and bank fraud calls. Everything runs inside a safe simulator—nothing can charge you or open real scam sites.',
+    badge: t('tut.s1.badge'),
+    title: t('tut.s1.title'),
+    description: t('tut.s1.desc'),
     icon: Smartphone,
     demoCard: (
       <div className="border-2 border-ink bg-parchment p-3.5 text-xs text-ink">
@@ -34,10 +38,9 @@ const STEPS = [
     ),
   },
   {
-    badge: '02 / SPOT CLUES',
-    title: 'Tap suspicious text, senders, or links',
-    description:
-      'Spot something fishy? Tap any suspicious phrase or the sender name/number inside the screen to mark it as a clue for bonus Trust points. Tap a link to see where it truly leads, then use the small flag beside it to mark it. Wrong flags cancel out correct ones.',
+    badge: t('tut.s2.badge'),
+    title: t('tut.s2.title'),
+    description: t('tut.s2.desc'),
     icon: Flag,
     demoCard: (
       <div className="space-y-2 border-2 border-ink bg-parchment p-3.5 text-xs">
@@ -58,26 +61,72 @@ const STEPS = [
     ),
   },
   {
-    badge: '03 / MAKE YOUR CALL',
-    title: 'Report Scam or Looks Safe',
-    description:
-      'Not every message is a trap—some are genuine bank or delivery alerts! Make your call to read a plain-English breakdown, or toggle Dev Mode anytime to inspect technical forensics.',
+    badge: t('tut.s3.badge'),
+    title: t('tut.s3.title'),
+    description: t('tut.s3.desc'),
     icon: ShieldCheck,
     demoCard: (
       <div className="space-y-2.5 border-2 border-ink bg-parchment p-3.5 text-xs">
         <div className="grid grid-cols-2 gap-2 font-mono text-[11px] font-bold uppercase">
           <div className="flex items-center justify-center gap-1.5 border-2 border-ink bg-alert px-2.5 py-2 text-white">
             <ShieldAlert className="h-3.5 w-3.5" />
-            <span>Report Scam</span>
+            <span>{t('decision.reportScamShort')}</span>
           </div>
           <div className="flex items-center justify-center gap-1.5 border-2 border-ink bg-acid px-2.5 py-2 text-ink">
             <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Looks Safe</span>
+            <span>{t('decision.looksSafeShort')}</span>
           </div>
         </div>
         <div className="flex items-center gap-2 font-mono text-[11px] text-neutral-600">
           <Code2 className="h-3.5 w-3.5 shrink-0 text-ink" />
-          <span>Tip: Need a nudge? Tap “HINT” anytime before deciding.</span>
+          <span>{t('tut.s3.tip')}</span>
+        </div>
+      </div>
+    ),
+  },
+  {
+    badge: t('tut.s4.badge'),
+    title: t('tut.s4.title'),
+    description: t('tut.s4.desc'),
+    icon: ScanSearch,
+    demoCard: (
+      <div className="space-y-2 border-2 border-ink bg-parchment p-3.5 text-xs text-ink">
+        <p className="border-2 border-ink bg-white p-2.5 leading-relaxed text-neutral-700">
+          “Your account will be blocked. Send your OTP at http://gtbank-secure.xyz …”
+        </p>
+        <div className="flex items-start gap-2 border-2 border-ink bg-alert p-2.5 font-bold text-white">
+          <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>{t('check.level.high.title')}</span>
+        </div>
+        <ul className="space-y-1.5 font-mono text-[11px]">
+          {['ask_secret', 'link'].map((id) => (
+            <li key={id} className="flex items-center gap-1.5 border border-ink bg-white px-2 py-1">
+              <AlertTriangle className="h-3 w-3 shrink-0 text-alert" />
+              <span>{t(`check.rule.${id}.label`)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ),
+  },
+  {
+    badge: t('tut.s5.badge'),
+    title: t('tut.s5.title'),
+    description: t('tut.s5.desc'),
+    icon: LifeBuoy,
+    demoCard: (
+      <div className="grid grid-cols-[1fr_1fr_auto] gap-2 border-2 border-ink bg-parchment p-3.5 font-mono text-[11px] font-bold uppercase leading-tight">
+        <div className="flex items-center justify-center gap-1.5 border-2 border-ink bg-white px-2 py-2 text-center text-ink">
+          <ScanSearch className="h-3.5 w-3.5 shrink-0" />
+          <span>{t('tools.check')}</span>
+        </div>
+        <div className="flex items-center justify-center gap-1.5 border-2 border-ink bg-alert px-2 py-2 text-center text-white">
+          <LifeBuoy className="h-3.5 w-3.5 shrink-0" />
+          <span>{t('tools.help')}</span>
+        </div>
+        <div className="flex items-center justify-center gap-1.5 border-2 border-ink bg-white px-2 py-2 text-ink">
+          <Languages className="h-3.5 w-3.5 shrink-0" />
+          <span>{t('tools.langTo')}</span>
         </div>
       </div>
     ),
@@ -85,6 +134,8 @@ const STEPS = [
 ];
 
 export default function WelcomeTutorialModal({ onClose }) {
+  const { t } = useLanguage();
+  const STEPS = getSteps(t);
   const [stepIndex, setStepIndex] = useState(0);
   const dialogRef = useRef(null);
   useDialogFocus(dialogRef);
@@ -122,7 +173,7 @@ export default function WelcomeTutorialModal({ onClose }) {
         </div>
 
         {/* Header */}
-        <div className="flex items-center justify-between border-b-2 border-ink bg-acid px-4 py-3 sm:px-6 sm:py-4">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b-2 border-ink bg-acid px-4 py-3 sm:px-6 sm:py-4">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center border-2 border-ink bg-white text-ink shadow-brutal-2">
               <ShieldCheck className="h-4 w-4" />
@@ -135,7 +186,7 @@ export default function WelcomeTutorialModal({ onClose }) {
             type="button"
             onClick={onClose}
             className="border-2 border-ink bg-white p-1 text-ink shadow-brutal-2"
-            aria-label="Skip tutorial"
+            aria-label={t('tut.skipAria')}
           >
             <X className="h-4 w-4" />
           </button>
@@ -170,7 +221,7 @@ export default function WelcomeTutorialModal({ onClose }) {
           <div className="flex items-center justify-center gap-2 pt-1">
             {STEPS.map((s, idx) => (
               <button
-                key={s.badge}
+                key={idx}
                 type="button"
                 onClick={() => setStepIndex(idx)}
                 className={`h-2.5 border border-ink transition-all ${
@@ -178,7 +229,7 @@ export default function WelcomeTutorialModal({ onClose }) {
                     ? 'w-7 bg-acid'
                     : 'w-2.5 bg-parchment hover:bg-neutral-200'
                 }`}
-                aria-label={`Go to tutorial step ${idx + 1}`}
+                aria-label={t('tut.goTo', { n: idx + 1 })}
               />
             ))}
           </div>
@@ -192,7 +243,7 @@ export default function WelcomeTutorialModal({ onClose }) {
               onClick={onClose}
               className="px-2 py-2 font-mono text-xs font-bold uppercase text-neutral-600 underline hover:text-ink"
             >
-              Skip
+              {t('tut.skip')}
             </button>
           ) : (
             <button
@@ -201,7 +252,7 @@ export default function WelcomeTutorialModal({ onClose }) {
               className="brutal-btn inline-flex items-center gap-1.5 bg-white px-4 py-2 font-mono text-xs font-bold uppercase text-ink"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Back
+              {t('tut.back')}
             </button>
           )}
 
@@ -211,7 +262,7 @@ export default function WelcomeTutorialModal({ onClose }) {
               onClick={onClose}
               className="brutal-btn inline-flex items-center gap-2 bg-acid px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-ink"
             >
-              <span>Start Training</span>
+              <span>{t('tut.start')}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           ) : (
@@ -220,7 +271,7 @@ export default function WelcomeTutorialModal({ onClose }) {
               onClick={() => setStepIndex((prev) => prev + 1)}
               className="brutal-btn inline-flex items-center gap-2 bg-acid px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-ink"
             >
-              <span>Next</span>
+              <span>{t('tut.next')}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           )}

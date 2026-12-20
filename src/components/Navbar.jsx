@@ -37,7 +37,7 @@ export default function Navbar({
         <div className="flex items-center justify-between gap-2">
           {/* Editorial Brutalist Brand */}
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center border-2 border-ink bg-acid text-ink shadow-brutal-2 sm:h-10 sm:w-10">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center border-2 border-ink bg-acid text-ink shadow-brutal-2 max-[359px]:hidden sm:h-10 sm:w-10">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -45,7 +45,7 @@ export default function Navbar({
                 <span className="hidden font-mono text-[11px] font-bold uppercase tracking-widest text-neutral-500 sm:inline">
                   THE
                 </span>
-                <h1 className="truncate font-serif text-lg font-bold tracking-tight text-ink sm:text-xl">
+                <h1 className="truncate font-serif text-base font-bold tracking-tight text-ink min-[400px]:text-lg sm:text-xl">
                   ScamBuster <em className="font-semibold italic">NG</em>
                 </h1>
               </div>
@@ -118,11 +118,12 @@ export default function Navbar({
             <button
               type="button"
               onClick={onOpenSafetyGuide}
-              className="brutal-btn flex h-8 items-center gap-1.5 bg-white px-2.5 font-mono text-[11px] font-bold uppercase text-ink sm:h-auto sm:py-1.5 sm:text-xs"
+              className="brutal-btn flex h-8 w-8 items-center justify-center gap-1.5 bg-white font-mono text-[11px] font-bold uppercase text-ink sm:h-auto sm:w-auto sm:px-2.5 sm:py-1.5 sm:text-xs"
               title={t('nav.guideTitle')}
+              aria-label={t('nav.guideTitle')}
             >
               <BookOpen className="h-3.5 w-3.5" />
-              <span>{t('nav.guide')}</span>
+              <span className="hidden sm:inline">{t('nav.guide')}</span>
             </button>
 
             {/* Analyst / Dev Mode Toggle */}
@@ -131,16 +132,16 @@ export default function Navbar({
               role="switch"
               aria-checked={analystMode}
               onClick={onToggleAnalystMode}
-              className={`brutal-btn flex h-8 items-center gap-1.5 px-2.5 font-mono text-[11px] font-bold uppercase sm:h-auto sm:py-1.5 sm:text-xs ${
+              className={`brutal-btn flex h-8 w-8 items-center justify-center gap-1.5 font-mono text-[11px] font-bold uppercase sm:h-auto sm:w-auto sm:px-2.5 sm:py-1.5 sm:text-xs ${
                 analystMode
                   ? 'bg-ink text-acid'
                   : 'bg-white text-ink'
               }`}
               title="Toggle Analyst / Dev Mode"
+              aria-label="Toggle Analyst / Dev Mode"
             >
               <Code2 className="h-3.5 w-3.5" />
-              <span className="hidden md:inline">Dev Mode</span>
-              <span className="md:hidden">Dev</span>
+              <span className="hidden sm:inline">Dev Mode</span>
             </button>
           </div>
         </div>
