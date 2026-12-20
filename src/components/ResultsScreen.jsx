@@ -24,6 +24,7 @@ export default function ResultsScreen({
   bestScore,
   rankId,
   archiveSize,
+  revisitCount = 0,
   trustScore,
   correctCount,
   totalSeconds,
@@ -58,6 +59,11 @@ export default function ResultsScreen({
         <p className="mt-2 max-w-md text-sm text-neutral-600">
           {t('results.intro', { n: archiveSize })}
         </p>
+        {revisitCount > 0 && (
+          <p className="mt-2 inline-flex items-center gap-1.5 border-2 border-ink bg-blush px-3 py-1 font-mono text-[11px] font-bold uppercase text-ink">
+            {t(revisitCount === 1 ? 'results.revisitOne' : 'results.revisitMany', { n: revisitCount })}
+          </p>
+        )}
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">

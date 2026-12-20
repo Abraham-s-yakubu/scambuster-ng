@@ -106,3 +106,45 @@ test('a perfect round reaches the top rank in every mode', () => {
     assert.ok(playRound(mode.id, 'perfect') >= 88, `${mode.id}: perfect play too low`);
   }
 });
+
+test('missed scenarios come back, but never more than half the round', () => {
+  const scamIds = scenarios.filter((s) => s.isScam).map((s) => s.id);
+  const legitIds = scenarios.filter((s) => !s.isScam).map((s) => s.id);
+  // Far more due scenarios than the round can hold
+  const due = new Set([...scamIds.slice(0, 10), ...legitIds.slice(0, 6)]);
+  for (let i = 0; i < RUNS; i += 1) {
+    const deck = buildSessionDeck(scenarios, { mode: 'all', dueIds: due });
+    const dueInDeck = deck.filter((s) => due.has(s.id)).length;
+    assert.ok(dueInDeck >= 1, 'at least one revisit');
+    assert.ok(dueInDeck <= Math.ceil(DEFAULT_ROUND_SIZE / 2) + 1, `too many revisits: ${dueInDeck}`);
+    assert.ok(deck.some((s) => s.isScam) && deck.some((s) => !s.isScam), 'still balanced');
+  }
+});
+
+test('a single due scenario is always included in the next round', () => {
+  const target = scenarios.find((s) => s.isScam);
+  for (let i = 0; i < RUNS; i += 1) {
+    const deck = buildSessionDeck(scenarios, { mode: 'all', dueIds: new Set([target.id]) });
+    assert.ok(deck.some((s) => s.id === target.id));
+  }
+});
+
+test('due scenarios outside the chosen mode are ignored', () => {
+  const sms = scenarios.find((s) => s.platform === 'SMS');
+  for (let i = 0; i < 50; i += 1) {
+    const deck = buildSessionDeck(scenarios, { mode: 'whatsapp', dueIds: new Set([sms.id]) });
+    assert.ok(deck.every((s) => s.platform === 'WhatsApp'));
+  }
+});
+
+test('review rounds draw only from the missed scenarios', () => {
+  const only = new Set(scenarios.slice(0, 12).map((s) => s.id));
+  for (let i = 0; i < RUNS; i += 1) {
+    const deck = buildSessionDeck(scenarios, { onlyIds: only });
+    assert.equal(deck.length, FOCUS_ROUND_SIZE);
+    assert.ok(deck.every((s) => only.has(s.id)));
+    assert.equal(new Set(deck.map((s) => s.id)).size, deck.length);
+  }
+  const small = buildSessionDeck(scenarios, { onlyIds: new Set(['scenario_01', 'scenario_02']) });
+  assert.equal(small.length, 2);
+});

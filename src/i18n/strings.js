@@ -1,12 +1,9 @@
-// UI strings. English is the source of truth; every other language must have
-// exactly the same keys and the same {placeholders} (tests/i18n.test.mjs
-// enforces this). Missing keys fall back to English at runtime.
-//
-// Nigerian Pidgin (pcm) is a first draft: please have native speakers review
-// it, and improve it via pull requests. Practice scenarios, the Safety Guide
-// and the tutorial are still English only.
+// UI strings. English is the source of truth. The translate() helper and the
+// useLanguage() hook are kept so that another language can be added later: add
+// a table to STRINGS and its code to LANGUAGES (tests/i18n.test.mjs then checks
+// that its keys and {placeholders} match English).
 
-export const LANGUAGES = ['en', 'pcm'];
+export const LANGUAGES = ['en'];
 
 const en = {
   // Navbar
@@ -24,12 +21,11 @@ const en = {
   // Tools bar
   'tools.check': 'Check message',
   'tools.help': 'Been scammed?',
-  'tools.langTo': 'Pidgin',
-  'tools.langAria': 'Switch the app to Nigerian Pidgin',
-  'tools.partial': '',
 
   // Focus bar and round screens
   'focus.label': 'Focus:',
+  'focus.review': 'Review missed',
+  'case.revisit': 'Missed before',
   'decision.case': 'CASE',
   'decision.shuffle': 'Shuffle',
   'decision.shuffleTitle': 'Shuffle a new set of messages',
@@ -57,6 +53,8 @@ const en = {
   'results.best': 'BEST: {n}/100',
   'results.intro':
     'Click any case below to inspect why it was safe or a scam, or start a fresh mix from our {n}-case archive.',
+  'results.revisitOne': '1 missed case will come back in a later round',
+  'results.revisitMany': '{n} missed cases will come back in later rounds',
   'results.trust': 'Trust Score',
   'results.correct': 'Correct Calls',
   'results.time': 'Total Time',
@@ -81,6 +79,19 @@ const en = {
   'rank.champion': 'Scam-Proof Champion',
   'rank.sharp': 'Sharp Digital Citizen',
   'rank.practice': 'Good Practice — Keep Going!',
+
+  // Footer, offline, install
+  'offline.banner': 'You’re offline. Practice, the checker and the checklist still work.',
+  'footer.title': 'On this device',
+  'footer.lowData': 'Low-data mode',
+  'footer.lowDataHint':
+    'Skips web fonts and animations to save data and battery. Fonts are skipped from the next visit.',
+  'footer.stats': 'Share anonymous usage counts',
+  'footer.statsHint':
+    'Counts which scenarios are missed most so we can improve them. No cookies, no personal data, never your messages.',
+  'footer.install': 'Install app',
+  'footer.iosHint': 'On iPhone: tap the Share button, then “Add to Home Screen”.',
+  'footer.offlineReady': 'Saved on this device. Works offline.',
 
   // Shared
   'common.close': 'Close',
@@ -239,237 +250,10 @@ const en = {
   'tut.s4.desc': 'Tap “Check message” under the top bar, paste the SMS, WhatsApp message or email, and see which scam warning signs it has and why. It runs on your phone only — nothing is uploaded.',
   'tut.s5.badge': '05 / WHEN IT HAPPENS',
   'tut.s5.title': 'Been scammed? Help is one tap away',
-  'tut.s5.desc': 'Tap the red “Been scammed?” button for a tick-off checklist and the official places to report: your bank, CBN, Police cybercrime, EFCC and NCC. Prefer Pidgin? Use the language button on the same bar.',
+  'tut.s5.desc': 'Tap the red “Been scammed?” button for a tick-off checklist and the official places to report: your bank, CBN, Police cybercrime, EFCC and NCC.',
 };
 
-const pcm = {
-  'nav.trust': 'Trust',
-  'nav.tour': 'Tour',
-  'nav.tourTitle': 'How to play',
-  'nav.guide': 'Guide',
-  'nav.guideTitle': 'Nigeria Digital Safety Guide',
-  'nav.timeTitle': 'Time wey you don spend for dis message',
-  'nav.case': 'CASE',
-  'nav.flash': 'FLASH',
-  'nav.ticker':
-    'Confam who send di message, check di link well, and no ever share your 6-digit OTP — make scam no catch you for Naija.',
-
-  'tools.check': 'Check message',
-  'tools.help': 'Dem don scam you?',
-  'tools.langTo': 'English',
-  'tools.langAria': 'Switch di app to English',
-  'tools.partial': 'Di practice messages and guides still dey English for now.',
-
-  'focus.label': 'Wetin you wan practice:',
-  'decision.case': 'CASE',
-  'decision.shuffle': 'Change dem',
-  'decision.shuffleTitle': 'Bring new set of messages',
-  'decision.clue': 'CLUE',
-  'decision.clues': 'CLUES',
-  'decision.clear': 'Remove di clues wey you mark',
-  'decision.titleA': 'You go ',
-  'decision.titleEm': 'trust',
-  'decision.titleB': ' dis message?',
-  'decision.intro':
-    'Tap any phrase, sender or address bar wey you no gree with, so you fit get bonus Trust points. If you mark wrong thing, e go cancel di correct ones.',
-  'decision.needHint': 'You need small help?',
-  'decision.hint': 'Hint',
-  'decision.hide': 'Hide',
-  'decision.reportScam': 'Na Scam',
-  'decision.reportScamShort': 'Na Scam',
-  'decision.looksSafe': 'E Look Safe',
-  'decision.looksSafeShort': 'E Safe',
-  'decision.quickChecks': 'Quick Checks',
-  'decision.q1': 'Confam say di sender na di real bank or agency.',
-  'decision.q2': 'Check di link well — look how dem spell di domain.',
-  'decision.q3': 'Watch out for fake alert, OTP wahala, or money wey dem go ask you pay first.',
-
-  'results.cases': '{label} · {n} CASES',
-  'results.best': 'BEST: {n}/100',
-  'results.intro':
-    'Click any case for under to see why e be scam or why e dey safe, or start new mix from our {n} cases.',
-  'results.trust': 'Trust Score',
-  'results.correct': 'Correct Answers',
-  'results.time': 'Total Time',
-  'results.archive': 'All Di Cases',
-  'results.tapRow': 'Tap any one to review',
-  'results.scam': 'SCAM',
-  'results.legit': 'LEGIT',
-  'results.flagged': 'YOU MARK {a}/{b}',
-  'results.noFlags': 'NO RED FLAG',
-  'results.wrongOne': '{n} WRONG MARK',
-  'results.wrongMany': '{n} WRONG MARKS',
-  'results.passed': 'Pass',
-  'results.missed': 'Miss',
-  'results.newMix': 'New Random Mix ({n})',
-  'results.replay': 'Play {label} again',
-  'results.randomMix': 'Random Mix ({n})',
-  'results.marathon': 'Marathon ({n})',
-  'results.share': 'Share Score',
-  'results.copied': 'E don copy!',
-  'results.copyFailed': 'Copy no work',
-  'results.guide': 'Safety Guide',
-  'rank.champion': 'Scam-Proof Champion',
-  'rank.sharp': 'Sharp Digital Citizen',
-  'rank.practice': 'Good Practice — Keep Am Up!',
-
-  'common.close': 'Close',
-
-  'check.eyebrow': 'RED-FLAG CHECKER',
-  'check.title': 'Check message',
-  'check.desc':
-    'Paste di SMS, WhatsApp message or email wey dey worry you. We go look for common scam signs.',
-  'check.placeholder': 'Paste di message here…',
-  'check.run': 'Check am',
-  'check.clear': 'Clear',
-  'check.example': 'Try example',
-  'check.exampleText':
-    'Dear customer, your account will be blocked today. Verify your BVN and send the OTP at http://gtbank-secure.xyz/verify within 24 hours.',
-  'check.privacy': 'Di check dey happen for your phone only. We no dey upload or save anything.',
-  'check.found': 'Warning signs wey we see ({n})',
-  'check.matched': 'Wetin match:',
-  'check.disclaimer':
-    'Automatic check fit miss things. If you no sure, no click, no reply, and confam am through di official app or number.',
-  'check.sentAlready': 'You don send money or details already?',
-  'check.openHelp': 'See wetin to do now',
-  'check.level.high.title': 'E fit be scam well well',
-  'check.level.high.body':
-    'E get plenty strong warning signs. No click, reply or pay. Confam am through di official app or number.',
-  'check.level.medium.title': 'E dey suspicious',
-  'check.level.medium.body':
-    'E get some warning signs. No do anything until you don confam am another way.',
-  'check.level.low.title': 'Small warning signs dey',
-  'check.level.low.body': 'E no too clear, but be careful and check di sender again.',
-  'check.level.none.title': 'We no see common red flags',
-  'check.level.none.body':
-    'Dat one no mean say e safe — scammers dey change style. If na money, code or your personal details dey involve, confam am through di official app or number.',
-  'check.rule.call_forward.label': 'E dey ask you dial code wey go forward your calls',
-  'check.rule.call_forward.why':
-    'Code like *21*number# go dey send your calls go di scammer, wey fit answer verification calls wey suppose reach you. Bank no dey ask you dial dis kain code.',
-  'check.rule.ask_secret.label': 'E dey ask for your OTP, PIN, BVN or password',
-  'check.rule.ask_secret.why':
-    'Real bank or agency no dey ask make you send or read dem out. Anybody wey ask, e wan enter your account.',
-  'check.rule.upfront_fee.label': 'E dey ask you pay money first',
-  'check.rule.upfront_fee.why':
-    'Real job, loan, grant, visa or delivery no dey ask you pay “processing” or “clearance” money first.',
-  'check.rule.prize.label': 'E dey promise prize, grant or free money',
-  'check.rule.prize.why':
-    'Prize wey you no expect and free money na bait. You no fit win competition wey you no enter.',
-  'check.rule.refund_mistake.label': '“I send am by mistake, abeg refund me” story',
-  'check.rule.refund_mistake.why':
-    'Dem dey use fake alert or receipt pressure you to send real money back. Check your own bank app, no check di message.',
-  'check.rule.invest.label': 'Dem dey promise sure profit or double money',
-  'check.rule.invest.why':
-    'No real investment dey guarantee big profit quick quick. Na so Ponzi and crypto-doubling scam dey be.',
-  'check.rule.link.label': 'Link wey dey suspicious',
-  'check.rule.link.why':
-    'Check where di link dey go before you tap am. If you no sure, open di official app or type di website yourself.',
-  'check.link.shortener': '{host} na short link, so you no fit see where e dey go',
-  'check.link.ip': '{host} na IP address, e no be normal website name',
-  'check.link.cheap_tld': '{host} end with domain type wey scammers dey use plenty',
-  'check.link.http': '{host} no dey use secure (https) connection',
-  'check.link.lookalike': '{host} resemble one popular brand name but e fit no be dem own',
-  'check.rule.threat.label': 'E dey threaten say dem go block, close or arrest you',
-  'check.rule.threat.why':
-    'Dem dey use fear make you act before you think. Real institution dey give proper notice and no dey threaten person by SMS or WhatsApp.',
-  'check.rule.asks_money.label': 'E dey ask you send money',
-  'check.rule.asks_money.why':
-    'Hold body for any transfer request, especially if you no fit confam di person face to face or by number wey you trust.',
-  'check.rule.urgency.label': 'Dem dey rush you',
-  'check.rule.urgency.why':
-    'Scammers dey rush you so you no go confam. Real wahala fit wait five minutes make you check.',
-  'check.rule.forward_chain.label': 'E dey ask you forward am to plenty people',
-  'check.rule.forward_chain.why':
-    'Forward chain dey spread hoax and scam link. Real offer no need make you forward am to ten groups.',
-  'check.rule.secrecy.label': 'E dey tell you keep am secret',
-  'check.rule.secrecy.why':
-    'Dem dey tell you keep am secret so nobody go warn you. Always talk to person wey you trust.',
-  'check.rule.no_verify.label': 'E dey tell you no call or confam',
-  'check.rule.no_verify.why':
-    'Anybody wey no gree make you confam dey do scam. Call di number wey you already get.',
-  'check.rule.bank_change.label': 'New account number or changed bank details',
-  'check.rule.bank_change.why':
-    'Na so dem dey redirect payment. Confam any account change by phone, use number wey you already get, before you pay.',
-  'check.rule.job_bait.label': 'Job offer wey sweet pass',
-  'check.rule.job_bait.why':
-    'Easy money, no experience, visa sponsorship — then dem go ask for “fee”. Check di company for dem official website.',
-  'check.rule.ussd.label': 'E dey ask you dial USSD code',
-  'check.rule.ussd.why':
-    'Dial only di code wey you know say na your bank or network own. Scammers fit use code move money or hijack your line.',
-
-  'help.eyebrow': 'MOVE FAST',
-  'help.title': 'If dem don scam you',
-  'help.intro':
-    'No be your fault — scammers na professionals. Follow dis steps; di first three pass. Tick each one as you finish am.',
-  'help.progress': '{done} of {total} don finish',
-  'help.s1.title': 'Stop to pay anything',
-  'help.s1.body':
-    'No send any more money, code or document — even if dem promise refund or dem threaten you.',
-  'help.s2.title': 'Call your bank or fintech now now',
-  'help.s2.body':
-    'Use di number wey dey di back of your card or inside dem official app or website, no use number wey di scammer give you. Ask dem to block your card, freeze di account and flag or recall di transfer.',
-  'help.s3.title': 'Secure your accounts',
-  'help.s3.body':
-    'Change your password and PIN — banking app, email and WhatsApp first. Turn on two-step verification and log out of all other devices.',
-  'help.s4.title': 'Check your phone line',
-  'help.s4.body':
-    'If you dial code wey dey forward calls, or your SIM just lose network for no reason, call your network provider sharp sharp. E fit be call-forwarding or SIM-swap fraud.',
-  'help.s5.title': 'Keep di evidence',
-  'help.s5.body':
-    'Screenshot di chat, di sender number, account number, links and receipts. No delete di conversation.',
-  'help.s6.title': 'Report am',
-  'help.s6.body': 'Use di official channels for under and give dem everything wey you keep.',
-  'help.s7.title': 'Watch out for “recovery” offer',
-  'help.s7.body':
-    'Anybody wey contact you say dem go get your money back if you pay fee, na usually another scammer.',
-  'help.s8.title': 'Warn di people wey you know',
-  'help.s8.body':
-    'Tell family and friends wetin happen and no forward di scammer links. E fit stop di next person.',
-  'help.channels': 'Where to report',
-  'help.verified': 'We last check dis contacts for {date}. Always confam for di official website.',
-  'help.ch.bank.name': 'Your bank or fintech',
-  'help.ch.bank.desc':
-    'Report here first, and sharp sharp if na fraud. Use di number wey dey your card or di official app.',
-  'help.ch.cbn.name': 'CBN Consumer Protection Department',
-  'help.ch.cbn.desc':
-    'If your bank no solve am for time (about two weeks, or 30 days for some complaints), escalate to CBN and add proof say you don report to your bank first.',
-  'help.ch.npf.name': 'Police Cybercrime Centre (NPF-NCCC)',
-  'help.ch.npf.desc':
-    'File cybercrime report online. Use dis address; dem don close di old incb.npf.gov.ng site.',
-  'help.ch.efcc.name': 'EFCC (Eagle Eye)',
-  'help.ch.efcc.desc':
-    'Report financial crime and fraud through EFCC Eagle Eye app or dem website.',
-  'help.ch.ncc.name': 'NCC (telecoms)',
-  'help.ch.ncc.desc':
-    'Call 622 (toll-free) to report illegal telemarketing, spam messages and other telecom wahala. Text STOP to 2442 to block promotional SMS.',
-  'help.checkCta': 'You no sure say na scam? Check message',
-
-  // Tutorial
-  'tut.skipAria': 'Skip tutorial',
-  'tut.goTo': 'Go to step {n}',
-  'tut.skip': 'Skip',
-  'tut.back': 'Go back',
-  'tut.next': 'Next',
-  'tut.start': 'Start Training',
-  'tut.s1.badge': '01 / SAFE SANDBOX',
-  'tut.s1.title': 'Look real-life messages and calls',
-  'tut.s1.desc': 'You go see real Naija SMS, WhatsApp chat, email, web portal and bank fraud calls. Everything dey inside safe simulator — nothing fit charge you or open real scam site.',
-  'tut.s2.badge': '02 / SPOT CLUES',
-  'tut.s2.title': 'Tap any text, sender or link wey no sit well',
-  'tut.s2.desc': 'You see something wey no clear? Tap di phrase or di sender name/number inside di screen to mark am as clue and get bonus Trust points. Tap link to see where e really dey go, then use di small flag beside am to mark am. Wrong marks go cancel di correct ones.',
-  'tut.s3.badge': '03 / MAKE YOUR CALL',
-  'tut.s3.title': 'Na Scam or E Look Safe',
-  'tut.s3.desc': 'No be every message na trap — some na real bank or delivery alert! Make your call to read simple explanation, or turn on Dev Mode anytime to see di technical details.',
-  'tut.s3.tip': 'Tip: You need small help? Tap “HINT” before you decide.',
-  'tut.s4.badge': '04 / CHECK REAL MESSAGES',
-  'tut.s4.title': 'Message dey worry you for real life?',
-  'tut.s4.desc': 'Tap “Check message” under di top bar, paste di SMS, WhatsApp message or email, and see which scam warning signs e get and why. E dey work for your phone only — we no dey upload anything.',
-  'tut.s5.badge': '05 / WHEN IT HAPPENS',
-  'tut.s5.title': 'Dem don scam you? Help dey one tap away',
-  'tut.s5.desc': 'Tap di red “Dem don scam you?” button for checklist wey you go tick and di official places to report: your bank, CBN, Police cybercrime, EFCC and NCC. You prefer English? Use di language button for di same bar.',
-};
-
-export const STRINGS = { en, pcm };
+export const STRINGS = { en };
 
 /** Replaces {name} placeholders. Unknown placeholders are left untouched. */
 export function format(template, params) {

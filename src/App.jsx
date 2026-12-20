@@ -3,10 +3,19 @@ import { Lightbulb } from 'lucide-react';
 import scenariosData from './data/scenarios.json';
 import {
   PRACTICE_MODES,
+  REVIEW_MODE,
   DEFAULT_ROUND_SIZE,
   FOCUS_ROUND_SIZE,
   buildSessionDeck,
 } from './utils/deck';
+import {
+  emptyState as emptySrs,
+  startRound as startSrsRound,
+  recordResult as recordSrsResult,
+  getDueIds,
+  getReviewIds,
+  sanitizeState as sanitizeSrs,
+} from './utils/srs';
 import {
   INITIAL_TRUST_SCORE,
   computeScoreDelta,
@@ -27,11 +36,15 @@ import MobileActionBar from './components/MobileActionBar';
 import ToolsBar from './components/ToolsBar';
 import MessageCheckerModal from './components/MessageCheckerModal';
 import ScammedHelpModal from './components/ScammedHelpModal';
+import OfflineBanner from './components/OfflineBanner';
+import AppFooter from './components/AppFooter';
+import { analytics } from './utils/analytics';
 
 const STORAGE_KEY = 'scambuster_ng_stats_v1';
-// Bumped to v2 when the checker, scam-recovery guide and Pidgin were added, so
+// Bumped to v2 when the message checker and scam-recovery guide were added, so
 // returning players see the updated tutorial once.
 const TUTORIAL_KEY = 'scambuster_ng_tutorial_seen_v2';
+const SRS_KEY = 'scambuster_ng_srs_v1';
 const APP_URL = 'https://scambuster-ng.vercel.app';
 const VALID_IDS = new Set(scenariosData.map((s) => s.id));
 
@@ -40,6 +53,22 @@ function hasSeenTutorial() {
     return localStorage.getItem(TUTORIAL_KEY) === '1';
   } catch {
     return false;
+  }
+}
+
+function loadSrs() {
+  try {
+    return sanitizeSrs(JSON.parse(localStorage.getItem(SRS_KEY)), VALID_IDS);
+  } catch {
+    return emptySrs();
+  }
+}
+
+function saveSrs(state) {
+  try {
+    localStorage.setItem(SRS_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
   }
 }
 
@@ -73,6 +102,8 @@ export default function App() {
   const [savedStats, setSavedStats] = useState(loadSavedStats);
   const [seenIds, setSeenIds] = useState(() => new Set(savedStats.seenIds));
   const [practiceMode, setPracticeMode] = useState('all');
+  // Spaced repetition: starting the app starts a round, so the counter moves on.
+  const [srs, setSrs] = useState(() => startSrsRound(loadSrs()));
   const [sessionDeck, setSessionDeck] = useState(() => {
     const initialSeen =
       savedStats.seenIds.length >= scenariosData.length
@@ -82,8 +113,13 @@ export default function App() {
       mode: 'all',
       count: DEFAULT_ROUND_SIZE,
       seenIds: initialSeen,
+      dueIds: new Set(getDueIds(srs, srs.round)),
     });
   });
+  // Scenarios in the current deck that the player has missed before.
+  const [revisitIds, setRevisitIds] = useState(
+    () => new Set(sessionDeck.filter((s) => srs.items[s.id]).map((s) => s.id))
+  );
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [trustScore, setTrustScore] = useState(INITIAL_TRUST_SCORE);
@@ -115,6 +151,10 @@ export default function App() {
       // Ignore storage errors
     }
   };
+
+  useEffect(() => {
+    saveSrs(srs);
+  }, [srs]);
 
   useEffect(() => {
     if (feedback || isFinished || showSafetyGuide || showTutorial || showChecker || showHelp) {
@@ -152,6 +192,9 @@ export default function App() {
         senderFlagged,
         deckLength: sessionDeck.length,
       });
+
+    setSrs((prev) => recordSrsResult(prev, activeScenario.id, isCorrect));
+    analytics.track(isCorrect ? 'answer-correct' : 'answer-missed', activeScenario.id);
 
     const updatedTrust = clampScore(trustScore + scoreDelta);
     setTrustScore(updatedTrust);
@@ -213,6 +256,7 @@ export default function App() {
       setCurrentIndex((prev) => prev + 1);
     } else {
       setIsFinished(true);
+      analytics.track('round-complete', practiceMode);
     }
   };
 
@@ -226,15 +270,23 @@ export default function App() {
       setSeenIds(new Set());
     }
 
+    const nextSrs = startSrsRound(srs);
+    setSrs(nextSrs);
+    const isReview = mode === REVIEW_MODE.id;
+    const reviewIds = new Set(getReviewIds(nextSrs));
+    const nextDeck = buildSessionDeck(scenariosData, {
+      mode: isReview ? 'all' : mode,
+      count: count ?? (mode === 'all' ? DEFAULT_ROUND_SIZE : FOCUS_ROUND_SIZE),
+      previousFirstId,
+      seenIds: nextSeen,
+      dueIds: new Set(getDueIds(nextSrs, nextSrs.round)),
+      onlyIds: isReview ? reviewIds : null,
+    });
+
+    analytics.track('round-start', mode);
     setPracticeMode(mode);
-    setSessionDeck(
-      buildSessionDeck(scenariosData, {
-        mode,
-        count: count ?? (mode === 'all' ? DEFAULT_ROUND_SIZE : FOCUS_ROUND_SIZE),
-        previousFirstId,
-        seenIds: nextSeen,
-      })
-    );
+    setSessionDeck(nextDeck);
+    setRevisitIds(new Set(nextDeck.filter((s) => reviewIds.has(s.id)).map((s) => s.id)));
     setCurrentIndex(0);
     setTrustScore(INITIAL_TRUST_SCORE);
     setElapsedSeconds(0);
@@ -253,7 +305,10 @@ export default function App() {
     startNewRound({ mode: practiceMode, count: sessionDeck.length });
 
   const activeModeObj =
-    PRACTICE_MODES.find((m) => m.id === practiceMode) || PRACTICE_MODES[0];
+    practiceMode === REVIEW_MODE.id
+      ? REVIEW_MODE
+      : PRACTICE_MODES.find((m) => m.id === practiceMode) || PRACTICE_MODES[0];
+  const reviewCount = getReviewIds(srs).length;
 
   const completedIds = history.map((h) => h.scenarioId);
   const flaggedTotal = flaggedParts.length + (senderFlagged ? 1 : 0);
@@ -262,10 +317,12 @@ export default function App() {
   const rankLabel = getRankLabel(trustScore);
   const rankId = getRankId(trustScore);
   const openChecker = () => {
+    analytics.track('tool-opened', 'checker');
     setShowHelp(false);
     setShowChecker(true);
   };
   const openHelp = () => {
+    analytics.track('tool-opened', 'help');
     setShowChecker(false);
     setShowHelp(true);
   };
@@ -314,6 +371,7 @@ export default function App() {
         isFinished={isFinished}
       />
 
+      <OfflineBanner />
       <ToolsBar onOpenChecker={openChecker} onOpenHelp={openHelp} />
 
       <main
@@ -323,6 +381,7 @@ export default function App() {
       >
         <FocusBar
           practiceMode={practiceMode}
+          reviewCount={reviewCount}
           onSelectMode={(mode) => startNewRound({ mode })}
         />
 
@@ -334,6 +393,7 @@ export default function App() {
             bestScore={savedStats.bestScore}
             rankId={rankId}
             archiveSize={scenariosData.length}
+            revisitCount={reviewCount}
             trustScore={trustScore}
             correctCount={correctCount}
             totalSeconds={totalSeconds}
@@ -362,6 +422,7 @@ export default function App() {
                 onTogglePart={handleTogglePart}
                 senderFlagged={senderFlagged}
                 onToggleSender={handleToggleSender}
+                isRevisit={revisitIds.has(activeScenario.id)}
               />
             </div>
 
@@ -390,6 +451,7 @@ export default function App() {
             </aside>
           </div>
         )}
+        <AppFooter />
       </main>
 
       {/* Brutalist Sticky Mobile Thumb-Zone Action Bar */}

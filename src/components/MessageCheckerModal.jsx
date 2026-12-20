@@ -3,6 +3,7 @@ import { ScanSearch, ShieldAlert, ShieldCheck, AlertTriangle, LifeBuoy } from 'l
 import ModalShell from './ModalShell';
 import { analyzeMessage, LEVELS } from '../utils/messageCheck';
 import { useLanguage } from '../i18n/LanguageContext';
+import { analytics } from '../utils/analytics';
 
 const LEVEL_STYLE = {
   [LEVELS.HIGH]: { box: 'bg-alert text-white', Icon: ShieldAlert },
@@ -17,7 +18,10 @@ export default function MessageCheckerModal({ onClose, onOpenHelp }) {
   const [result, setResult] = useState(null);
 
   const run = () => {
-    if (text.trim()) setResult(analyzeMessage(text));
+    if (!text.trim()) return;
+    const next = analyzeMessage(text);
+    setResult(next);
+    analytics.track('checker-result', next.level); // the level only, never the text
   };
   const clear = () => {
     setText('');

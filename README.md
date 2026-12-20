@@ -19,7 +19,10 @@ ScamBuster NG is an interactive browser-based simulator for practicing how to sp
 - Shareable end-of-round summaries
 - **Check a message:** paste an SMS, WhatsApp message or email and see which common scam warning signs it contains (offline, nothing is uploaded)
 - **Been scammed?:** a tick-off checklist of what to do in the first hour, with official reporting channels (bank, CBN, NPF-NCCC, EFCC, NCC)
-- English and Nigerian Pidgin interface (first draft, see below)
+- **Spaced repetition:** scenarios you get wrong come back in later rounds (marked "Missed before"), and a "Review missed" round replays only those
+- **Works offline:** installable as an app (PWA); once loaded, practice, the message checker and the checklist work without a connection
+- **Low-data mode:** skips web fonts and animations; switched on automatically if the browser's Data Saver is on
+- **Optional anonymous usage counts:** off unless you configure it, no cookies, no personal data (see Data and Privacy)
 
 ## Tech Stack
 
@@ -82,16 +85,21 @@ src/
 ├── data/
 │   ├── scenarios.json      # Scam and legitimate training scenarios
 │   └── reportingChannels.js # Official reporting contacts (re-verify periodically)
-├── hooks/                  # Shared hooks (dialog focus management)
-├── i18n/                   # strings.js (en + pcm) and the language provider
+├── hooks/                  # Dialog focus, online/install status
+├── i18n/                   # UI strings (English) and the t() helper
 ├── utils/
 │   ├── deck.js             # Practice filters and randomized, balanced deck selection
 │   ├── messageCheck.js     # Rule-based red-flag checker for pasted messages
+│   ├── srs.js              # Spaced repetition (Leitner boxes counted in rounds)
+│   ├── analytics.js        # Anonymous, opt-out usage counts (off by default)
+│   ├── prefs.js            # Low-data mode and web-font loading
 │   └── scoring.js          # Trust score, clue bonus and rank rules (unit tested)
 ├── index.css               # Tailwind styles and shared visual utilities
 └── main.jsx                 # React entry point
+public/                     # manifest, icons and sw.js (the service worker)
 scripts/
-└── validate-scenarios.mjs  # Scenario data checks (npm run validate)
+├── validate-scenarios.mjs  # Scenario data checks (npm run validate)
+└── generate-icons.py       # Regenerates the PWA icons (needs Pillow)
 tests/                      # Unit tests (npm test)
 ```
 
@@ -127,13 +135,28 @@ npm run validate
 
 The validator checks required fields, unique IDs, link `trueUrl`s, that legitimate scenarios carry no red flags, that SPF/DKIM/DMARC are only used for email, and that every practice mode stays between 30% and 70% scams. Check any real brand names, domains, and phone numbers against the organisation's official site before adding them. Reload the app to include the scenario in practice rounds.
 
-## Helper tools and languages
+## Helper tools
 
-**Message checker.** `src/utils/messageCheck.js` is a list of rules (OTP/PIN requests, upfront fees, call-forwarding codes, shortened or lookalike links, pressure and threats, and so on). It never says a message is safe; "no red flags found" is the best it can say. Add a rule by adding an entry to `RULES`, a weight to `RULE_WEIGHTS`, and `check.rule.<id>.label` / `.why` strings in every language; `npm test` fails if a string is missing.
+**Message checker.** `src/utils/messageCheck.js` is a list of rules (OTP/PIN requests, upfront fees, call-forwarding codes, shortened or lookalike links, pressure and threats, and so on). It never says a message is safe; "no red flags found" is the best it can say. Add a rule by adding an entry to `RULES`, a weight to `RULE_WEIGHTS`, and `check.rule.<id>.label` / `.why` strings; `npm test` fails if a string is missing.
 
 **Reporting channels.** `src/data/reportingChannels.js` lists the contacts shown in the "Been scammed?" guide, each with the official page it was checked against. Phone numbers, emails and portal addresses change, so re-check them every few months and update `VERIFIED_ON`. Do not add a contact you have not confirmed on the organisation's own site. Bank hotlines are intentionally not listed; users are told to use the number on their card or in the bank's app.
 
-**Pidgin.** `src/i18n/strings.js` holds every UI string in English (`en`) and Nigerian Pidgin (`pcm`). The Pidgin is a first draft and needs review by native speakers. The practice scenarios, Safety Guide and tutorial are still English only. To add a language, add a table to `STRINGS` and its code to `LANGUAGES`.
+**Spaced repetition.** `src/utils/srs.js` tracks scenarios the player answered wrongly. Intervals are counted in rounds: a miss comes back next round, then after 2, 4 and 8 rounds as it is answered correctly, and is then retired. At most half of any round is revisits, so rounds stay varied and balanced. State is in `localStorage` (`scambuster_ng_srs_v1`).
+
+**Offline and install.** `public/sw.js` is a small hand-written service worker (no extra dependency). It caches the app shell and its hashed bundles, serves them cache-first, and falls back to the cached page when offline. `vite.config.js` stamps each build with an id so old caches are removed on deploy. It is registered only in production builds. To test offline: `npm run build && npm run preview`, open the site once, then switch the browser to offline in DevTools. Icons are in `public/icons` (regenerate with `python3 scripts/generate-icons.py`).
+
+**Low-data mode.** A switch at the bottom of the page. It skips loading the web fonts (about 100 KB) and turns off animations and blur. If the player never chose, it follows the browser's Data Saver setting.
+
+**Languages.** All UI text is in `src/i18n/strings.js` (English) and used through `t()`. To add a language, add a table to `STRINGS` and its code to `LANGUAGES`; `npm test` checks that keys and placeholders match English.
+
+## Usage counts (optional)
+
+The app can count anonymous events (for example which scenarios are missed most) with [GoatCounter](https://www.goatcounter.com), which sets no cookies, stores nothing in the browser and does not keep IP addresses; it is free for non-commercial use. It is **off until you configure it**:
+
+1. Create a free GoatCounter site and note its address, for example `https://yourname.goatcounter.com`.
+2. In Vercel, add the environment variable `VITE_GOATCOUNTER_URL` = `https://yourname.goatcounter.com/count` and redeploy.
+
+Only the events listed in `src/utils/analytics.js` are ever sent, as a name such as `answer-missed/scenario_05`. No user id, no message text (the checker reports only the result level), no scores. Nothing is sent in development builds, when the browser sends Do Not Track or Global Privacy Control, or after the player switches "Share anonymous usage counts" off in the footer. In GoatCounter, the events list shows which scenarios are missed most.
 
 ## Disclaimer
 
@@ -148,9 +171,12 @@ The app stores only:
 - The tutorial completion flag
 - Seen scenario IDs
 - Best score and completed round count
-- Your language choice (English or Pidgin)
+- Spaced-repetition progress (which scenarios you missed and when they are due)
+- Low-data mode and analytics opt-out choices
 
-This data is saved in `localStorage` on the current browser and can be removed by clearing the site's browser data.
+This data is saved in `localStorage` on the current browser and can be removed by clearing the site's browser data. The service worker also keeps a copy of the app files in the browser's cache for offline use.
+
+The web fonts are loaded from Google Fonts unless Low-data mode is on (and are then cached for offline use).
 
 Text pasted into the message checker is analysed on your device and is not stored or sent anywhere. Progress in the "Been scammed?" checklist is kept in memory only and disappears when the dialog closes.
 
@@ -158,7 +184,7 @@ Text pasted into the message checker is analysed on your device and is not store
 
 Useful contributions, roughly in order of impact:
 
-- **Pidgin review and other languages:** improve `src/i18n/strings.js`.
+- **Translations:** add a language to `src/i18n/strings.js` (for example Hausa, Yoruba or Igbo).
 - **New scenarios:** add realistic, current scams, plus genuine look-alikes. Use dummy phone and account numbers, and run `npm run validate`.
 - **Checker rules:** add a rule and a test in `tests/messageCheck.test.mjs`. Please include a legitimate message the rule must not flag.
 - **Reporting contacts:** re-verify the entries in `src/data/reportingChannels.js` against the organisations' official sites.
@@ -167,4 +193,4 @@ Run `npm run check` before opening a pull request.
 
 ## License
 
-Released under the [MIT License](LICENSE). The scenario text and translations are covered by the same license.
+Released under the [MIT License](LICENSE). The scenario text is covered by the same license.

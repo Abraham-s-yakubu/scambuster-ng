@@ -11,7 +11,6 @@ import {
   Code2,
   ScanSearch,
   LifeBuoy,
-  Languages,
   AlertTriangle,
 } from 'lucide-react';
 import useDialogFocus from '../hooks/useDialogFocus';
@@ -115,7 +114,7 @@ const getSteps = (t) => [
     description: t('tut.s5.desc'),
     icon: LifeBuoy,
     demoCard: (
-      <div className="grid grid-cols-[1fr_1fr_auto] gap-2 border-2 border-ink bg-parchment p-3.5 font-mono text-[11px] font-bold uppercase leading-tight">
+      <div className="grid grid-cols-2 gap-2 border-2 border-ink bg-parchment p-3.5 font-mono text-[11px] font-bold uppercase leading-tight">
         <div className="flex items-center justify-center gap-1.5 border-2 border-ink bg-white px-2 py-2 text-center text-ink">
           <ScanSearch className="h-3.5 w-3.5 shrink-0" />
           <span>{t('tools.check')}</span>
@@ -123,10 +122,6 @@ const getSteps = (t) => [
         <div className="flex items-center justify-center gap-1.5 border-2 border-ink bg-alert px-2 py-2 text-center text-white">
           <LifeBuoy className="h-3.5 w-3.5 shrink-0" />
           <span>{t('tools.help')}</span>
-        </div>
-        <div className="flex items-center justify-center gap-1.5 border-2 border-ink bg-white px-2 py-2 text-ink">
-          <Languages className="h-3.5 w-3.5 shrink-0" />
-          <span>{t('tools.langTo')}</span>
         </div>
       </div>
     ),
