@@ -167,12 +167,4 @@ Run `npm run check` before opening a pull request.
 
 ## License
 
-No license has been chosen yet, so by default all rights are reserved. Add a `LICENSE` file (for example MIT) if you want others to be able to reuse the code.
-
-## Deployment
-
-The project includes Vercel configuration in `vercel.json`:
-
-- Framework: Vite
-- Build command: `npm run build`
-- Output directory: `dist`
+Released under the [MIT License](LICENSE). The scenario text and translations are covered by the same license.
