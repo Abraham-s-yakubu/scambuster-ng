@@ -5,8 +5,8 @@
     "platform": "SMS",
     "difficulty": "Easy",
     "category": "Bank / Fintech Phishing",
-    "sender": "+234 803 111 2222",
-    "senderName": "+234 803 111 2222",
+    "sender": "+234 803 000 1111",
+    "senderName": "+234 803 000 1111",
     "senderIsRedFlag": true,
     "timestamp": "11:18 AM",
     "subject": null,
@@ -41,7 +41,7 @@
         "hint": "The underlying destination uses an unencrypted HTTP lookalike .net domain, not OPay's real website, opayweb.com."
       }
     ],
-    "citizenExplanation": "This is a classic phishing SMS. Legitimate Nigerian banks and fintechs like OPay send alerts from verified alphanumeric Sender IDs (e.g., 'OPay'), never from a personal 11-digit phone number like +234 803 111 2222. It also uses a fake 2-hour NIN suspension threat and hides an unofficial HTTP '.net' domain (opay-nin-update-ng.net) built to steal your login PIN and OTP.",
+    "citizenExplanation": "This is a classic phishing SMS. Legitimate Nigerian banks and fintechs like OPay send alerts from verified alphanumeric Sender IDs (e.g., 'OPay'), never from a personal 11-digit phone number like +234 803 000 1111. It also uses a fake 2-hour NIN suspension threat and hides an unofficial HTTP '.net' domain (opay-nin-update-ng.net) built to steal your login PIN and OTP.",
     "quickHint": "Look at the sender's phone number and hover or tap the link to check where it actually leads.",
     "analystData": {
       "spf": "N/A (SMS)",
@@ -59,7 +59,7 @@
     "platform": "WhatsApp",
     "difficulty": "Easy",
     "category": "Job & Task Scam",
-    "sender": "+234 912 448 7701",
+    "sender": "+234 912 000 7701",
     "senderName": "Blessing (Remote Tasks)",
     "senderIsRedFlag": true,
     "forwarded": true,
@@ -242,7 +242,7 @@
     "platform": "WhatsApp",
     "difficulty": "Hard",
     "category": "Account Takeover & OTP Hijack",
-    "sender": "+234 809 551 0934",
+    "sender": "+234 809 000 0934",
     "senderName": "Tunde (UniLag)",
     "senderIsRedFlag": false,
     "forwarded": false,
@@ -258,7 +258,7 @@
       },
       {
         "id": "p2",
-        "text": "Help me send ₦45,000 sharp-sharp to his OPay account (8142093312), I'll transfer back before 5pm. ",
+        "text": "Help me send ₦45,000 sharp-sharp to his OPay account (8100000001), I'll transfer back before 5pm. ",
         "isRedFlag": true,
         "isLink": false,
         "hint": "Scammers who hijack a friend's WhatsApp urgently ask for money sent to an unrelated third-party account."
@@ -391,8 +391,8 @@
     "platform": "WhatsApp",
     "difficulty": "Medium",
     "category": "Fake Credit Alert Refund",
-    "sender": "+234 706 882 3104",
-    "senderName": "+234 706 882 3104",
+    "sender": "+234 706 000 3104",
+    "senderName": "+234 706 000 3104",
     "senderIsRedFlag": true,
     "forwarded": false,
     "timestamp": "12:38 PM",
@@ -414,7 +414,7 @@
       },
       {
         "id": "p3",
-        "text": "My boss is shouting at me right now, please help me refund it immediately to this OPay account: 8102938475 (OPay).",
+        "text": "My boss is shouting at me right now, please help me refund it immediately to this OPay account: 8100000002 (OPay).",
         "isRedFlag": true,
         "isLink": false,
         "hint": "Pressure to refund immediately before you check your actual banking app is the #1 Nigerian 'fake alert' scam."
@@ -438,8 +438,8 @@
     "platform": "SMS",
     "difficulty": "Hard",
     "category": "GSM Call-Forwarding OTP Trap",
-    "sender": "+234 905 234 8810",
-    "senderName": "+234 905 234 8810",
+    "sender": "+234 905 000 8810",
+    "senderName": "+234 905 000 8810",
     "senderIsRedFlag": true,
     "timestamp": "10:15 AM",
     "subject": null,
@@ -460,7 +460,7 @@
       },
       {
         "id": "p3",
-        "text": "*21*09052348810#",
+        "text": "*21*09050008810#",
         "isRedFlag": true,
         "isLink": false,
         "hint": "Dangerous! *21*<number># is a GSM unconditional call-forwarding code that diverts your bank voice OTPs and WhatsApp calls to the scammer!"
@@ -472,7 +472,7 @@
         "isLink": false
       }
     ],
-    "citizenExplanation": "This is a dangerous GSM call-forwarding scam. Notice there is no website link at all! Dialing '*21*09052348810#' secretly activates unconditional call forwarding on your SIM card—sending all your incoming phone calls (including automated bank voice OTP calls and WhatsApp verification calls) directly to the scammer's phone. If you ever dialed a *21* code by mistake, dial ##21# immediately to cancel all call forwarding.",
+    "citizenExplanation": "This is a dangerous GSM call-forwarding scam. Notice there is no website link at all! Dialing '*21*09050008810#' secretly activates unconditional call forwarding on your SIM card—sending all your incoming phone calls (including automated bank voice OTP calls and WhatsApp verification calls) directly to the scammer's phone. If you ever dialed a *21* code by mistake, dial ##21# immediately to cancel all call forwarding.",
     "quickHint": "Pay close attention to the USSD/MMI code starting with *21* and who the sender number is.",
     "analystData": {
       "spf": "N/A (SMS)",
@@ -609,7 +609,7 @@
     "platform": "WhatsApp",
     "difficulty": "Medium",
     "category": "Ponzi / Crypto Doubling Scam",
-    "sender": "+234 816 774 1902",
+    "sender": "+234 816 000 1902",
     "senderName": "Coach Emeka (FX Signals)",
     "senderIsRedFlag": true,
     "forwarded": true,
@@ -664,7 +664,7 @@
     "platform": "Voice Call",
     "difficulty": "Hard",
     "category": "Bank Fraud Desk Vishing (Voice)",
-    "sender": "+234 814 992 0183",
+    "sender": "+234 814 000 0183",
     "senderName": "Bank Central Fraud Desk",
     "senderIsRedFlag": true,
     "audioDurationSeconds": 16,
@@ -711,7 +711,7 @@
     "platform": "WhatsApp",
     "difficulty": "Medium",
     "category": "Verified Delivery Notification",
-    "sender": "+234 700 444 5000",
+    "sender": "+234 700 000 5000",
     "senderName": "GIG Logistics Support",
     "senderIsRedFlag": false,
     "forwarded": false,

@@ -71,8 +71,9 @@ The same checks run in GitHub Actions on every pull request.
 
 ```text
 src/
-├── App.jsx                  # Main application state and round flow
-├── components/             # Device frames, modals, navigation, and feedback UI
+├── App.jsx                  # Application state, handlers and round flow
+├── components/             # Simulators, modals, and screen sections (FocusBar,
+│                           #   ResultsScreen, DecisionPanel, MobileActionBar)
 ├── data/
 │   └── scenarios.json      # Scam and legitimate training scenarios
 ├── hooks/                  # Shared hooks (dialog focus management)
@@ -117,6 +118,10 @@ npm run validate
 ```
 
 The validator checks required fields, unique IDs, link `trueUrl`s, that legitimate scenarios carry no red flags, that SPF/DKIM/DMARC are only used for email, and that every practice mode stays between 30% and 70% scams. Check any real brand names, domains, and phone numbers against the organisation's official site before adding them. Reload the app to include the scenario in practice rounds.
+
+## Disclaimer
+
+All scenarios are fictional training examples. Brand names (banks, fintechs, telecoms, couriers) appear only to show how scammers impersonate them; the organisations are not affiliated with this project and did not write these messages. Sender numbers and account numbers are dummy patterns (for example `+234 803 000 1111`). The only real figures are official contact lines marked as such in the "safe" scenarios, and they should be re-checked against each organisation's website from time to time.
 
 ## Data and Privacy
 

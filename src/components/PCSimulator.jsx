@@ -104,36 +104,36 @@ export default function PCSimulator({
   return (
     <div className="mx-auto w-full max-w-3xl select-none">
       {/* Brutalist Desktop Browser Window */}
-      <div className="relative flex flex-col overflow-hidden border-2 border-[#111111] bg-white shadow-[5px_5px_0px_#111111]">
+      <div className="relative flex flex-col overflow-hidden border-2 border-ink bg-white shadow-brutal-5">
         {/* Window Top Chrome & Tab */}
-        <div className="flex items-center justify-between border-b-2 border-[#111111] bg-[#F4F1EA] px-4 pt-2.5">
+        <div className="flex items-center justify-between border-b-2 border-ink bg-parchment px-4 pt-2.5">
           <div className="flex items-center gap-2 pb-2.5">
-            <span className="h-3 w-3 border border-[#111111] bg-[#FF3B30]" />
-            <span className="h-3 w-3 border border-[#111111] bg-[#CCFF00]" />
-            <span className="h-3 w-3 border border-[#111111] bg-white" />
-            <div className="ml-3 hidden items-center gap-2 border-2 border-b-0 border-[#111111] bg-white px-3.5 py-1 font-mono text-[11px] font-bold uppercase text-[#111111] sm:flex">
+            <span className="h-3 w-3 border border-ink bg-alert" />
+            <span className="h-3 w-3 border border-ink bg-acid" />
+            <span className="h-3 w-3 border border-ink bg-white" />
+            <div className="ml-3 hidden items-center gap-2 border-2 border-b-0 border-ink bg-white px-3.5 py-1 font-mono text-[11px] font-bold uppercase text-ink sm:flex">
               <Globe className="h-3.5 w-3.5" />
               <span>{isPortal ? 'Sign-In Portal' : 'NaijaMail · Inbox'}</span>
             </div>
           </div>
-          <span className="pb-2.5 font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-600">
+          <span className="pb-2.5 font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600">
             Browser Sim
           </span>
         </div>
 
         {/* Address Bar (clickable in Web Portal mode to flag suspicious domain) */}
-        <div className="flex min-w-0 items-center gap-2 border-b-2 border-[#111111] bg-white px-3 py-2 sm:gap-2.5 sm:px-4">
-          <RotateCw className="h-3.5 w-3.5 shrink-0 text-[#111111]" />
+        <div className="flex min-w-0 items-center gap-2 border-b-2 border-ink bg-white px-3 py-2 sm:gap-2.5 sm:px-4">
+          <RotateCw className="h-3.5 w-3.5 shrink-0 text-ink" />
           <button
             type="button"
             aria-pressed={isPortal ? senderFlagged : undefined}
             onClick={isPortal ? onToggleSender : undefined}
-            className={`flex min-w-0 flex-1 items-center gap-2 border-2 border-[#111111] px-3 py-1.5 text-left text-xs transition sm:px-3.5 ${
+            className={`flex min-w-0 flex-1 items-center gap-2 border-2 border-ink px-3 py-1.5 text-left text-xs transition sm:px-3.5 ${
               isPortal && senderFlagged
-                ? 'bg-[#FFE4E6] text-[#111111]'
+                ? 'bg-blush text-ink'
                 : isPortal
-                ? 'bg-[#F4F1EA] text-[#111111] hover:bg-[#CCFF00]/40'
-                : 'cursor-default bg-[#F4F1EA] text-[#111111]'
+                ? 'bg-parchment text-ink hover:bg-acid/40'
+                : 'cursor-default bg-parchment text-ink'
             }`}
             title={
               isPortal
@@ -141,12 +141,12 @@ export default function PCSimulator({
                 : undefined
             }
           >
-            <Lock className="h-3.5 w-3.5 shrink-0 text-[#111111]" />
+            <Lock className="h-3.5 w-3.5 shrink-0 text-ink" />
             <span className="truncate font-mono text-[11.5px]">
               {scenario.browserUrl || 'https://webmail.naijamail.ng/inbox'}
             </span>
             {isPortal && senderFlagged && (
-              <Flag className="ml-auto h-3.5 w-3.5 shrink-0 text-[#FF3B30]" />
+              <Flag className="ml-auto h-3.5 w-3.5 shrink-0 text-alert" />
             )}
           </button>
         </div>
@@ -163,7 +163,7 @@ export default function PCSimulator({
                   <span className="flex items-center gap-2">
                     <Inbox className="h-3.5 w-3.5" /> Inbox
                   </span>
-                  <span className="rounded-full bg-[#0E7C5B] px-1.5 py-0.5 text-[10px] text-white">
+                  <span className="rounded-full bg-[#0E7C5B] px-1.5 py-0.5 text-[11px] text-white">
                     1
                   </span>
                 </div>
@@ -303,10 +303,10 @@ export default function PCSimulator({
           {/* Authentic Bottom-Left Browser URL Status Bar */}
           <div className="pointer-events-none absolute bottom-0 left-0 right-0 flex items-end justify-start">
             <div
-              className={`max-w-[92%] truncate border-r-2 border-t-2 border-[#111111] px-3 py-1 font-mono text-[11.5px] font-semibold transition-all duration-150 ${
+              className={`max-w-[92%] truncate border-r-2 border-t-2 border-ink px-3 py-1 font-mono text-[11.5px] font-semibold transition-all duration-150 ${
                 hoveredUrl
-                  ? 'bg-[#111111] text-[#CCFF00]'
-                  : 'bg-[#F4F1EA] text-neutral-600'
+                  ? 'bg-ink text-acid'
+                  : 'bg-parchment text-neutral-600'
               }`}
             >
               {hoveredUrl || 'Tap or hover any link to inspect destination URL'}

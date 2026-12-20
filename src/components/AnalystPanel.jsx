@@ -15,14 +15,14 @@ function AuthBadge({ label, value }) {
   const isFail = normalized === 'FAIL';
 
   const style = isPass
-    ? 'bg-[#CCFF00] text-[#111111]'
+    ? 'bg-acid text-ink'
     : isFail
-    ? 'bg-[#FF3B30] text-white'
-    : 'bg-[#F4F1EA] text-[#111111]';
+    ? 'bg-alert text-white'
+    : 'bg-parchment text-ink';
 
   return (
-    <div className={`border-2 border-[#111111] px-2.5 py-2 ${style}`}>
-      <div className="font-mono text-[10px] font-bold uppercase tracking-wider opacity-75">
+    <div className={`border-2 border-ink px-2.5 py-2 ${style}`}>
+      <div className="font-mono text-[11px] font-bold uppercase tracking-wider opacity-75">
         {label}
       </div>
       <div className="mt-0.5 font-mono text-xs font-bold">{value}</div>
@@ -51,20 +51,20 @@ export default function AnalystPanel({ analystData, compact = false }) {
 
   return (
     <div
-      className={`border-2 border-[#111111] bg-white text-[#111111] shadow-[4px_4px_0px_#111111] ${
+      className={`border-2 border-ink bg-white text-ink shadow-brutal-4 ${
         compact ? 'p-4' : 'p-5'
       }`}
     >
-      <div className="flex items-center justify-between gap-2 border-b-2 border-[#111111] pb-3">
+      <div className="flex items-center justify-between gap-2 border-b-2 border-ink pb-3">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center border-2 border-[#111111] bg-[#111111] text-[#CCFF00]">
+          <div className="flex h-7 w-7 items-center justify-center border-2 border-ink bg-ink text-acid">
             <Code2 className="h-4 w-4" />
           </div>
-          <h3 className="font-serif text-base font-bold text-[#111111]">
+          <h3 className="font-serif text-base font-bold text-ink">
             Analyst & <em className="italic">Dev</em> Telemetry
           </h3>
         </div>
-        <span className="border border-[#111111] bg-[#CCFF00] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#111111]">
+        <span className="border border-ink bg-acid px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-ink">
           FORENSICS
         </span>
       </div>
@@ -77,25 +77,25 @@ export default function AnalystPanel({ analystData, compact = false }) {
       </div>
 
       {/* Domain Age & Vector */}
-      <div className="mt-3 space-y-2 border-2 border-dashed border-[#111111]/40 bg-[#F4F1EA] p-3 text-xs">
+      <div className="mt-3 space-y-2 border-2 border-dashed border-ink/40 bg-parchment p-3 text-xs">
         <div className="flex items-start gap-2">
-          <Calendar className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#111111]" />
+          <Calendar className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink" />
           <div className="min-w-0">
             <span className="font-mono text-[11px] font-bold uppercase text-neutral-600">
               Domain Age:{' '}
             </span>
-            <span className="break-words font-mono text-[#111111]">
+            <span className="break-words font-mono text-ink">
               {analystData.domainAge}
             </span>
           </div>
         </div>
         <div className="flex items-start gap-2">
-          <Bug className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF3B30]" />
+          <Bug className="mt-0.5 h-3.5 w-3.5 shrink-0 text-alert" />
           <div className="min-w-0">
             <span className="font-mono text-[11px] font-bold uppercase text-neutral-600">
               Vector:{' '}
             </span>
-            <span className="text-[#111111]">{analystData.vulnerability}</span>
+            <span className="text-ink">{analystData.vulnerability}</span>
           </div>
         </div>
       </div>
@@ -103,14 +103,14 @@ export default function AnalystPanel({ analystData, compact = false }) {
       {/* Code Comparison */}
       <div className="mt-4">
         <div className="flex items-center justify-between gap-2">
-          <div className="inline-flex border-2 border-[#111111] bg-[#F4F1EA]">
+          <div className="inline-flex border-2 border-ink bg-parchment">
             <button
               type="button"
               onClick={() => setCodeTab('vulnerable')}
               className={`flex items-center gap-1.5 px-2.5 py-1 font-mono text-[11px] font-bold uppercase transition ${
                 codeTab === 'vulnerable'
-                  ? 'bg-[#FF3B30] text-white'
-                  : 'text-[#111111] hover:bg-white'
+                  ? 'bg-alert text-white'
+                  : 'text-ink hover:bg-white'
               }`}
             >
               <ShieldAlert className="h-3.5 w-3.5" />
@@ -119,10 +119,10 @@ export default function AnalystPanel({ analystData, compact = false }) {
             <button
               type="button"
               onClick={() => setCodeTab('patched')}
-              className={`flex items-center gap-1.5 border-l-2 border-[#111111] px-2.5 py-1 font-mono text-[11px] font-bold uppercase transition ${
+              className={`flex items-center gap-1.5 border-l-2 border-ink px-2.5 py-1 font-mono text-[11px] font-bold uppercase transition ${
                 codeTab === 'patched'
-                  ? 'bg-[#CCFF00] text-[#111111]'
-                  : 'text-[#111111] hover:bg-white'
+                  ? 'bg-acid text-ink'
+                  : 'text-ink hover:bg-white'
               }`}
             >
               <ShieldCheck className="h-3.5 w-3.5" />
@@ -133,7 +133,7 @@ export default function AnalystPanel({ analystData, compact = false }) {
           <button
             type="button"
             onClick={handleCopy}
-            className="brutal-btn inline-flex items-center gap-1 bg-white px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-[#111111]"
+            className="brutal-btn inline-flex items-center gap-1 bg-white px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-ink"
           >
             {copied ? (
               <>
@@ -149,8 +149,8 @@ export default function AnalystPanel({ analystData, compact = false }) {
           </button>
         </div>
 
-        <div className="mt-2 overflow-x-auto border-2 border-[#111111] bg-[#111111] p-3.5">
-          <pre className="font-mono text-[11.5px] leading-relaxed text-[#F4F1EA]">
+        <div className="mt-2 overflow-x-auto border-2 border-ink bg-ink p-3.5">
+          <pre className="font-mono text-[11.5px] leading-relaxed text-parchment">
             <code>{activeCode}</code>
           </pre>
         </div>
