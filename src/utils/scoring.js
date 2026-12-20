@@ -69,8 +69,19 @@ export function clampScore(score) {
   return Math.max(0, Math.min(100, score));
 }
 
+/** Stable id for the rank, so the UI can translate the label. */
+export function getRankId(score) {
+  if (score >= 88) return 'champion';
+  if (score >= 68) return 'sharp';
+  return 'practice';
+}
+
+const RANK_LABELS = {
+  champion: 'Scam-Proof Champion',
+  sharp: 'Sharp Digital Citizen',
+  practice: 'Good Practice — Keep Going!',
+};
+
 export function getRankLabel(score) {
-  if (score >= 88) return 'Scam-Proof Champion';
-  if (score >= 68) return 'Sharp Digital Citizen';
-  return 'Good Practice — Keep Going!';
+  return RANK_LABELS[getRankId(score)];
 }
