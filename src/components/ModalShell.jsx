@@ -36,7 +36,7 @@ export default function ModalShell({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="animate-sheet-in custom-scrollbar max-h-[92vh] w-full max-w-2xl overflow-x-hidden overflow-y-auto border-2 border-ink bg-white shadow-brutal-6 outline-none sm:max-h-[90vh]"
+        className="animate-sheet-in modal-panel custom-scrollbar w-full max-w-2xl overflow-x-hidden overflow-y-auto border-2 border-ink bg-white shadow-brutal-6 outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex justify-center border-b border-ink/10 bg-parchment py-2 sm:hidden">

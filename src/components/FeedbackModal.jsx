@@ -74,7 +74,7 @@ export default function FeedbackModal({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="animate-sheet-in custom-scrollbar max-h-[92vh] w-full max-w-2xl overflow-x-hidden overflow-y-auto border-2 border-ink bg-white shadow-brutal-6 outline-none sm:max-h-[90vh]"
+        className="animate-sheet-in modal-panel custom-scrollbar w-full max-w-2xl overflow-x-hidden overflow-y-auto border-2 border-ink bg-white shadow-brutal-6 outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Mobile Sheet Handle */}
@@ -84,7 +84,7 @@ export default function FeedbackModal({
 
         {/* Header */}
         <div
-          className={`flex items-start justify-between gap-4 border-b-2 border-ink px-4 py-4 sm:px-6 sm:py-5 ${
+          className={`sticky top-0 z-10 flex items-start justify-between gap-4 border-b-2 border-ink px-4 py-4 sm:px-6 sm:py-5 ${
             isCorrect ? 'bg-acid' : 'bg-alert text-white'
           }`}
         >
@@ -308,7 +308,7 @@ export default function FeedbackModal({
         </div>
 
         {/* Footer */}
-        <div className="safe-bottom flex items-center justify-end border-t-2 border-ink bg-parchment px-4 pt-3.5 sm:px-6 sm:py-4">
+        <div className="safe-bottom sticky bottom-0 z-10 flex items-center justify-end border-t-2 border-ink bg-parchment px-4 pt-3.5 sm:px-6 sm:py-4">
           <button
             type="button"
             onClick={onNext}

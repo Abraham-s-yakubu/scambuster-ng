@@ -68,6 +68,23 @@
     scrollbar-width: none;
   }
 
+  /* Dialog panel height. `vh` on phones is the height with the browser toolbars
+     hidden, so a 92vh panel can poke out above the visible screen and hide its
+     header (and close button). `dvh` follows the visible height; the plain vh
+     line is the fallback for older browsers. */
+  .modal-panel {
+    max-height: 92vh;
+    max-height: 92dvh;
+    overscroll-behavior: contain;
+  }
+
+  @media (min-width: 640px) {
+    .modal-panel {
+      max-height: 90vh;
+      max-height: 90dvh;
+    }
+  }
+
   .safe-bottom {
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
   }

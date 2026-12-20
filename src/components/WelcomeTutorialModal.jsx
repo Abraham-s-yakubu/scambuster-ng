@@ -159,7 +159,7 @@ export default function WelcomeTutorialModal({ onClose }) {
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="animate-sheet-in custom-scrollbar max-h-[92vh] w-full max-w-lg overflow-x-hidden overflow-y-auto border-2 border-ink bg-white shadow-brutal-6 outline-none"
+        className="animate-sheet-in modal-panel custom-scrollbar w-full max-w-lg overflow-x-hidden overflow-y-auto border-2 border-ink bg-white shadow-brutal-6 outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Mobile Sheet Handle */}
@@ -231,7 +231,7 @@ export default function WelcomeTutorialModal({ onClose }) {
         </div>
 
         {/* Footer Controls */}
-        <div className="safe-bottom flex items-center justify-between gap-3 border-t-2 border-ink bg-parchment px-4 pt-3.5 sm:px-6 sm:py-4">
+        <div className="safe-bottom sticky bottom-0 z-10 flex items-center justify-between gap-3 border-t-2 border-ink bg-parchment px-4 pt-3.5 sm:px-6 sm:py-4">
           {isFirst ? (
             <button
               type="button"
