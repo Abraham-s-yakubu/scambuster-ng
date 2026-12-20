@@ -7,6 +7,7 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 /** Sticky thumb-zone action bar shown on small screens. */
 export default function MobileActionBar({
@@ -18,6 +19,7 @@ export default function MobileActionBar({
   onShuffle,
   onVerdict,
 }) {
+  const { t } = useLanguage();
   return (
     <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t-2 border-ink bg-white px-3.5 pt-2.5 lg:hidden">
       <div className="mx-auto max-w-lg">
@@ -30,14 +32,14 @@ export default function MobileActionBar({
               }`}
             >
               <Flag className="h-3 w-3 text-alert" />
-              {flaggedTotal} {flaggedTotal === 1 ? 'CLUE' : 'CLUES'}
+              {flaggedTotal} {flaggedTotal === 1 ? t('decision.clue') : t('decision.clues')}
             </span>
             {flaggedTotal > 0 && (
               <button
                 type="button"
                 onClick={onClearFlags}
                 className="border border-ink bg-white p-1 text-ink"
-                aria-label="Clear marked clues"
+                aria-label={t('decision.clear')}
               >
                 <Eraser className="h-3 w-3" />
               </button>
@@ -54,7 +56,7 @@ export default function MobileActionBar({
                 }`}
               >
                 <Lightbulb className="h-3 w-3" />
-                <span>{showHint ? 'Hide' : 'Hint'}</span>
+                <span>{showHint ? t('decision.hide') : t('decision.hint')}</span>
               </button>
             )}
             <button
@@ -63,7 +65,7 @@ export default function MobileActionBar({
               className="inline-flex items-center gap-1 border border-ink bg-parchment px-2 py-0.5"
             >
               <RotateCcw className="h-3 w-3" />
-              <span>Shuffle</span>
+              <span>{t('decision.shuffle')}</span>
             </button>
           </div>
         </div>
@@ -76,7 +78,7 @@ export default function MobileActionBar({
             className="brutal-btn flex min-h-[46px] items-center justify-center gap-1.5 bg-alert px-3 py-2.5 font-mono text-xs font-bold uppercase text-white"
           >
             <ShieldAlert className="h-4 w-4 shrink-0" />
-            <span>Report Scam</span>
+            <span>{t('decision.reportScamShort')}</span>
           </button>
 
           <button
@@ -85,7 +87,7 @@ export default function MobileActionBar({
             className="brutal-btn flex min-h-[46px] items-center justify-center gap-1.5 bg-acid px-3 py-2.5 font-mono text-xs font-bold uppercase text-ink"
           >
             <ShieldCheck className="h-4 w-4 shrink-0" />
-            <span>Looks Safe</span>
+            <span>{t('decision.looksSafeShort')}</span>
           </button>
         </div>
       </div>

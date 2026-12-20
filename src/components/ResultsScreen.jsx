@@ -14,6 +14,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { DEFAULT_ROUND_SIZE, MARATHON_ROUND_SIZE } from '../utils/deck';
+import { useLanguage } from '../i18n/LanguageContext';
 
 /** End-of-round summary with the case-by-case archive and replay/share actions. */
 export default function ResultsScreen({
@@ -21,7 +22,7 @@ export default function ResultsScreen({
   practiceMode,
   deckLength,
   bestScore,
-  rankLabel,
+  rankId,
   archiveSize,
   trustScore,
   correctCount,
@@ -33,6 +34,7 @@ export default function ResultsScreen({
   onShare,
   onOpenSafetyGuide,
 }) {
+  const { t } = useLanguage();
   return (
     <div className="animate-stage-in brutal-card mx-auto max-w-2xl p-5 sm:p-8">
       <div className="flex flex-col items-center text-center">
@@ -41,28 +43,27 @@ export default function ResultsScreen({
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <span className="border-2 border-ink bg-acid px-3 py-0.5 font-mono text-[11px] font-bold uppercase text-ink">
-            {modeLabel} · {deckLength} CASES
+            {t('results.cases', { label: modeLabel, n: deckLength })}
           </span>
           {bestScore > 0 && (
             <span className="inline-flex items-center gap-1 border-2 border-ink bg-white px-3 py-0.5 font-mono text-[11px] font-bold uppercase text-ink">
               <Trophy className="h-3 w-3" />
-              BEST: {bestScore}/100
+              {t('results.best', { n: bestScore })}
             </span>
           )}
         </div>
         <h2 className="mt-3 font-serif text-2xl font-bold text-ink sm:text-3xl">
-          {rankLabel}
+          {t(`rank.${rankId}`)}
         </h2>
         <p className="mt-2 max-w-md text-sm text-neutral-600">
-          Click any case below to inspect why it was safe or a scam, or start a
-          fresh mix from our {archiveSize}-case archive.
+          {t('results.intro', { n: archiveSize })}
         </p>
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="border-2 border-ink bg-acid p-4 text-center shadow-brutal-3">
           <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink">
-            Trust Score
+            {t('results.trust')}
           </div>
           <div className="mt-1 font-serif text-3xl font-bold text-ink">
             {trustScore}
@@ -71,7 +72,7 @@ export default function ResultsScreen({
         </div>
         <div className="border-2 border-ink bg-white p-4 text-center shadow-brutal-3">
           <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600">
-            Correct Calls
+            {t('results.correct')}
           </div>
           <div className="mt-1 font-serif text-3xl font-bold text-ink">
             {correctCount}/{deckLength}
@@ -79,7 +80,7 @@ export default function ResultsScreen({
         </div>
         <div className="border-2 border-ink bg-parchment p-4 text-center shadow-brutal-3">
           <div className="flex items-center justify-center gap-1 font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600">
-            <Clock className="h-3.5 w-3.5" /> Total Time
+            <Clock className="h-3.5 w-3.5" /> {t('results.time')}
           </div>
           <div className="mt-1 font-mono text-3xl font-bold text-ink">
             {totalSeconds}s
@@ -90,10 +91,10 @@ export default function ResultsScreen({
       <div className="mt-7 space-y-2.5">
         <div className="flex items-center justify-between border-b-2 border-ink pb-2">
           <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-ink">
-            Case-by-Case Archive
+            {t('results.archive')}
           </h3>
           <span className="font-mono text-[11px] uppercase text-neutral-500">
-            Tap row to review
+            {t('results.tapRow')}
           </span>
         </div>
         {history.map((item, idx) => (
@@ -114,12 +115,12 @@ export default function ResultsScreen({
                   {idx + 1}. {item.category || item.platform}
                 </p>
                 <p className="font-mono text-[11px] text-neutral-600">
-                  {item.platform} · {item.isScam ? 'SCAM' : 'LEGIT'} ·{' '}
+                  {item.platform} · {item.isScam ? t('results.scam') : t('results.legit')} ·{' '}
                   {item.totalRedFlags > 0
-                    ? `FLAGGED ${item.spottedCount}/${item.totalRedFlags}`
-                    : 'NO RED FLAGS'}
+                    ? t('results.flagged', { a: item.spottedCount, b: item.totalRedFlags })
+                    : t('results.noFlags')}
                   {item.falseFlagCount > 0
-                    ? ` · ${item.falseFlagCount} WRONG FLAG${item.falseFlagCount === 1 ? '' : 'S'}`
+                    ? ` · ${t(item.falseFlagCount === 1 ? 'results.wrongOne' : 'results.wrongMany', { n: item.falseFlagCount })}`
                     : ''}
                 </p>
               </div>
@@ -133,7 +134,7 @@ export default function ResultsScreen({
                     : 'bg-alert text-white'
                 }`}
               >
-                {item.isCorrect ? 'Passed' : 'Missed'} · {item.timeSpent}s
+                {item.isCorrect ? t('results.passed') : t('results.missed')} · {item.timeSpent}s
               </span>
               <ChevronRight className="h-4 w-4 text-ink" />
             </div>
@@ -149,8 +150,8 @@ export default function ResultsScreen({
         >
           <Shuffle className="h-4 w-4" />
           {practiceMode === 'all'
-            ? `New Random Mix (${DEFAULT_ROUND_SIZE})`
-            : `Replay ${modeLabel}`}
+            ? t('results.newMix', { n: DEFAULT_ROUND_SIZE })
+            : t('results.replay', { label: modeLabel })}
         </button>
 
         {practiceMode !== 'all' ? (
@@ -160,7 +161,7 @@ export default function ResultsScreen({
             className="brutal-btn inline-flex items-center gap-2 bg-white px-4 py-2.5 font-mono text-xs font-bold uppercase text-ink"
           >
             <Sparkles className="h-4 w-4" />
-            Random Mix ({DEFAULT_ROUND_SIZE})
+            {t('results.randomMix', { n: DEFAULT_ROUND_SIZE })}
           </button>
         ) : (
           <button
@@ -171,7 +172,7 @@ export default function ResultsScreen({
             className="brutal-btn inline-flex items-center gap-2 bg-white px-4 py-2.5 font-mono text-xs font-bold uppercase text-ink"
           >
             <Layers className="h-4 w-4" />
-            Marathon ({Math.min(MARATHON_ROUND_SIZE, archiveSize)})
+            {t('results.marathon', { n: Math.min(MARATHON_ROUND_SIZE, archiveSize) })}
           </button>
         )}
 
@@ -183,17 +184,17 @@ export default function ResultsScreen({
           {shareStatus === 'copied' ? (
             <>
               <Check className="h-4 w-4" />
-              <span>Copied!</span>
+              <span>{t('results.copied')}</span>
             </>
           ) : shareStatus === 'failed' ? (
             <>
               <XCircle className="h-4 w-4" />
-              <span>Copy failed</span>
+              <span>{t('results.copyFailed')}</span>
             </>
           ) : (
             <>
               <Share2 className="h-4 w-4" />
-              <span>Share Score</span>
+              <span>{t('results.share')}</span>
             </>
           )}
         </button>
@@ -204,7 +205,7 @@ export default function ResultsScreen({
           className="brutal-btn inline-flex items-center gap-2 bg-ink px-4 py-2.5 font-mono text-xs font-bold uppercase text-acid"
         >
           <BookOpen className="h-4 w-4" />
-          <span>Safety Guide</span>
+          <span>{t('results.guide')}</span>
         </button>
       </div>
     </div>
