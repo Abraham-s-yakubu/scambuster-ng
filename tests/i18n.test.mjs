@@ -21,10 +21,10 @@ test('placeholders match across languages', () => {
   });
 });
 
-test('only intentionally empty strings are empty', () => {
+test('no string is empty', () => {
   LANGUAGES.forEach((lang) => {
     const empty = Object.entries(STRINGS[lang]).filter(([, v]) => v === '').map(([k]) => k);
-    assert.deepEqual(empty.filter((k) => k !== 'tools.partial'), [], lang);
+    assert.deepEqual(empty, [], lang);
   });
 });
 
@@ -42,9 +42,9 @@ test('the checker, link issues and reporting channels all have strings', () => {
 
 test('translate falls back to English, then to the key', () => {
   assert.equal(translate('xx', 'common.close'), 'Close');
-  assert.equal(translate('pcm', 'does.not.exist'), 'does.not.exist');
+  assert.equal(translate('en', 'does.not.exist'), 'does.not.exist');
   assert.equal(format('{a} of {b}', { a: 1 }), '1 of {b}');
-  assert.equal(translate('pcm', 'results.best', { n: 90 }), 'BEST: 90/100');
+  assert.equal(translate('en', 'results.best', { n: 90 }), 'BEST: 90/100');
 });
 
 test('reporting channels use https/mailto/tel links and have sources', () => {

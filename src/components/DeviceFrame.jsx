@@ -1,5 +1,6 @@
 import React from 'react';
-import { Smartphone, Laptop } from 'lucide-react';
+import { Smartphone, Laptop, RotateCcw } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 import MobileSimulator from './MobileSimulator';
 import PCSimulator from './PCSimulator';
 
@@ -9,7 +10,9 @@ export default function DeviceFrame({
   onTogglePart,
   senderFlagged,
   onToggleSender,
+  isRevisit = false,
 }) {
+  const { t } = useLanguage();
   const isMobile = scenario.deviceType === 'mobile';
 
   const difficultyTone =
@@ -34,11 +37,19 @@ export default function DeviceFrame({
           </span>
         </div>
 
-        <span
-          className={`border-2 border-ink px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider shadow-brutal-2 ${difficultyTone}`}
-        >
-          {scenario.difficulty}
-        </span>
+        <div className="flex items-center gap-2">
+          {isRevisit && (
+            <span className="inline-flex items-center gap-1 border-2 border-ink bg-blush px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-ink shadow-brutal-2">
+              <RotateCcw className="h-3 w-3" />
+              {t('case.revisit')}
+            </span>
+          )}
+          <span
+            className={`border-2 border-ink px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider shadow-brutal-2 ${difficultyTone}`}
+          >
+            {scenario.difficulty}
+          </span>
+        </div>
       </div>
 
       {/* Dynamic Device Frame */}
