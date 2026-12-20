@@ -29,7 +29,9 @@ import MessageCheckerModal from './components/MessageCheckerModal';
 import ScammedHelpModal from './components/ScammedHelpModal';
 
 const STORAGE_KEY = 'scambuster_ng_stats_v1';
-const TUTORIAL_KEY = 'scambuster_ng_tutorial_seen_v1';
+// Bumped to v2 when the checker, scam-recovery guide and Pidgin were added, so
+// returning players see the updated tutorial once.
+const TUTORIAL_KEY = 'scambuster_ng_tutorial_seen_v2';
 const APP_URL = 'https://scambuster-ng.vercel.app';
 const VALID_IDS = new Set(scenariosData.map((s) => s.id));
 

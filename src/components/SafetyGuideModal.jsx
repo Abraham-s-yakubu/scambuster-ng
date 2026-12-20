@@ -42,7 +42,7 @@ export default function SafetyGuideModal({ onClose }) {
         </div>
 
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b-2 border-ink bg-acid px-4 py-4 sm:px-6 sm:py-5">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b-2 border-ink bg-acid px-4 py-4 sm:px-6 sm:py-5">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center border-2 border-ink bg-white text-ink shadow-brutal-2">
               <ShieldCheck className="h-5 w-5" />
