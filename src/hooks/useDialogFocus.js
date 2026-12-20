@@ -3,8 +3,21 @@ import { useEffect } from 'react';
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
+// Several dialogs can be open one after another; only unlock the page once the
+// last one has closed.
+let scrollLocks = 0;
+function lockPageScroll() {
+  scrollLocks += 1;
+  if (scrollLocks === 1) document.body.style.overflow = 'hidden';
+}
+function unlockPageScroll() {
+  scrollLocks = Math.max(0, scrollLocks - 1);
+  if (scrollLocks === 0) document.body.style.overflow = '';
+}
+
 /**
- * Basic modal focus management: moves focus into the dialog when it opens,
+ * Basic modal focus management plus page scroll lock, so scrolling inside a
+ * dialog never moves the page behind it: moves focus into the dialog when it opens,
  * keeps Tab / Shift+Tab inside it, and restores focus to the previously
  * focused element (if it still exists) when the dialog closes.
  *
@@ -16,7 +29,8 @@ export default function useDialogFocus(ref) {
     if (!node) return undefined;
 
     const previouslyFocused = document.activeElement;
-    node.focus();
+    lockPageScroll();
+    node.focus({ preventScroll: true });
 
     const handleKeyDown = (e) => {
       if (e.key !== 'Tab') return;
@@ -40,6 +54,7 @@ export default function useDialogFocus(ref) {
     node.addEventListener('keydown', handleKeyDown);
     return () => {
       node.removeEventListener('keydown', handleKeyDown);
+      unlockPageScroll();
       if (
         previouslyFocused instanceof HTMLElement &&
         document.contains(previouslyFocused)
