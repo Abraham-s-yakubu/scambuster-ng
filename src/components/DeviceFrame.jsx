@@ -14,16 +14,16 @@ export default function DeviceFrame({
 
   const difficultyTone =
     scenario.difficulty === 'Easy'
-      ? 'bg-[#CCFF00] text-[#111111]'
+      ? 'bg-acid text-ink'
       : scenario.difficulty === 'Medium'
-      ? 'bg-white text-[#111111]'
-      : 'bg-[#111111] text-[#CCFF00]';
+      ? 'bg-white text-ink'
+      : 'bg-ink text-acid';
 
   return (
     <section key={scenario.id} className="animate-stage-in flex flex-col">
       {/* Brutalist Context Tag Row */}
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-2 border-2 border-[#111111] bg-white px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#111111] shadow-[2px_2px_0px_#111111]">
+        <div className="inline-flex items-center gap-2 border-2 border-ink bg-white px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-ink shadow-brutal-2">
           {isMobile ? (
             <Smartphone className="h-3.5 w-3.5" />
           ) : (
@@ -35,7 +35,7 @@ export default function DeviceFrame({
         </div>
 
         <span
-          className={`border-2 border-[#111111] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider shadow-[2px_2px_0px_#111111] ${difficultyTone}`}
+          className={`border-2 border-ink px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider shadow-brutal-2 ${difficultyTone}`}
         >
           {scenario.difficulty}
         </span>

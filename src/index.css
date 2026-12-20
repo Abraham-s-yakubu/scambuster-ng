@@ -7,8 +7,8 @@
   body {
     overflow-x: hidden;
     max-width: 100%;
-    background-color: #f4f1ea;
-    color: #111111;
+    background-color: theme('colors.parchment');
+    color: theme('colors.ink');
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
@@ -16,20 +16,20 @@
 
 @layer components {
   .brutal-card {
-    border: 2px solid #111111;
+    border: 2px solid theme('colors.ink');
     background-color: #ffffff;
-    box-shadow: 4px 4px 0px #111111;
+    box-shadow: 4px 4px 0px theme('colors.ink');
   }
 
   .brutal-card-sm {
-    border: 2px solid #111111;
+    border: 2px solid theme('colors.ink');
     background-color: #ffffff;
-    box-shadow: 3px 3px 0px #111111;
+    box-shadow: 3px 3px 0px theme('colors.ink');
   }
 
   .brutal-btn {
-    border: 2px solid #111111;
-    box-shadow: 3px 3px 0px #111111;
+    border: 2px solid theme('colors.ink');
+    box-shadow: 3px 3px 0px theme('colors.ink');
     transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 120ms cubic-bezier(0.22, 1, 0.36, 1),
       background-color 120ms ease;
@@ -37,18 +37,18 @@
 
   .brutal-btn:hover {
     transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0px #111111;
+    box-shadow: 4px 4px 0px theme('colors.ink');
   }
 
   .brutal-btn:active {
     transform: translate(2px, 2px);
-    box-shadow: 0px 0px 0px #111111;
+    box-shadow: 0px 0px 0px theme('colors.ink');
   }
 }
 
 @layer utilities {
   .studio-canvas {
-    background-color: #f4f1ea;
+    background-color: theme('colors.parchment');
     background-image: radial-gradient(rgba(17, 17, 17, 0.08) 1px, transparent 1px);
     background-size: 22px 22px;
   }

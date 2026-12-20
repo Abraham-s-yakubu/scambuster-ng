@@ -38,10 +38,10 @@ export default class ErrorBoundary extends React.Component {
     if (!this.state.hasError) return this.props.children;
 
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F4F1EA] p-4 text-[#111111]">
+      <div className="flex min-h-screen items-center justify-center bg-parchment p-4 text-ink">
         <div
           role="alert"
-          className="w-full max-w-md border-2 border-[#111111] bg-white p-6 shadow-[6px_6px_0px_#111111]"
+          className="w-full max-w-md border-2 border-ink bg-white p-6 shadow-brutal-6"
         >
           <h1 className="font-serif text-2xl font-bold">Something went wrong</h1>
           <p className="mt-2 text-sm text-neutral-700">
@@ -52,14 +52,14 @@ export default class ErrorBoundary extends React.Component {
             <button
               type="button"
               onClick={this.handleReload}
-              className="border-2 border-[#111111] bg-[#CCFF00] px-4 py-2 font-mono text-xs font-bold uppercase shadow-[3px_3px_0px_#111111]"
+              className="border-2 border-ink bg-acid px-4 py-2 font-mono text-xs font-bold uppercase shadow-brutal-3"
             >
               Reload
             </button>
             <button
               type="button"
               onClick={this.handleResetAndReload}
-              className="border-2 border-[#111111] bg-white px-4 py-2 font-mono text-xs font-bold uppercase shadow-[3px_3px_0px_#111111]"
+              className="border-2 border-ink bg-white px-4 py-2 font-mono text-xs font-bold uppercase shadow-brutal-3"
             >
               Reset progress &amp; reload
             </button>

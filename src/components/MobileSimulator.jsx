@@ -301,7 +301,7 @@ export default function MobileSimulator({
   return (
     <div className="mx-auto w-full max-w-[350px] select-none">
       {/* Brutalist-Framed Phone Chassis */}
-      <div className="relative rounded-[2.25rem] border-[4px] border-[#111111] bg-[#111111] shadow-[6px_6px_0px_#111111] sm:rounded-[2.6rem] sm:border-[6px]">
+      <div className="relative rounded-[2.25rem] border-[4px] border-ink bg-ink shadow-brutal-6 sm:rounded-[2.6rem] sm:border-[6px]">
         {/* Side Hardware Buttons (hidden on narrow mobile) */}
         <div className="hidden sm:block absolute -left-[11px] top-24 h-8 w-[3px] rounded-l bg-[#333A46]" />
         <div className="hidden sm:block absolute -left-[11px] top-36 h-12 w-[3px] rounded-l bg-[#333A46]" />
@@ -337,7 +337,7 @@ export default function MobileSimulator({
             <div className="flex flex-1 flex-col justify-between bg-gradient-to-b from-[#0F172A] via-[#131F38] to-[#0B1120] px-4 pb-3 pt-3 text-white">
               {/* Caller Identity */}
               <div className="flex flex-col items-center text-center">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[10.5px] font-medium text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
                       isPlaying ? 'animate-pulse bg-emerald-400' : 'bg-slate-400'
@@ -442,7 +442,7 @@ export default function MobileSimulator({
                 </div>
 
                 {/* Progress Bar */}
-                <div className="mt-2 flex items-center gap-2 text-[10px] font-mono text-slate-400">
+                <div className="mt-2 flex items-center gap-2 text-[11px] font-mono text-slate-400">
                   <span>
                     00:{String(Math.floor(callProgress)).padStart(2, '0')}
                   </span>
@@ -460,7 +460,7 @@ export default function MobileSimulator({
 
               {/* Interactive Transcript */}
               <div className="custom-scrollbar max-h-[195px] overflow-y-auto rounded-2xl border border-white/10 bg-slate-950/60 p-3">
-                <div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   <span>Live Call Transcript</span>
                   <span>Tap phrases to flag</span>
                 </div>
@@ -473,19 +473,19 @@ export default function MobileSimulator({
                   <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10">
                     <MicOff className="h-4 w-4" />
                   </div>
-                  <span className="text-[9.5px] text-slate-400">Mute</span>
+                  <span className="text-[11px] text-slate-400">Mute</span>
                 </div>
                 <div className="flex flex-col items-center gap-1">
                   <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10">
                     <Grid className="h-4 w-4" />
                   </div>
-                  <span className="text-[9.5px] text-slate-400">Keypad</span>
+                  <span className="text-[11px] text-slate-400">Keypad</span>
                 </div>
                 <div className="flex flex-col items-center gap-1">
                   <div className="flex h-9 w-9 items-center justify-center rounded-full bg-rose-600 text-white">
                     <PhoneOff className="h-4 w-4" />
                   </div>
-                  <span className="text-[9.5px] text-slate-400">End</span>
+                  <span className="text-[11px] text-slate-400">End</span>
                 </div>
               </div>
 
@@ -523,7 +523,7 @@ export default function MobileSimulator({
                           <Flag className="h-3 w-3 shrink-0 text-rose-100" />
                         )}
                       </div>
-                      <div className="truncate text-[10px] text-emerald-100/85">
+                      <div className="truncate text-[11px] text-emerald-100/85">
                         {scenario.sender}
                       </div>
                     </button>
@@ -559,7 +559,7 @@ export default function MobileSimulator({
                       {senderFlagged && <Flag className="h-3 w-3 text-rose-600" />}
                     </div>
                   </button>
-                  <div className="w-14 text-right text-[10px] font-medium text-slate-400">
+                  <div className="w-14 text-right text-[11px] font-medium text-slate-400">
                     SMS
                   </div>
                 </div>
@@ -572,7 +572,7 @@ export default function MobileSimulator({
                 }`}
               >
                 {isWhatsApp ? (
-                  <div className="mx-auto max-w-[90%] rounded-lg bg-[#FFF4D6] px-2.5 py-1.5 text-center text-[10.5px] leading-snug text-slate-700 shadow-sm">
+                  <div className="mx-auto max-w-[90%] rounded-lg bg-[#FFF4D6] px-2.5 py-1.5 text-center text-[11px] leading-snug text-slate-700 shadow-sm">
                     WhatsApp chat · Tap the sender or suspicious words to mark clues
                   </div>
                 ) : (
@@ -581,7 +581,7 @@ export default function MobileSimulator({
                   </div>
                 )}
 
-                <div className="text-center text-[10.5px] font-medium text-slate-400">
+                <div className="text-center text-[11px] font-medium text-slate-400">
                   Today, {scenario.timestamp || '12:04 PM'}
                 </div>
 
@@ -603,7 +603,7 @@ export default function MobileSimulator({
 
                     {renderMessageParts(false)}
 
-                    <div className="mt-1.5 flex items-center justify-end gap-1 text-[10px] text-slate-400">
+                    <div className="mt-1.5 flex items-center justify-end gap-1 text-[11px] text-slate-400">
                       <span>{scenario.timestamp || '12:04 PM'}</span>
                       {isWhatsApp && (
                         <CheckCheck className="h-3.5 w-3.5 text-sky-500" />
