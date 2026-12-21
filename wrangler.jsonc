@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers (static assets): serves the Vite build in ./dist.
+  // public/_headers is copied into dist and applied by Cloudflare.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "scambuster-ng",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
