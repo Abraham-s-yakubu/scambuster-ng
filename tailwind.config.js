@@ -4,10 +4,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ['"Newsreader"', 'Georgia', 'serif'],
-        serif: ['"Newsreader"', 'Georgia', 'serif'],
-        sans: ['"Space Grotesk"', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        display: ['"Newsreader Variable"', 'Georgia', 'serif'],
+        serif: ['"Newsreader Variable"', 'Georgia', 'serif'],
+        sans: ['"Space Grotesk Variable"', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
         parchment: '#F4F1EA',

@@ -94,7 +94,7 @@ src/
 │   ├── messageCheck.js     # Rule-based red-flag checker for pasted messages
 │   ├── srs.js              # Spaced repetition (Leitner boxes counted in rounds)
 │   ├── analytics.js        # Anonymous, opt-out usage counts (off by default)
-│   ├── prefs.js            # Low-data mode and web-font loading
+│   ├── prefs.js            # Low-data mode and on-demand font loading
 │   └── scoring.js          # Trust score, clue bonus and rank rules (unit tested)
 ├── index.css               # Tailwind styles and shared visual utilities
 └── main.jsx                 # React entry point
@@ -149,7 +149,7 @@ The validator checks required fields, unique IDs, link `trueUrl`s, that legitima
 
 **Offline and install.** `public/sw.js` is a small hand-written service worker (no extra dependency). It caches the app shell and its hashed bundles, serves them cache-first, and falls back to the cached page when offline. `vite.config.js` stamps each build with an id so old caches are removed on deploy. It is registered only in production builds. To test offline: `npm run build && npm run preview`, open the site once, then switch the browser to offline in DevTools. Icons are in `public/icons` (regenerate with `python3 scripts/generate-icons.py`).
 
-**Low-data mode.** A switch at the bottom of the page. It skips loading the web fonts (about 100 KB) and turns off animations and blur. If the player never chose, it follows the browser's Data Saver setting.
+**Low-data mode.** A switch at the bottom of the page. It skips loading the web fonts (about 120 KB) and turns off animations and blur. If the player never chose, it follows the browser's Data Saver setting.
 
 **Languages.** All UI text is in `src/i18n/strings.js` (English) and used through `t()`. To add a language, add a table to `STRINGS` and its code to `LANGUAGES`; `npm test` checks that keys and placeholders match English.
 
@@ -176,6 +176,13 @@ Both read `public/_headers` for the same security and caching headers as `vercel
 
 All scenarios are fictional training examples. Brand names (banks, fintechs, telecoms, couriers) appear only to show how scammers impersonate them; the organisations are not affiliated with this project and did not write these messages. Sender numbers and account numbers are dummy patterns (for example `+234 803 000 1111`). The only real figures are official contact lines marked as such in the "safe" scenarios, and they should be re-checked against each organisation's website from time to time.
 
+## Security
+
+- **Headers:** `vercel.json` (Vercel) and `public/_headers` (Cloudflare, Netlify) send the same headers: a strict Content Security Policy (own scripts and styles only, no framing, no plugins), `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS and COOP. `npm test` fails if the two files drift apart.
+- **If you turn on analytics with a custom GoatCounter domain** (not `*.goatcounter.com`), add that domain to `img-src` in both files, or the browser will block the counting pixel.
+- **No third-party code or fonts** run on the page, the app never writes HTML from data, and `npm audit` runs in CI. Dependabot opens weekly update PRs.
+- Found a problem? Open an issue, or contact the owner privately through their GitHub profile.
+
 ## Data and Privacy
 
 ScamBuster NG runs entirely in the browser. It does not require an API or backend.
@@ -190,7 +197,7 @@ The app stores only:
 
 This data is saved in `localStorage` on the current browser and can be removed by clearing the site's browser data. The service worker also keeps a copy of the app files in the browser's cache for offline use.
 
-The web fonts are loaded from Google Fonts unless Low-data mode is on (and are then cached for offline use).
+The web fonts are served from this site itself (no Google Fonts or other third-party requests) unless Low-data mode is on, and are cached for offline use.
 
 Text pasted into the message checker is analysed on your device and is not stored or sent anywhere. Progress in the "Been scammed?" checklist is kept in memory only and disappears when the dialog closes.
 
