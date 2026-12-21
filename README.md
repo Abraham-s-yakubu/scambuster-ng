@@ -162,7 +162,7 @@ Only the events listed in `src/utils/analytics.js` are ever sent, as a name such
 
 Some Nigerian ISPs have been reported to block parts of Vercel's network, so the app can be unreachable without a VPN on those connections. Because ScamBuster NG is a static site, you can host the same build on a second free host and share both links. No code changes are needed.
 
-**Cloudflare Pages** (free): Workers & Pages → Create → Pages → connect this repo. Build command `npm run build`, output directory `dist`.
+**Cloudflare** (free): Workers & Pages → Create → connect this repo. Leave the defaults: build command `npm run build`, deploy command `npx wrangler deploy`. `wrangler.jsonc` tells it to serve the `dist` folder.
 
 **Netlify** (free): Add new site → Import from GitHub → pick this repo. `netlify.toml` already has the settings.
 
