@@ -1,12 +1,5 @@
 import { useEffect, useState } from 'react';
-
-function prefersLessMotion() {
-  if (typeof window === 'undefined') return true;
-  return (
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
-    document.documentElement.dataset.lowData === '1'
-  );
-}
+import { prefersLessMotion } from '../utils/motion';
 
 /** Counts from 0 up to `target`; jumps straight there when motion is reduced. */
 export function useCountUp(target, durationMs = 900) {
