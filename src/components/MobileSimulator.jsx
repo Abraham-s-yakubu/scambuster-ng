@@ -27,6 +27,7 @@ import {
   MicOff,
   Grid,
 } from 'lucide-react';
+import { prefersLessMotion } from '../utils/motion';
 
 const WAVEFORM_HEIGHTS = [
   35, 65, 90, 50, 80, 100, 60, 45, 85, 70, 95, 55, 75, 90, 45, 70, 50, 35,
@@ -66,6 +67,11 @@ export default function MobileSimulator({
   const [isMuted, setIsMuted] = useState(false);
   const [callProgress, setCallProgress] = useState(0);
   const timerRef = useRef(null);
+  // WhatsApp only: a brief "typing…" before the message appears. Skipped in
+  // Low-data mode and for people who ask for reduced motion.
+  const [typing, setTyping] = useState(
+    () => scenario.platform.toLowerCase() === 'whatsapp' && !prefersLessMotion()
+  );
 
   const platformLower = scenario.platform.toLowerCase();
   const isWhatsApp = platformLower === 'whatsapp';
@@ -81,6 +87,14 @@ export default function MobileSimulator({
     Math.ceil(wordCount / 2.3),
     1
   );
+
+  // Longer messages "take longer to type": between about 0.5 and 1.0 seconds.
+  const typingMs = 500 + Math.min(wordCount * 12, 500);
+  useEffect(() => {
+    if (!typing) return undefined;
+    const id = setTimeout(() => setTyping(false), typingMs);
+    return () => clearTimeout(id);
+  }, [typing, typingMs]);
 
   const clearPlaybackTimer = () => {
     if (timerRef.current) {
@@ -524,7 +538,7 @@ export default function MobileSimulator({
                         )}
                       </div>
                       <div className="truncate text-[11px] text-emerald-100/85">
-                        {scenario.sender}
+                        {typing ? 'typing…' : scenario.sender}
                       </div>
                     </button>
                   </div>
@@ -585,7 +599,19 @@ export default function MobileSimulator({
                   Today, {scenario.timestamp || '12:04 PM'}
                 </div>
 
+                {/* "typing…" bubble (WhatsApp only), then the message */}
+                {typing && (
+                  <div className="animate-bubble-in flex justify-start" aria-hidden="true">
+                    <div className="flex items-center gap-1 rounded-2xl rounded-tl-sm bg-white px-4 py-3.5 shadow-sm">
+                      <span className="typing-dot h-2 w-2 rounded-full bg-slate-400" />
+                      <span className="typing-dot h-2 w-2 rounded-full bg-slate-400" style={{ animationDelay: '150ms' }} />
+                      <span className="typing-dot h-2 w-2 rounded-full bg-slate-400" style={{ animationDelay: '300ms' }} />
+                    </div>
+                  </div>
+                )}
+
                 {/* Incoming Bubble */}
+                {!typing && (
                 <div className="animate-bubble-in flex justify-start">
                   <div
                     className={`relative max-w-[92%] rounded-2xl px-3.5 py-2.5 ${
@@ -611,6 +637,7 @@ export default function MobileSimulator({
                     </div>
                   </div>
                 </div>
+                )}
               </div>
 
               {/* Link Destination Preview Sheet */}

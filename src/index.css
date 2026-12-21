@@ -250,6 +250,11 @@
   100% { box-shadow: 0 0 0 9px rgba(244, 63, 94, 0); }
 }
 
+@keyframes typingDot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
 @keyframes confettiBurst {
   0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.6); }
   12% { opacity: 1; }
@@ -274,6 +279,10 @@
 
 .logo-wiggle:hover > * {
   animation: wiggle 500ms ease-in-out;
+}
+
+.typing-dot {
+  animation: typingDot 900ms ease-in-out infinite;
 }
 
 .confetti-piece {
