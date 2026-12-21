@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import AnalystPanel from './AnalystPanel';
+import Confetti from './Confetti';
 import useDialogFocus from '../hooks/useDialogFocus';
 
 export default function FeedbackModal({
@@ -85,12 +86,12 @@ export default function FeedbackModal({
         {/* Header */}
         <div
           className={`sticky top-0 z-10 flex items-start justify-between gap-4 border-b-2 border-ink px-4 py-4 sm:px-6 sm:py-5 ${
-            isCorrect ? 'bg-acid' : 'bg-alert text-white'
+            isCorrect ? 'bg-acid' : 'animate-shake bg-alert text-white'
           }`}
         >
           <div className="flex min-w-0 items-start gap-3">
             <div
-              className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center border-2 border-ink shadow-brutal-2 ${
+              className={`animate-stamp relative mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center border-2 border-ink shadow-brutal-2 ${
                 isCorrect
                   ? 'bg-white text-ink'
                   : 'bg-ink text-white'
@@ -101,6 +102,7 @@ export default function FeedbackModal({
               ) : (
                 <ShieldAlert className="h-5 w-5" />
               )}
+              {isCorrect && <Confetti className="left-1/2 top-1/2" />}
             </div>
             <div className="min-w-0">
               {scenario.category && (

@@ -274,8 +274,8 @@ export default function MobileSimulator({
             className={`cursor-pointer rounded transition-colors duration-150 ${
               isFlagged
                 ? darkMode
-                  ? 'bg-rose-500/25 px-1 py-0.5 text-rose-100 ring-1 ring-rose-400'
-                  : 'bg-rose-100 px-1 py-0.5 text-rose-950 ring-1 ring-rose-400'
+                  ? 'animate-clue bg-rose-500/25 px-1 py-0.5 text-rose-100 ring-1 ring-rose-400'
+                  : 'animate-clue bg-rose-100 px-1 py-0.5 text-rose-950 ring-1 ring-rose-400'
                 : isSpokenNow
                 ? 'bg-emerald-500/20 px-0.5 text-emerald-100'
                 : darkMode

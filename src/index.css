@@ -216,6 +216,73 @@
   transform-origin: center;
 }
 
+
+@keyframes pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+@keyframes stamp {
+  0% { opacity: 0; transform: scale(2.4) rotate(-14deg); }
+  55% { opacity: 1; transform: scale(0.92) rotate(var(--stamp-rot, -3deg)); }
+  78% { transform: scale(1.07) rotate(var(--stamp-rot, -3deg)); }
+  100% { opacity: 1; transform: scale(1) rotate(var(--stamp-rot, -3deg)); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-8px); }
+  30% { transform: translateX(7px); }
+  45% { transform: translateX(-5px); }
+  60% { transform: translateX(4px); }
+  80% { transform: translateX(-2px); }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-12deg); }
+  75% { transform: rotate(12deg); }
+}
+
+@keyframes clueFlash {
+  0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+  100% { box-shadow: 0 0 0 9px rgba(244, 63, 94, 0); }
+}
+
+@keyframes confettiBurst {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.6); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1); }
+}
+
+.animate-pop {
+  animation: pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.animate-stamp {
+  animation: stamp 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-shake {
+  animation: shake 450ms ease-in-out both;
+}
+
+.animate-clue {
+  animation: clueFlash 520ms ease-out both;
+}
+
+.logo-wiggle:hover > * {
+  animation: wiggle 500ms ease-in-out;
+}
+
+.confetti-piece {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  animation: confettiBurst 1000ms cubic-bezier(0.15, 0.7, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-stage-in,
   .animate-bubble-in,
@@ -223,7 +290,16 @@
   .animate-sheet-in,
   .animate-backdrop-in,
   .animate-slide-up,
-  .animate-voice-bar {
+  .animate-voice-bar,
+  .animate-pop,
+  .animate-stamp,
+  .animate-shake,
+  .animate-clue {
+    animation: none !important;
+  }
+  .confetti-piece,
+  .logo-wiggle:hover > * {
+    display: none !important;
     animation: none !important;
   }
 }
@@ -237,6 +313,10 @@
   animation: none !important;
   transition: none !important;
   scroll-behavior: auto !important;
+}
+
+[data-low-data='1'] .confetti-piece {
+  display: none !important;
 }
 
 [data-low-data='1'] [role='dialog'] {

@@ -23,6 +23,7 @@ ScamBuster NG is an interactive browser-based simulator for practicing how to sp
 - **Been scammed?:** a tick-off checklist of what to do in the first hour, with official reporting channels (bank, CBN, NPF-NCCC, EFCC, NCC)
 - **Spaced repetition:** scenarios you get wrong come back in later rounds (marked "Missed before"), and a "Review missed" round replays only those
 - **Works offline:** installable as an app (PWA); once loaded, practice, the message checker and the checklist work without a connection
+- **Playful feedback:** a confetti burst and stamped badge on a correct call, a shake on a miss, score pops, a clue-tap ripple, and a count-up on the results screen. All of it switches off in Low-data mode and when the device asks for reduced motion
 - **Low-data mode:** skips web fonts and animations; switched on automatically if the browser's Data Saver is on
 - **Optional anonymous usage counts:** off unless you configure it, no cookies, no personal data (see Data and Privacy)
 

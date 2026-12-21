@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import { DEFAULT_ROUND_SIZE, MARATHON_ROUND_SIZE } from '../utils/deck';
 import { useLanguage } from '../i18n/LanguageContext';
+import { useCountUp } from '../hooks/useCountUp';
+import Confetti from './Confetti';
 
 /** End-of-round summary with the case-by-case archive and replay/share actions. */
 export default function ResultsScreen({
@@ -36,6 +38,7 @@ export default function ResultsScreen({
   onOpenSafetyGuide,
 }) {
   const { t } = useLanguage();
+  const shownScore = useCountUp(trustScore);
   return (
     <div className="animate-stage-in brutal-card mx-auto max-w-2xl p-5 sm:p-8">
       <div className="flex flex-col items-center text-center">
@@ -53,8 +56,12 @@ export default function ResultsScreen({
             </span>
           )}
         </div>
-        <h2 className="mt-3 font-serif text-2xl font-bold text-ink sm:text-3xl">
+        <h2
+          className="animate-stamp relative mt-3 inline-block font-serif text-2xl font-bold text-ink sm:text-3xl"
+          style={{ '--stamp-rot': '-2deg' }}
+        >
           {t(`rank.${rankId}`)}
+          {trustScore >= 75 && <Confetti count={26} className="left-1/2 top-1/2" />}
         </h2>
         <p className="mt-2 max-w-md text-sm text-neutral-600">
           {t('results.intro', { n: archiveSize })}
@@ -72,7 +79,7 @@ export default function ResultsScreen({
             {t('results.trust')}
           </div>
           <div className="mt-1 font-serif text-3xl font-bold text-ink">
-            {trustScore}
+            {shownScore}
             <span className="font-mono text-sm font-bold opacity-70">/100</span>
           </div>
         </div>
@@ -108,7 +115,8 @@ export default function ResultsScreen({
             key={item.scenarioId}
             type="button"
             onClick={() => onReview(item)}
-            className="flex w-full flex-wrap items-center justify-between gap-3 border-2 border-ink bg-white px-4 py-3 text-left text-sm shadow-brutal-2 transition hover:bg-parchment"
+            className="animate-slide-up flex w-full flex-wrap items-center justify-between gap-3 border-2 border-ink bg-white px-4 py-3 text-left text-sm shadow-brutal-2 transition hover:bg-parchment"
+            style={{ animationDelay: `${Math.min(idx, 12) * 60}ms` }}
           >
             <div className="flex items-center gap-3">
               {item.isCorrect ? (
