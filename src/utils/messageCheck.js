@@ -20,6 +20,9 @@ const RULE_WEIGHTS = {
   bank_change: 25,
   job_bait: 15,
   ussd: 15,
+  emergency_story: 25,
+  app_update: 20,
+  email_password: 30,
 };
 
 export const LEVELS = { HIGH: 'high', MEDIUM: 'medium', LOW: 'low', NONE: 'none' };
@@ -204,7 +207,34 @@ const RULES = [
   {
     id: 'secrecy',
     test: (t) =>
-      collect(t, /\b(?:don'?t tell anyone|do not tell anyone|keep (?:this|it) (?:a )?(?:secret|confidential)|tell no one|between us)\b/i),
+      collect(
+        t,
+        /\b(?:(?:don'?t|do not) tell (?:anyone|anybody|daddy|mummy|mum|dad|papa|mama|my (?:wife|husband|parents))|keep (?:this|it) (?:a )?(?:secret|confidential)|tell no one|between us)\b/i
+      ),
+  },
+  {
+    id: 'emergency_story',
+    test: (t) =>
+      collect(
+        t,
+        /\b(?:this is (?:a )?friend'?s (?:line|number|phone)|my phone is (?:spoilt|bad|lost|broken|damaged|stolen|not working)|i (?:lost|changed) my (?:phone|number|sim)|i(?:'ve| have)? (?:had|been in) an? accident|i(?:'ve| have)? been (?:arrested|kidnapped|detained)|before (?:they|the police) release me)\b/i
+      ),
+  },
+  {
+    id: 'app_update',
+    test: (t) =>
+      collect(
+        t,
+        /(?:\bapp (?:version )?(?:has |is )?(?:expired|outdated)\b|\b(?:install|download) (?:the |our )?(?:new )?(?:update|app|apk)\b|\.apk\b)/i
+      ),
+  },
+  {
+    id: 'email_password',
+    test: (t) =>
+      collect(
+        t,
+        /\b(?:sign|log)(?: |-)?in\b[^.!?\n]{0,30}\b(?:email|e-mail|gmail|outlook|office ?365) password\b/i
+      ),
   },
   {
     id: 'job_bait',

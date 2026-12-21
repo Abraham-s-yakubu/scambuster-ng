@@ -176,6 +176,15 @@ const en = {
   'check.rule.job_bait.label': 'Too-good-to-be-true job offer',
   'check.rule.job_bait.why':
     'Easy money, no experience, visa sponsorship, and then a “fee”. Check the employer on its official website.',
+  'check.rule.emergency_story.label': 'Someone “you know” on a new number in trouble',
+  'check.rule.emergency_story.why':
+    'Scammers pose as a child or friend with a broken phone, an accident or an arrest. Hang up and call them on the number you already have.',
+  'check.rule.app_update.label': 'Pushes an app update or file download',
+  'check.rule.app_update.why':
+    'Real banks update their apps through the official app store. A message telling you to install from a link can install spyware.',
+  'check.rule.email_password.label': 'Asks you to sign in with your email password',
+  'check.rule.email_password.why':
+    'Documents and shared files do not need your email password. This is how email accounts get stolen.',
   'check.rule.ussd.label': 'Asks you to dial a USSD code',
   'check.rule.ussd.why':
     'Only dial codes you know belong to your bank or network. Scammers can use codes to move money or hijack your line.',

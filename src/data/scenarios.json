@@ -2107,5 +2107,612 @@
       "vulnerableCode": "// Vulnerable: login errors reveal whether a matric number exists\nif (!user) return res.status(404).send('No such matric number');",
       "patchedCode": "// Patched: generic error plus rate limiting\nif (!user || !ok) return res.status(401).send('Invalid credentials');"
     }
+  },
+  {
+    "id": "scenario_41",
+    "deviceType": "mobile",
+    "platform": "SMS",
+    "difficulty": "Medium",
+    "category": "Fake NIN-SIM Linkage Deadline",
+    "sender": "+234 902 555 0148",
+    "senderName": "+234 902 555 0148",
+    "senderIsRedFlag": true,
+    "timestamp": "8:41 AM",
+    "subject": null,
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "NIMC NOTICE: ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Your SIM line will be barred in 24 hours because your NIN is not linked. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "A real deadline is announced publicly and by your network, not by a threat from a personal number."
+      },
+      {
+        "id": "p3",
+        "text": "Complete linkage here: ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p4",
+        "text": "https://nimc.gov.ng/link-sim",
+        "isRedFlag": true,
+        "isLink": true,
+        "trueUrl": "http://nimc-sim-linkage.top/verify",
+        "hint": "The text looks official, but the real destination is a throwaway .top domain."
+      },
+      {
+        "id": "p5",
+        "text": ". Enter your NIN, BVN and card PIN to confirm.",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "NIN linking never needs your BVN, card details or PIN. That combination is what thieves need to empty an account."
+      }
+    ],
+    "citizenExplanation": "Scammers borrow public deadlines such as NIN-SIM linking to scare people. This one comes from an ordinary 11-digit number, threatens to bar your line within 24 hours, and the link text hides a .top domain. Linking your NIN is done through your network or an official NIMC centre, and it never needs your BVN or card PIN.",
+    "quickHint": "Check the sender's number, then ask why a SIM message would want your card PIN.",
+    "analystData": {
+      "spf": "N/A (SMS)",
+      "dkim": "N/A (SMS)",
+      "dmarc": "N/A (SMS)",
+      "domainAge": "Registered 1 day ago",
+      "vulnerability": "SMS Smishing / Government Impersonation",
+      "vulnerableCode": "// Vulnerable: shows the link text and trusts it\nrenderLink(msg.text);",
+      "patchedCode": "// Patched: show the real host before opening\nconst host = new URL(url).hostname;\nconfirm(`This opens ${host}. Continue?`);"
+    }
+  },
+  {
+    "id": "scenario_42",
+    "deviceType": "mobile",
+    "platform": "WhatsApp",
+    "difficulty": "Medium",
+    "category": "Fake Sure-Odds Betting Tips",
+    "sender": "+234 810 555 0192",
+    "senderName": "+234 810 555 0192",
+    "senderIsRedFlag": true,
+    "timestamp": "9:15 PM",
+    "subject": null,
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "FIXED MATCH: 100% SURE ODDS TONIGHT! ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "No one can guarantee a match result. \"Sure odds\" is how tipsters collect fees."
+      },
+      {
+        "id": "p2",
+        "text": "Our insider at the league office gives us the final scores before kickoff. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "If this were true they would be betting, not selling tips for N5,000."
+      },
+      {
+        "id": "p3",
+        "text": "Pay N5,000 to unlock tonight's slip, or N20,000 for the VIP jackpot. Account: 0123456789 (Mega Tips Ltd). Send proof and we reply in 2 minutes.",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Payment to an unverified personal-style account with no refund is the whole scheme."
+      }
+    ],
+    "citizenExplanation": "Betting-tips groups sell guaranteed wins that do not exist. The messages mention an insider and push you to pay quickly to a private account. After you pay you either get nothing or are asked for a bigger 'VIP' fee.",
+    "quickHint": "Ask yourself: if the tips were sure, why sell them?",
+    "analystData": {
+      "spf": "N/A (WhatsApp)",
+      "dkim": "N/A (WhatsApp)",
+      "dmarc": "N/A (WhatsApp)",
+      "domainAge": "Number active 3 weeks, added to 40 groups",
+      "vulnerability": "Advance-fee / Guaranteed-return fraud",
+      "vulnerableCode": "// Vulnerable: anyone can broadcast to unlimited groups\nbroadcast(msg, allGroups);",
+      "patchedCode": "// Patched: rate-limit forwarding and label forwarded messages\nif (msg.forwardCount > 5) label(msg, \"Forwarded many times\");"
+    }
+  },
+  {
+    "id": "scenario_43",
+    "deviceType": "mobile",
+    "platform": "WhatsApp",
+    "difficulty": "Medium",
+    "category": "Fake Scholarship Application Fee",
+    "sender": "+44 7700 900123",
+    "senderName": "+44 7700 900123",
+    "senderIsRedFlag": true,
+    "timestamp": "1:22 PM",
+    "subject": null,
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Congratulations! You have been shortlisted for a fully funded 2027 master's scholarship in the UK. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "You never applied. Real scholarships do not shortlist people at random over WhatsApp."
+      },
+      {
+        "id": "p2",
+        "text": "To secure your slot, pay a N45,000 \"processing and visa insurance\" fee within 48 hours. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Fully funded scholarships do not charge you fees to receive the award."
+      },
+      {
+        "id": "p3",
+        "text": "Send proof of payment to this number. Slots are limited!",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Artificial scarcity and a deadline are used to stop you from checking."
+      }
+    ],
+    "citizenExplanation": "Fake scholarship offers target students who hope to study abroad. The tell-tale signs are an award you never applied for, a fee to 'secure' it, and a short deadline. Check any scholarship on the funder's own website, which you find yourself, not through a link or number from the message.",
+    "quickHint": "A fully funded award should never ask you to pay first.",
+    "analystData": {
+      "spf": "N/A (WhatsApp)",
+      "dkim": "N/A (WhatsApp)",
+      "dmarc": "N/A (WhatsApp)",
+      "domainAge": "Foreign number, created this month",
+      "vulnerability": "Advance-fee fraud / Education scam",
+      "vulnerableCode": "// Vulnerable: unknown numbers can message anyone\nallowMessage(from, to);",
+      "patchedCode": "// Patched: unknown senders land in a message-request folder\nif (!isContact(from, to)) route(msg, \"requests\");"
+    }
+  },
+  {
+    "id": "scenario_44",
+    "deviceType": "pc",
+    "platform": "Email",
+    "difficulty": "Hard",
+    "category": "Fake Contract Signing Link",
+    "sender": "docs@naijasign-secure.com",
+    "senderName": "NaijaSign",
+    "senderIsRedFlag": true,
+    "timestamp": "Today, 11:46 AM",
+    "subject": "Action required: Supplier agreement awaiting your signature",
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Hello, ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Kunle Bello has sent you a document to review and sign: Supplier Agreement 2027. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "Review document: ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p4",
+        "text": "https://app.naijasign.ng/d/8f21",
+        "isRedFlag": true,
+        "isLink": true,
+        "trueUrl": "https://naijasign-secure.com/login?doc=8f21",
+        "hint": "The link text names the real e-signature service, but it opens a different domain."
+      },
+      {
+        "id": "p5",
+        "text": " You will be asked to sign in with your email password to open the file.",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "A signing service has its own account. It never needs your email password."
+      }
+    ],
+    "citizenExplanation": "This is a credential-harvesting email dressed as a contract. The wording is calm, which makes it harder, but the sender domain is a lookalike, the link text hides another address, and it asks for your email password to 'open' the document.",
+    "quickHint": "Compare the link's real address with the service you expect, and ask why a document needs your email password.",
+    "analystData": {
+      "spf": "fail",
+      "dkim": "none",
+      "dmarc": "fail",
+      "domainAge": "Registered 3 days ago",
+      "vulnerability": "Credential harvesting / Fake e-signature",
+      "vulnerableCode": "// Vulnerable: trusts the display name\nconst trusted = email.fromName.includes(\"NaijaSign\");",
+      "patchedCode": "// Patched: check the authenticated domain\nconst trusted = email.spf === \"pass\" && email.dmarc === \"pass\" && email.fromDomain === \"naijasign.ng\";"
+    },
+    "browserUrl": "https://webmail.naijamail.ng/inbox/msg-91144"
+  },
+  {
+    "id": "scenario_45",
+    "deviceType": "pc",
+    "platform": "Web Portal",
+    "difficulty": "Medium",
+    "category": "Fake Free Data Giveaway Survey",
+    "sender": "giveaway@naijatel-anniversary.vip",
+    "senderName": "giveaway@naijatel-anniversary.vip",
+    "senderIsRedFlag": true,
+    "timestamp": "Today, 4:05 PM",
+    "subject": null,
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "NaijaTel 25th Anniversary: win 10GB free data! ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Answer 3 quick questions, then share this link to 5 WhatsApp groups to unlock your prize. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Sharing to unlock a prize is a trick to spread the scam. Real promos do not require it."
+      },
+      {
+        "id": "p3",
+        "text": "Enter your phone number and the 6-digit code we send you to claim.",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "That code is usually a one-time password. Typing it in can subscribe you to paid services or take over an account."
+      }
+    ],
+    "citizenExplanation": "Free data surveys spread through WhatsApp groups and collect your number and codes. The address is a .vip lookalike, the 'prize' needs you to forward the page, and the final step asks for a code sent to your phone. Check promos on your network's own app or website instead.",
+    "quickHint": "Read the website address in the bar. Does it belong to your network?",
+    "analystData": {
+      "spf": "N/A (web page)",
+      "dkim": "N/A (web page)",
+      "dmarc": "N/A (web page)",
+      "domainAge": "Registered 5 days ago",
+      "vulnerability": "Survey scam / OTP harvesting",
+      "vulnerableCode": "// Vulnerable: any page can ask for a code\nsubmitOtp(form.code);",
+      "patchedCode": "// Patched: codes are only valid on the domain that requested them\nverifyOtp(form.code, { origin: \"selfservice.naijatel.ng\" });"
+    },
+    "portalTitle": "Free 10GB Data Anniversary Giveaway",
+    "browserUrl": "https://naijatel-anniversary.vip/win"
+  },
+  {
+    "id": "scenario_46",
+    "deviceType": "mobile",
+    "platform": "Voice Call",
+    "difficulty": "Medium",
+    "category": "Fake Relative in Trouble (Voice)",
+    "sender": "+234 905 555 0177",
+    "senderName": "+234 905 555 0177",
+    "senderIsRedFlag": true,
+    "timestamp": "6:50 PM",
+    "subject": null,
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Mummy, it is me, please do not shout. I had an accident and my phone is spoilt, this is a friend's line. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "An unknown number claiming to be a relative is the opening of this scam. Voices can also be copied."
+      },
+      {
+        "id": "p2",
+        "text": "The police want N150,000 before they release me. ",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Real police do not take money by transfer to free someone."
+      },
+      {
+        "id": "p3",
+        "text": "Do not call my number and do not tell Daddy, just send it to this account now.",
+        "isRedFlag": true,
+        "isLink": false,
+        "hint": "Secrecy and \"do not call me\" exist to stop you from checking."
+      }
+    ],
+    "citizenExplanation": "In this scam someone pretends to be your child or relative in trouble. They use a new number, panic, secrecy and money to a private account. Hang up, then call your relative on the number you already have, or someone who is with them.",
+    "quickHint": "Hang up and ring them back on the number you saved.",
+    "analystData": {
+      "spf": "N/A (voice call)",
+      "dkim": "N/A (voice call)",
+      "dmarc": "N/A (voice call)",
+      "domainAge": "Unregistered prepaid number",
+      "vulnerability": "Social engineering / Family emergency scam",
+      "vulnerableCode": "// Vulnerable: caller ID is shown as-is\nshowCaller(call.number);",
+      "patchedCode": "// Patched: flag first-time callers who ask for money\nif (call.firstTime && call.mentionsMoney) warn(\"Possible scam call\");"
+    },
+    "audioDurationSeconds": 18
+  },
+  {
+    "id": "scenario_47",
+    "deviceType": "mobile",
+    "platform": "SMS",
+    "difficulty": "Hard",
+    "category": "Fake Banking App Update",
+    "sender": "BankAlert",
+    "senderName": "BankAlert",
+    "senderIsRedFlag": false,
+    "timestamp": "2:30 PM",
+    "subject": null,
+    "isScam": true,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Your mobile banking app version has expired. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Update now to avoid being locked out: ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "https://play.google.com/store/apps/details?id=ng.bank.mobile",
+        "isRedFlag": true,
+        "isLink": true,
+        "trueUrl": "http://bank-app-update.xyz/app.apk",
+        "hint": "The visible text looks like the official store, but the link goes to an unknown site that installs a file directly."
+      }
+    ],
+    "citizenExplanation": "Sender names such as 'BankAlert' can be faked, so the sender alone does not prove a message is real. What gives this away is the link: real banks send you to the official app store, and the true destination here is an unknown .xyz site that installs a file directly.",
+    "quickHint": "Banks tell you to update through the official app store. Check where the link really goes.",
+    "analystData": {
+      "spf": "N/A (SMS)",
+      "dkim": "N/A (SMS)",
+      "dmarc": "N/A (SMS)",
+      "domainAge": "Registered 2 days ago",
+      "vulnerability": "SMS spoofing / Malicious app install",
+      "vulnerableCode": "// Vulnerable: install from any URL\ninstallApk(url);",
+      "patchedCode": "// Patched: only install from the official store\nif (!url.startsWith(\"https://play.google.com/\")) reject(url);"
+    }
+  },
+  {
+    "id": "scenario_48",
+    "deviceType": "pc",
+    "platform": "Email",
+    "difficulty": "Medium",
+    "category": "Genuine Flight Booking Confirmation",
+    "sender": "bookings@naijaair.ng",
+    "senderName": "NaijaAir Bookings",
+    "senderIsRedFlag": false,
+    "timestamp": "Today, 9:12 AM",
+    "subject": "Booking confirmed: LOS to ABV, 14 Jan",
+    "isScam": false,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Your booking is confirmed. Reference: NA4K7Q. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Lagos (LOS) to Abuja (ABV), Wed 14 Jan, 07:30. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "To check in or change your booking, open the NaijaAir app or visit ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p4",
+        "text": "https://www.naijaair.ng/manage",
+        "isRedFlag": false,
+        "isLink": true,
+        "trueUrl": "https://www.naijaair.ng/manage"
+      },
+      {
+        "id": "p5",
+        "text": " and enter your reference. We never ask for card details by email.",
+        "isRedFlag": false,
+        "isLink": false
+      }
+    ],
+    "citizenExplanation": "This is an ordinary booking confirmation. It came from the airline's own domain, matches a trip you booked, and sends you to the same domain. It asks for nothing urgent and warns you that the airline never asks for card details by email.",
+    "quickHint": "Does it match a booking you made, and does the link stay on the airline's own domain?",
+    "analystData": {
+      "spf": "pass",
+      "dkim": "pass",
+      "dmarc": "pass",
+      "domainAge": "Domain registered for years, passes authentication",
+      "vulnerability": "None. Ordinary transactional email",
+      "vulnerableCode": "// Vulnerable: confirmation includes full card number\nsendEmail(booking.cardNumber);",
+      "patchedCode": "// Patched: never put card data in email\nsendEmail(maskCard(booking.cardNumber));"
+    },
+    "browserUrl": "https://webmail.naijamail.ng/inbox/msg-91201",
+    "safeSignals": [
+      "Sender and link are on the airline's exact domain",
+      "Matches a booking you actually made",
+      "No urgency, no password or card request"
+    ]
+  },
+  {
+    "id": "scenario_49",
+    "deviceType": "mobile",
+    "platform": "SMS",
+    "difficulty": "Medium",
+    "category": "Genuine Clinic Appointment Reminder",
+    "sender": "LagosCare",
+    "senderName": "LagosCare",
+    "senderIsRedFlag": false,
+    "timestamp": "7:30 AM",
+    "subject": null,
+    "isScam": false,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Reminder: your appointment at Lagos Care Clinic is on Fri 9 Jan at 10:00. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Reply C to cancel, or call the clinic on the number on your appointment card.",
+        "isRedFlag": false,
+        "isLink": false
+      }
+    ],
+    "citizenExplanation": "This reminder matches an appointment you booked. It has no link, asks for no money or codes, and tells you to use the number on your card, not one in the message. It is still best to confirm through the clinic you know if anything looks odd.",
+    "quickHint": "Does it match an appointment you made, and does it ask for anything beyond a simple reply?",
+    "analystData": {
+      "spf": "N/A (SMS)",
+      "dkim": "N/A (SMS)",
+      "dmarc": "N/A (SMS)",
+      "domainAge": "Registered sender ID, long-standing",
+      "vulnerability": "None. Ordinary appointment reminder",
+      "vulnerableCode": "// Vulnerable: reminder includes a payment link\nsms(`Pay now: ${link}`);",
+      "patchedCode": "// Patched: reminders carry no payment links\nsms(\"Reply C to cancel or call the clinic.\");"
+    },
+    "safeSignals": [
+      "Matches an appointment you actually booked",
+      "No link, no payment request, no code request",
+      "Points you to the number you already have"
+    ]
+  },
+  {
+    "id": "scenario_50",
+    "deviceType": "pc",
+    "platform": "Web Portal",
+    "difficulty": "Hard",
+    "category": "Genuine Online Payment Page (Official Domain)",
+    "sender": "selfservice.naijatel.ng",
+    "senderName": "selfservice.naijatel.ng",
+    "senderIsRedFlag": false,
+    "timestamp": "Today, 12:20 PM",
+    "subject": "Pay your bill",
+    "isScam": false,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Pay your bill with your card. You will be redirected to our card processor, then to your bank's own page to confirm. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Our staff never ask for your card PIN or OTP. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p3",
+        "text": "Need help? Visit ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p4",
+        "text": "https://selfservice.naijatel.ng/help",
+        "isRedFlag": false,
+        "isLink": true,
+        "trueUrl": "https://selfservice.naijatel.ng/help"
+      }
+    ],
+    "citizenExplanation": "This page is on the company's exact domain over HTTPS, hands card details to a card processor, and openly warns that staff never ask for your PIN or OTP. The mention of an OTP is a warning, not a request.",
+    "quickHint": "Read the address bar letter by letter, and check that nothing asks you to type a PIN or code into the page itself.",
+    "analystData": {
+      "spf": "N/A (web page)",
+      "dkim": "N/A (web page)",
+      "dmarc": "N/A (web page)",
+      "domainAge": "Domain registered for years",
+      "vulnerability": "None. Ordinary billing page",
+      "vulnerableCode": "// Vulnerable: card form posts to the merchant server\nform.action = \"/pay\";",
+      "patchedCode": "// Patched: hosted payment fields from the card processor\nmountHostedFields(processor);"
+    },
+    "portalTitle": "NaijaTel Self-Service",
+    "browserUrl": "https://selfservice.naijatel.ng/pay",
+    "safeSignals": [
+      "Exact company domain over HTTPS",
+      "Card details go to a payment processor and your bank, not typed into random pages",
+      "States that staff never ask for a PIN or OTP"
+    ]
+  },
+  {
+    "id": "scenario_51",
+    "deviceType": "mobile",
+    "platform": "Voice Call",
+    "difficulty": "Hard",
+    "category": "Genuine HR Reference Check Call",
+    "sender": "+234 809 555 0121",
+    "senderName": "+234 809 555 0121",
+    "senderIsRedFlag": false,
+    "timestamp": "11:05 AM",
+    "subject": null,
+    "isScam": false,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Hello, this is Funmi from HR at Greenfield Foods. Tolu Adebayo gave your name as a reference. Do you have two minutes? ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "I will only ask about the dates and role you worked together. I will not ask for any personal or bank details, and you are welcome to call our office to confirm who I am.",
+        "isRedFlag": false,
+        "isLink": false
+      }
+    ],
+    "citizenExplanation": "This call matches something plausible, such as a former colleague who said they would use you as a reference. The caller states who they are, asks only about work, offers a way for you to verify them, and asks for no money, codes or personal details.",
+    "quickHint": "Does the caller ask only for things related to the call, and let you verify them?",
+    "analystData": {
+      "spf": "N/A (voice call)",
+      "dkim": "N/A (voice call)",
+      "dmarc": "N/A (voice call)",
+      "domainAge": "Standard mobile number, no spoofing indicators",
+      "vulnerability": "None. Ordinary reference check",
+      "vulnerableCode": "// Vulnerable: reference call asks for ID number\nask([\"nin\",\"bvn\"]);",
+      "patchedCode": "// Patched: reference checks ask only about employment dates\nask([\"role\",\"dates\"]);"
+    },
+    "audioDurationSeconds": 19,
+    "safeSignals": [
+      "Caller explains who they are and why they are calling",
+      "Only asks about work you actually shared",
+      "Invites you to verify them and asks for no money or codes"
+    ]
+  },
+  {
+    "id": "scenario_52",
+    "deviceType": "mobile",
+    "platform": "WhatsApp",
+    "difficulty": "Medium",
+    "category": "Genuine Pharmacy Order Ready",
+    "sender": "Lagos Care Pharmacy",
+    "senderName": "Lagos Care Pharmacy",
+    "senderIsRedFlag": false,
+    "timestamp": "3:10 PM",
+    "subject": null,
+    "isScam": false,
+    "messageParts": [
+      {
+        "id": "p1",
+        "text": "Hello Amaka, your order #2841 is ready for pickup today until 6 PM. ",
+        "isRedFlag": false,
+        "isLink": false
+      },
+      {
+        "id": "p2",
+        "text": "Please bring your order SMS or ID. Payment is at the counter by POS or cash, and we will never ask you to transfer to a personal account.",
+        "isRedFlag": false,
+        "isLink": false
+      }
+    ],
+    "citizenExplanation": "This message refers to an order you placed, gives a clear pickup window, and says payment is made in person. It does not push you to pay in advance, give a link, or share a personal account number.",
+    "quickHint": "Did you place that order, and does it avoid asking for payment or codes up front?",
+    "analystData": {
+      "spf": "N/A (WhatsApp)",
+      "dkim": "N/A (WhatsApp)",
+      "dmarc": "N/A (WhatsApp)",
+      "domainAge": "Business profile, long-standing",
+      "vulnerability": "None. Ordinary order update",
+      "vulnerableCode": "// Vulnerable: order message includes a payment link\nsend(`Pay here: ${link}`);",
+      "patchedCode": "// Patched: order messages never request advance payment\nsend(\"Your order is ready for pickup.\");"
+    },
+    "safeSignals": [
+      "Matches an order you actually placed",
+      "Payment is in person, not by transfer to a personal account",
+      "No link, no urgency, no code request"
+    ]
   }
 ]

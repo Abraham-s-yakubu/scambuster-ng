@@ -77,3 +77,28 @@ test('on the bundled scenarios: no legit message is medium/high, most scams are'
   const caught = scams.filter((s) => [LEVELS.MEDIUM, LEVELS.HIGH].includes(run(s).level));
   assert.ok(caught.length / scams.length >= 0.9, `caught ${caught.length}/${scams.length}`);
 });
+
+test('a "relative in trouble" call script is flagged high', () => {
+  const r = analyzeMessage(
+    "Mummy, it is me. I had an accident and my phone is spoilt, this is a friend's line. Do not call my number and do not tell Daddy, just send it now."
+  );
+  assert.ok(r.findings.some((f) => f.id === 'emergency_story'));
+  assert.ok(r.findings.some((f) => f.id === 'secrecy'));
+  assert.equal(r.level, LEVELS.HIGH);
+});
+
+test('a push to install an app update is flagged', () => {
+  assert.ok(ids('Your mobile banking app version has expired. Download the new apk now.').includes('app_update'));
+});
+
+test('a document that wants your email password is flagged', () => {
+  assert.ok(ids('You will be asked to sign in with your email password to open the file.').includes('email_password'));
+});
+
+test('ordinary portal, appointment and update text is not flagged', () => {
+  [
+    'Sign in with your matric number and portal password to view results.',
+    'Reminder: your appointment is on Friday at 10:00. Reply C to cancel, or call the clinic on the number on your card.',
+    'Update your app from the official store whenever a new version is available.',
+  ].forEach((t) => assert.equal(analyzeMessage(t).level, LEVELS.NONE, t));
+});
