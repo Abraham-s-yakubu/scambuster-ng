@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Lightbulb } from 'lucide-react';
 import scenariosData from './data/scenarios.json';
 import {
@@ -26,19 +26,23 @@ import {
 import Navbar from './components/Navbar';
 import DeviceFrame from './components/DeviceFrame';
 import FeedbackModal from './components/FeedbackModal';
-import AnalystPanel from './components/AnalystPanel';
-import SafetyGuideModal from './components/SafetyGuideModal';
 import WelcomeTutorialModal from './components/WelcomeTutorialModal';
 import FocusBar from './components/FocusBar';
-import ResultsScreen from './components/ResultsScreen';
 import DecisionPanel from './components/DecisionPanel';
 import MobileActionBar from './components/MobileActionBar';
 import ToolsBar from './components/ToolsBar';
-import MessageCheckerModal from './components/MessageCheckerModal';
-import ScammedHelpModal from './components/ScammedHelpModal';
 import OfflineBanner from './components/OfflineBanner';
 import AppFooter from './components/AppFooter';
 import { analytics } from './utils/analytics';
+import { useClock } from './hooks/useClock';
+
+// Screens that are not needed on the first paint load on demand. The service
+// worker saves these chunks when it installs, so they still open offline.
+const AnalystPanel = lazy(() => import('./components/AnalystPanel'));
+const SafetyGuideModal = lazy(() => import('./components/SafetyGuideModal'));
+const ResultsScreen = lazy(() => import('./components/ResultsScreen'));
+const MessageCheckerModal = lazy(() => import('./components/MessageCheckerModal'));
+const ScammedHelpModal = lazy(() => import('./components/ScammedHelpModal'));
 
 const STORAGE_KEY = 'scambuster_ng_stats_v1';
 // Bumped to v2 when the message checker and scam-recovery guide were added, so
@@ -123,7 +127,6 @@ export default function App() {
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [trustScore, setTrustScore] = useState(INITIAL_TRUST_SCORE);
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [totalSeconds, setTotalSeconds] = useState(0);
   const [analystMode, setAnalystMode] = useState(false);
   const [showSafetyGuide, setShowSafetyGuide] = useState(false);
@@ -156,15 +159,9 @@ export default function App() {
     saveSrs(srs);
   }, [srs]);
 
-  useEffect(() => {
-    if (feedback || isFinished || showSafetyGuide || showTutorial || showChecker || showHelp) {
-      return undefined;
-    }
-    const interval = setInterval(() => {
-      setElapsedSeconds((prev) => prev + 1);
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [feedback, isFinished, showSafetyGuide, showTutorial, showChecker, showHelp]);
+  const clock = useClock(
+    !(feedback || isFinished || showSafetyGuide || showTutorial || showChecker || showHelp)
+  );
 
   const handleTogglePart = (partId) => {
     setFlaggedParts((prev) =>
@@ -198,7 +195,8 @@ export default function App() {
 
     const updatedTrust = clampScore(trustScore + scoreDelta);
     setTrustScore(updatedTrust);
-    setTotalSeconds((prev) => prev + elapsedSeconds);
+    const secondsOnCase = clock.get();
+    setTotalSeconds((prev) => prev + secondsOnCase);
 
     const nextSeen = new Set(seenIds);
     nextSeen.add(activeScenario.id);
@@ -234,7 +232,7 @@ export default function App() {
         spottedCount,
         totalRedFlags,
         falseFlagCount,
-        timeSpent: elapsedSeconds,
+        timeSpent: secondsOnCase,
       },
     ]);
 
@@ -249,7 +247,7 @@ export default function App() {
     setFeedback(null);
     setFlaggedParts([]);
     setSenderFlagged(false);
-    setElapsedSeconds(0);
+    clock.reset();
     setShowHint(false);
 
     if (currentIndex + 1 < sessionDeck.length) {
@@ -289,7 +287,7 @@ export default function App() {
     setRevisitIds(new Set(nextDeck.filter((s) => reviewIds.has(s.id)).map((s) => s.id)));
     setCurrentIndex(0);
     setTrustScore(INITIAL_TRUST_SCORE);
-    setElapsedSeconds(0);
+    clock.reset();
     setTotalSeconds(0);
     setFlaggedParts([]);
     setSenderFlagged(false);
@@ -359,7 +357,7 @@ export default function App() {
     <div className="studio-canvas flex min-h-screen flex-col overflow-x-hidden text-ink">
       <Navbar
         trustScore={trustScore}
-        elapsedSeconds={elapsedSeconds}
+        clock={clock}
         currentIndex={currentIndex}
         totalScenarios={sessionDeck.length}
         analystMode={analystMode}
@@ -386,6 +384,7 @@ export default function App() {
         />
 
         {isFinished ? (
+          <Suspense fallback={null}>
           <ResultsScreen
             modeLabel={activeModeObj.label}
             practiceMode={practiceMode}
@@ -404,6 +403,7 @@ export default function App() {
             onShare={handleShareSummary}
             onOpenSafetyGuide={() => setShowSafetyGuide(true)}
           />
+          </Suspense>
         ) : (
           /* Active Workspace */
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
@@ -445,7 +445,9 @@ export default function App() {
               {/* Analyst / Dev Inspector */}
               {analystMode && (
                 <div className="animate-slide-up">
-                  <AnalystPanel analystData={activeScenario.analystData} />
+                  <Suspense fallback={null}>
+                    <AnalystPanel analystData={activeScenario.analystData} />
+                  </Suspense>
                 </div>
               )}
             </aside>
@@ -500,21 +502,22 @@ export default function App() {
         />
       )}
 
-      {showSafetyGuide && (
-        <SafetyGuideModal onClose={() => setShowSafetyGuide(false)} />
-      )}
+      <Suspense fallback={null}>
+        {showSafetyGuide && <SafetyGuideModal onClose={() => setShowSafetyGuide(false)} />}
+      </Suspense>
 
       {showTutorial && (
         <WelcomeTutorialModal onClose={handleCloseTutorial} />
       )}
 
-      {showChecker && (
-        <MessageCheckerModal onClose={() => setShowChecker(false)} onOpenHelp={openHelp} />
-      )}
-
-      {showHelp && (
-        <ScammedHelpModal onClose={() => setShowHelp(false)} onOpenChecker={openChecker} />
-      )}
+      <Suspense fallback={null}>
+        {showChecker && (
+          <MessageCheckerModal onClose={() => setShowChecker(false)} onOpenHelp={openHelp} />
+        )}
+        {showHelp && (
+          <ScammedHelpModal onClose={() => setShowHelp(false)} onOpenChecker={openChecker} />
+        )}
+      </Suspense>
     </div>
   );
 }

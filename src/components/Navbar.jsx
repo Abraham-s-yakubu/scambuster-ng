@@ -1,16 +1,11 @@
 import React from 'react';
 import { ShieldCheck, Clock, Code2, BookOpen, HelpCircle } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
-
-function formatTime(totalSeconds) {
-  const mins = Math.floor(totalSeconds / 60);
-  const secs = totalSeconds % 60;
-  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-}
+import ClockText from './ClockText';
 
 export default function Navbar({
   trustScore,
-  elapsedSeconds,
+  clock,
   currentIndex,
   totalScenarios,
   analystMode,
@@ -74,7 +69,7 @@ export default function Navbar({
               title={t('nav.timeTitle')}
             >
               <Clock className="h-3.5 w-3.5" />
-              <span className="tabular-nums">{formatTime(elapsedSeconds)}</span>
+              <ClockText clock={clock} />
             </div>
 
             {/* Progress (Desktop inline) */}
@@ -173,7 +168,7 @@ export default function Navbar({
           </div>
           <div className="flex items-center gap-1 font-mono text-[11px] font-bold text-ink">
             <Clock className="h-3 w-3" />
-            <span className="tabular-nums">{formatTime(elapsedSeconds)}</span>
+            <ClockText clock={clock} />
           </div>
         </div>
       </div>

@@ -1,10 +1,12 @@
 /* ScamBuster NG service worker: lets the app open and run without a connection.
  *
- * - The page shell and its hashed JS/CSS are cached when the worker installs.
+ * - The page shell and every hashed JS/CSS chunk are cached when the worker
+ *   installs (fonts are not: they download on first use, so Low-data mode
+ *   users never pay for them).
  * - Navigations go to the network first (so a new deploy shows up) and fall
  *   back to the cached shell when offline.
  * - Hashed /assets/* files never change, so they are served cache-first.
- * - Google Fonts are cached as they are used, so the app keeps its look offline.
+ * - Self-hosted fonts live in /assets/ too and are cached the first time they are used.
  *
  * BUILD_ID is replaced at build time (see vite.config.js); every deploy gets
  * fresh caches and old ones are deleted on activation.
@@ -19,7 +21,14 @@ const CORE = [
   '/icons/icon-512.png',
   '/icons/apple-touch-icon.png',
 ];
-const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+// Replaced at build time with the list of /assets/ files (see vite.config.js).
+// In an unbuilt copy it stays a placeholder and the page's own references are used.
+let PRECACHE = [];
+try {
+  PRECACHE = JSON.parse('__PRECACHE__');
+} catch {
+  PRECACHE = [];
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -28,11 +37,14 @@ self.addEventListener('install', (event) => {
       await Promise.all(
         CORE.map((url) => cache.add(url).catch(() => undefined)) // one miss must not block install
       );
-      // Cache the hashed bundles that the page references, so the very first
-      // visit also works offline afterwards.
+      // Cache every hashed script and stylesheet (including the on-demand
+      // chunks), so the very first visit also works fully offline afterwards.
       try {
-        const html = await (await fetch('/', { cache: 'no-store' })).text();
-        const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]);
+        let assets = PRECACHE;
+        if (assets.length === 0) {
+          const html = await (await fetch('/', { cache: 'no-store' })).text();
+          assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]);
+        }
         await Promise.all(assets.map((url) => cache.add(url).catch(() => undefined)));
       } catch {
         /* offline during install: the runtime cache will fill in later */
@@ -109,8 +121,5 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (FONT_HOSTS.includes(url.hostname)) {
-    event.respondWith(staleWhileRevalidate(request, RUNTIME_CACHE));
-  }
   // Everything else (analytics pixels, etc.) goes straight to the network.
 });
