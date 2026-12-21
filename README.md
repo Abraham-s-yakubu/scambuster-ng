@@ -4,6 +4,8 @@ ScamBuster NG is an interactive browser-based simulator for practicing how to sp
 
 **Live app:** https://scambuster-ng.vercel.app
 
+**Mirror (try this if the link above won't open on your network):** https://scambuster-ng.yakubu-s-abraham.workers.dev
+
 ## Features
 
 - Practice scenarios across WhatsApp, SMS, voice calls, email, and web portals
@@ -125,7 +127,7 @@ Scenarios are stored in `src/data/scenarios.json`. Each scenario may include:
 - Difficulty, category, and hints
 - Analyst metadata for the optional inspector view
 
-The archive includes 40 scenarios across WhatsApp, SMS, voice calls, email and web portals (23 scams and 17 legitimate messages), covering fake visa/job offers, hijacked-contact links, boss impersonation, loan and fine scams, utility and customs threats, robocalls, business email compromise, fake checkout and exam portals, and their genuine look-alikes. Rounds draw a balanced subset (6 cases for Random Mix, 8 for a focus mode, 20 for the Marathon), and each practice mode keeps a healthy scam/legit mix so that answering "scam" every time does not score well.
+The archive includes 52 scenarios across WhatsApp, SMS, voice calls, email and web portals (30 scams and 22 legitimate messages), covering fake visa/job offers, NIN-SIM linking threats, betting-tips and scholarship fees, family-emergency calls, fake app updates, e-signature links, hijacked-contact links, boss impersonation, loan and fine scams, utility and customs threats, robocalls, business email compromise, fake checkout and exam portals, and their genuine look-alikes. Rounds draw a balanced subset (6 cases for Random Mix, 8 for a focus mode, 20 for the Marathon), and each practice mode keeps a healthy scam/legit mix so that answering "scam" every time does not score well.
 
 To add a scenario, append a unique object to `scenarios.json` and follow the structure of the existing entries, then run:
 
@@ -138,6 +140,8 @@ The validator checks required fields, unique IDs, link `trueUrl`s, that legitima
 ## Helper tools
 
 **Message checker.** `src/utils/messageCheck.js` is a list of rules (OTP/PIN requests, upfront fees, call-forwarding codes, shortened or lookalike links, pressure and threats, and so on). It never says a message is safe; "no red flags found" is the best it can say. Add a rule by adding an entry to `RULES`, a weight to `RULE_WEIGHTS`, and `check.rule.<id>.label` / `.why` strings; `npm test` fails if a string is missing.
+
+*How good is it?* It is a simple rule list, not a trained model. On 17 scam messages written after the first rules were tuned, it flagged about 7 in 10 as suspicious or worse and raised no false alarms on 11 genuine messages. That is a small sample, not a benchmark. Messages whose link text hides the real address cannot be caught from pasted text alone, and scammers change their wording, so treat a clean result as "nothing obvious", never as "safe".
 
 **Reporting channels.** `src/data/reportingChannels.js` lists the contacts shown in the "Been scammed?" guide, each with the official page it was checked against. Phone numbers, emails and portal addresses change, so re-check them every few months and update `VERIFIED_ON`. Do not add a contact you have not confirmed on the organisation's own site. Bank hotlines are intentionally not listed; users are told to use the number on their card or in the bank's app.
 

@@ -25,8 +25,8 @@ export default function DeviceFrame({
   return (
     <section key={scenario.id} className="animate-stage-in flex flex-col">
       {/* Brutalist Context Tag Row */}
-      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-2 border-2 border-ink bg-white px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-ink shadow-brutal-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 sm:mb-3.5">
+        <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-700 sm:border-2 sm:border-ink sm:bg-white sm:px-3 sm:py-1 sm:text-ink sm:shadow-brutal-2">
           {isMobile ? (
             <Smartphone className="h-3.5 w-3.5" />
           ) : (
@@ -45,7 +45,7 @@ export default function DeviceFrame({
             </span>
           )}
           <span
-            className={`border-2 border-ink px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider shadow-brutal-2 ${difficultyTone}`}
+            className={`border-2 border-ink px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider sm:px-2.5 sm:py-1 sm:shadow-brutal-2 ${difficultyTone}`}
           >
             {scenario.difficulty}
           </span>
