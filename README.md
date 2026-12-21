@@ -158,6 +158,16 @@ The app can count anonymous events (for example which scenarios are missed most)
 
 Only the events listed in `src/utils/analytics.js` are ever sent, as a name such as `answer-missed/scenario_05`. No user id, no message text (the checker reports only the result level), no scores. Nothing is sent in development builds, when the browser sends Do Not Track or Global Privacy Control, or after the player switches "Share anonymous usage counts" off in the footer. In GoatCounter, the events list shows which scenarios are missed most.
 
+## Hosting a free mirror
+
+Some Nigerian ISPs have been reported to block parts of Vercel's network, so the app can be unreachable without a VPN on those connections. Because ScamBuster NG is a static site, you can host the same build on a second free host and share both links. No code changes are needed.
+
+**Cloudflare Pages** (free): Workers & Pages → Create → Pages → connect this repo. Build command `npm run build`, output directory `dist`.
+
+**Netlify** (free): Add new site → Import from GitHub → pick this repo. `netlify.toml` already has the settings.
+
+Both read `public/_headers` for the same security and caching headers as `vercel.json`. If you set `VITE_GOATCOUNTER_URL`, add it as an environment variable on each host too.
+
 ## Disclaimer
 
 All scenarios are fictional training examples. Brand names (banks, fintechs, telecoms, couriers) appear only to show how scammers impersonate them; the organisations are not affiliated with this project and did not write these messages. Sender numbers and account numbers are dummy patterns (for example `+234 803 000 1111`). The only real figures are official contact lines marked as such in the "safe" scenarios, and they should be re-checked against each organisation's website from time to time.
