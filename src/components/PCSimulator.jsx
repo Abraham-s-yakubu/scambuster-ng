@@ -86,7 +86,7 @@ export default function PCSimulator({
             }}
             className={`cursor-pointer rounded transition-colors duration-150 ${
               isFlagged
-                ? 'bg-rose-100 px-1 py-0.5 text-rose-950 ring-1 ring-rose-400'
+                ? 'animate-clue bg-rose-100 px-1 py-0.5 text-rose-950 ring-1 ring-rose-400'
                 : 'px-0.5 hover:bg-amber-50'
             }`}
             title="Click to flag suspicious text"

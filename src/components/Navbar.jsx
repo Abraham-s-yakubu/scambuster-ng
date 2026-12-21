@@ -31,7 +31,7 @@ export default function Navbar({
       <div className="mx-auto max-w-7xl px-3.5 py-2.5 sm:px-6 sm:py-3">
         <div className="flex items-center justify-between gap-2">
           {/* Editorial Brutalist Brand */}
-          <div className="flex min-w-0 items-center gap-2.5">
+          <div className="logo-wiggle flex min-w-0 items-center gap-2.5">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center border-2 border-ink bg-acid text-ink shadow-brutal-2 max-[359px]:hidden sm:h-10 sm:w-10">
               <ShieldCheck className="h-5 w-5" />
             </div>
@@ -57,7 +57,7 @@ export default function Navbar({
               className={`flex items-center gap-1.5 border-2 border-ink px-2.5 py-1 font-mono text-[11px] font-bold shadow-brutal-2 transition-colors sm:px-3 sm:py-1.5 sm:text-xs ${trustBg}`}
             >
               <span className="hidden uppercase sm:inline">{t('nav.trust')}</span>
-              <span className="tabular-nums">
+              <span key={trustScore} className="animate-pop inline-block tabular-nums">
                 {trustScore}
                 <span className="opacity-70">/100</span>
               </span>
@@ -88,7 +88,7 @@ export default function Navbar({
                         active
                           ? 'w-4 bg-acid'
                           : done
-                          ? 'w-2 bg-ink'
+                          ? 'animate-pop w-2 bg-ink'
                           : 'w-2 bg-white'
                       }`}
                     />
@@ -158,7 +158,7 @@ export default function Navbar({
                       active
                         ? 'bg-acid'
                         : done
-                        ? 'bg-ink'
+                        ? 'animate-pop bg-ink'
                         : 'bg-parchment'
                     }`}
                   />
