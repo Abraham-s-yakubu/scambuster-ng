@@ -9,7 +9,7 @@ export default function ModalShell({
   eyebrow,
   title,
   icon: Icon,
-  headerClass = 'bg-acid',
+  headerClass = 'bg-brand-100',
   onClose,
   children,
 }) {
@@ -27,7 +27,7 @@ export default function ModalShell({
 
   return (
     <div
-      className="animate-backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-ink/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="animate-backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-ink/55 p-0 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -36,19 +36,19 @@ export default function ModalShell({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="animate-sheet-in modal-panel custom-scrollbar w-full max-w-2xl overflow-x-hidden overflow-y-auto border-2 border-ink bg-white shadow-brutal-6 outline-none"
+        className="animate-sheet-in modal-panel custom-scrollbar w-full max-w-2xl overflow-x-hidden overflow-y-auto rounded-2xl border-2 border-line bg-white shadow-soft-6 outline-none"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex justify-center border-b border-ink/10 bg-parchment py-2 sm:hidden">
+        <div className="flex justify-center border-b border-line/10 bg-parchment py-2 sm:hidden">
           <div className="h-1 w-10 bg-ink" />
         </div>
 
         <div
-          className={`sticky top-0 z-10 flex items-start justify-between gap-4 border-b-2 border-ink px-4 py-4 sm:px-6 sm:py-5 ${headerClass}`}
+          className={`sticky top-0 z-10 flex items-start justify-between gap-4 border-b-2 border-line px-4 py-4 sm:px-6 sm:py-5 ${headerClass}`}
         >
           <div className="flex items-start gap-3">
             {Icon && (
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center border-2 border-ink bg-white text-ink shadow-brutal-2">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-line bg-white text-ink shadow-soft-2">
                 <Icon className="h-5 w-5" />
               </div>
             )}
@@ -64,7 +64,7 @@ export default function ModalShell({
           <button
             type="button"
             onClick={onClose}
-            className="border-2 border-ink bg-white p-1.5 text-ink shadow-brutal-2"
+            className="rounded-2xl border-2 border-line bg-white p-1.5 text-ink shadow-soft-2"
             aria-label={t('common.close')}
           >
             <X className="h-4 w-4" />

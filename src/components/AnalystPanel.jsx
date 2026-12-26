@@ -15,13 +15,13 @@ function AuthBadge({ label, value }) {
   const isFail = normalized === 'FAIL';
 
   const style = isPass
-    ? 'bg-acid text-ink'
+    ? 'bg-brand-300 text-ink'
     : isFail
     ? 'bg-alert text-white'
     : 'bg-parchment text-ink';
 
   return (
-    <div className={`border-2 border-ink px-2.5 py-2 ${style}`}>
+    <div className={`rounded-2xl border-2 border-line px-2.5 py-2 ${style}`}>
       <div className="font-mono text-[11px] font-bold uppercase tracking-wider opacity-75">
         {label}
       </div>
@@ -51,20 +51,20 @@ export default function AnalystPanel({ analystData, compact = false }) {
 
   return (
     <div
-      className={`border-2 border-ink bg-white text-ink shadow-brutal-4 ${
+      className={`rounded-2xl border-2 border-line bg-white text-ink shadow-soft-4 ${
         compact ? 'p-4' : 'p-5'
       }`}
     >
-      <div className="flex items-center justify-between gap-2 border-b-2 border-ink pb-3">
+      <div className="flex items-center justify-between gap-2 border-b-2 border-line pb-3">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center border-2 border-ink bg-ink text-acid">
+          <div className="flex h-7 w-7 items-center justify-center rounded-2xl border-2 border-line bg-ink text-brand-300">
             <Code2 className="h-4 w-4" />
           </div>
           <h3 className="font-serif text-base font-bold text-ink">
             Analyst & <em className="italic">Dev</em> Telemetry
           </h3>
         </div>
-        <span className="border border-ink bg-acid px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-ink">
+        <span className="rounded-md border border-line bg-brand-300 px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-ink">
           FORENSICS
         </span>
       </div>
@@ -77,7 +77,7 @@ export default function AnalystPanel({ analystData, compact = false }) {
       </div>
 
       {/* Domain Age & Vector */}
-      <div className="mt-3 space-y-2 border-2 border-dashed border-ink/40 bg-parchment p-3 text-xs">
+      <div className="mt-3 space-y-2 border-2 border-dashed border-line/40 bg-parchment p-3 text-xs">
         <div className="flex items-start gap-2">
           <Calendar className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink" />
           <div className="min-w-0">
@@ -103,7 +103,7 @@ export default function AnalystPanel({ analystData, compact = false }) {
       {/* Code Comparison */}
       <div className="mt-4">
         <div className="flex items-center justify-between gap-2">
-          <div className="inline-flex border-2 border-ink bg-parchment">
+          <div className="inline-flex rounded-2xl border-2 border-line bg-parchment">
             <button
               type="button"
               onClick={() => setCodeTab('vulnerable')}
@@ -119,9 +119,9 @@ export default function AnalystPanel({ analystData, compact = false }) {
             <button
               type="button"
               onClick={() => setCodeTab('patched')}
-              className={`flex items-center gap-1.5 border-l-2 border-ink px-2.5 py-1 font-mono text-[11px] font-bold uppercase transition ${
+              className={`flex items-center gap-1.5 border-l-2 border-line px-2.5 py-1 font-mono text-[11px] font-bold uppercase transition ${
                 codeTab === 'patched'
-                  ? 'bg-acid text-ink'
+                  ? 'bg-brand-300 text-ink'
                   : 'text-ink hover:bg-white'
               }`}
             >
@@ -149,7 +149,7 @@ export default function AnalystPanel({ analystData, compact = false }) {
           </button>
         </div>
 
-        <div className="mt-2 overflow-x-auto border-2 border-ink bg-ink p-3.5">
+        <div className="mt-2 overflow-x-auto rounded-2xl border-2 border-line bg-ink p-3.5">
           <pre className="font-mono text-[11.5px] leading-relaxed text-parchment">
             <code>{activeCode}</code>
           </pre>

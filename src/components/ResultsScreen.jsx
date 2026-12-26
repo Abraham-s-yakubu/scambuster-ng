@@ -1,13 +1,12 @@
 import React from 'react';
 import {
   Award,
-  Trophy,
   Clock,
   CheckCircle2,
   XCircle,
   ChevronRight,
   Shuffle,
-  Sparkles,
+  RotateCcw,
   Layers,
   Share2,
   Check,
@@ -42,39 +41,29 @@ export default function ResultsScreen({
   return (
     <div className="animate-stage-in brutal-card mx-auto max-w-2xl p-5 sm:p-8">
       <div className="flex flex-col items-center text-center">
-        <div className="flex h-14 w-14 items-center justify-center border-2 border-ink bg-acid text-ink shadow-brutal-3">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-line bg-brand-300 text-ink shadow-soft-3">
           <Award className="h-7 w-7" />
         </div>
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-          <span className="border-2 border-ink bg-acid px-3 py-0.5 font-mono text-[11px] font-bold uppercase text-ink">
-            {t('results.cases', { label: modeLabel, n: deckLength })}
-          </span>
-          {bestScore > 0 && (
-            <span className="inline-flex items-center gap-1 border-2 border-ink bg-white px-3 py-0.5 font-mono text-[11px] font-bold uppercase text-ink">
-              <Trophy className="h-3 w-3" />
-              {t('results.best', { n: bestScore })}
-            </span>
-          )}
-        </div>
         <h2
-          className="animate-stamp relative mt-3 inline-block font-serif text-2xl font-bold text-ink sm:text-3xl"
+          className="animate-stamp relative mt-4 inline-block font-serif text-2xl font-bold text-ink sm:text-3xl"
           style={{ '--stamp-rot': '-2deg' }}
         >
           {t(`rank.${rankId}`)}
           {trustScore >= 75 && <Confetti count={26} className="left-1/2 top-1/2" />}
         </h2>
         <p className="mt-2 max-w-md text-sm text-neutral-600">
-          {t('results.intro', { n: archiveSize })}
+          {t('results.summary', { right: correctCount, total: deckLength, wrong: deckLength - correctCount })}
+          {' '}{t('results.intro', { n: archiveSize })}
         </p>
         {revisitCount > 0 && (
-          <p className="mt-2 inline-flex items-center gap-1.5 border-2 border-ink bg-blush px-3 py-1 font-mono text-[11px] font-bold uppercase text-ink">
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-2xl border-2 border-line bg-blush px-3 py-1 font-mono text-[11px] font-bold uppercase text-ink">
             {t(revisitCount === 1 ? 'results.revisitOne' : 'results.revisitMany', { n: revisitCount })}
           </p>
         )}
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="border-2 border-ink bg-acid p-4 text-center shadow-brutal-3">
+        <div className="rounded-2xl border-2 border-line bg-brand-300 p-4 text-center shadow-soft-3">
           <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink">
             {t('results.trust')}
           </div>
@@ -83,7 +72,7 @@ export default function ResultsScreen({
             <span className="font-mono text-sm font-bold opacity-70">/100</span>
           </div>
         </div>
-        <div className="border-2 border-ink bg-white p-4 text-center shadow-brutal-3">
+        <div className="rounded-2xl border-2 border-line bg-white p-4 text-center shadow-soft-3">
           <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600">
             {t('results.correct')}
           </div>
@@ -91,7 +80,7 @@ export default function ResultsScreen({
             {correctCount}/{deckLength}
           </div>
         </div>
-        <div className="border-2 border-ink bg-parchment p-4 text-center shadow-brutal-3">
+        <div className="rounded-2xl border-2 border-line bg-parchment p-4 text-center shadow-soft-3">
           <div className="flex items-center justify-center gap-1 font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600">
             <Clock className="h-3.5 w-3.5" /> {t('results.time')}
           </div>
@@ -102,7 +91,7 @@ export default function ResultsScreen({
       </div>
 
       <div className="mt-7 space-y-2.5">
-        <div className="flex items-center justify-between border-b-2 border-ink pb-2">
+        <div className="flex items-center justify-between border-b-2 border-line pb-2">
           <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-ink">
             {t('results.archive')}
           </h3>
@@ -115,7 +104,7 @@ export default function ResultsScreen({
             key={item.scenarioId}
             type="button"
             onClick={() => onReview(item)}
-            className="animate-slide-up flex w-full flex-wrap items-center justify-between gap-3 border-2 border-ink bg-white px-4 py-3 text-left text-sm shadow-brutal-2 transition hover:bg-parchment"
+            className="animate-slide-up flex w-full flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-line bg-white px-4 py-3 text-left text-sm shadow-soft-2 transition hover:bg-parchment"
             style={{ animationDelay: `${Math.min(idx, 12) * 60}ms` }}
           >
             <div className="flex items-center gap-3">
@@ -142,9 +131,9 @@ export default function ResultsScreen({
 
             <div className="flex items-center gap-2">
               <span
-                className={`border border-ink px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase ${
+                className={`rounded-md border border-line px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase ${
                   item.isCorrect
-                    ? 'bg-acid text-ink'
+                    ? 'bg-brand-300 text-ink'
                     : 'bg-alert text-white'
                 }`}
               >
@@ -160,9 +149,9 @@ export default function ResultsScreen({
         <button
           type="button"
           onClick={() => onStartRound({ mode: practiceMode })}
-          className="brutal-btn inline-flex items-center gap-2 bg-acid px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-ink"
+          className="brutal-btn inline-flex items-center gap-2 btn-primary px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider "
         >
-          <Shuffle className="h-4 w-4" />
+          <RotateCcw className="h-4 w-4" />
           {practiceMode === 'all'
             ? t('results.newMix', { n: DEFAULT_ROUND_SIZE })
             : t('results.replay', { label: modeLabel })}
@@ -174,7 +163,7 @@ export default function ResultsScreen({
             onClick={() => onStartRound({ mode: 'all' })}
             className="brutal-btn inline-flex items-center gap-2 bg-white px-4 py-2.5 font-mono text-xs font-bold uppercase text-ink"
           >
-            <Sparkles className="h-4 w-4" />
+            <Shuffle className="h-4 w-4" />
             {t('results.randomMix', { n: DEFAULT_ROUND_SIZE })}
           </button>
         ) : (
@@ -216,7 +205,7 @@ export default function ResultsScreen({
         <button
           type="button"
           onClick={onOpenSafetyGuide}
-          className="brutal-btn inline-flex items-center gap-2 bg-ink px-4 py-2.5 font-mono text-xs font-bold uppercase text-acid"
+          className="brutal-btn inline-flex items-center gap-2 bg-ink px-4 py-2.5 font-mono text-xs font-bold uppercase text-brand-300"
         >
           <BookOpen className="h-4 w-4" />
           <span>{t('results.guide')}</span>

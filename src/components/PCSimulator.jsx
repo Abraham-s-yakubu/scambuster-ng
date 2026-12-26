@@ -103,36 +103,30 @@ export default function PCSimulator({
 
   return (
     <div className="mx-auto w-full max-w-3xl select-none">
-      {/* Brutalist Desktop Browser Window */}
-      <div className="relative flex flex-col overflow-hidden border-2 border-ink bg-white shadow-brutal-5">
+      {/* Desktop browser window */}
+      <div className="relative flex flex-col overflow-hidden rounded-2xl border-2 border-line bg-white shadow-soft-5">
         {/* Window Top Chrome & Tab */}
-        <div className="flex items-center justify-between border-b-2 border-ink bg-parchment px-4 pt-2.5">
+        <div className="flex items-center justify-between border-b-2 border-line bg-parchment px-4 pt-2.5">
           <div className="flex items-center gap-2 pb-2.5">
-            <span className="h-3 w-3 border border-ink bg-alert" />
-            <span className="h-3 w-3 border border-ink bg-acid" />
-            <span className="h-3 w-3 border border-ink bg-white" />
-            <div className="ml-3 hidden items-center gap-2 border-2 border-b-0 border-ink bg-white px-3.5 py-1 font-mono text-[11px] font-bold uppercase text-ink sm:flex">
+            <div className="hidden items-center gap-2 border-2 border-b-0 border-line bg-white px-3.5 py-1 font-mono text-[11px] font-bold uppercase text-ink sm:flex">
               <Globe className="h-3.5 w-3.5" />
               <span>{isPortal ? 'Sign-In Portal' : 'NaijaMail · Inbox'}</span>
             </div>
           </div>
-          <span className="pb-2.5 font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600">
-            Browser Sim
-          </span>
         </div>
 
         {/* Address Bar (clickable in Web Portal mode to flag suspicious domain) */}
-        <div className="flex min-w-0 items-center gap-2 border-b-2 border-ink bg-white px-3 py-2 sm:gap-2.5 sm:px-4">
+        <div className="flex min-w-0 items-center gap-2 border-b-2 border-line bg-white px-3 py-2 sm:gap-2.5 sm:px-4">
           <RotateCw className="h-3.5 w-3.5 shrink-0 text-ink" />
           <button
             type="button"
             aria-pressed={isPortal ? senderFlagged : undefined}
             onClick={isPortal ? onToggleSender : undefined}
-            className={`flex min-w-0 flex-1 items-center gap-2 border-2 border-ink px-3 py-1.5 text-left text-xs transition sm:px-3.5 ${
+            className={`flex min-w-0 flex-1 items-center gap-2 rounded-2xl border-2 border-line px-3 py-1.5 text-left text-xs transition sm:px-3.5 ${
               isPortal && senderFlagged
                 ? 'bg-blush text-ink'
                 : isPortal
-                ? 'bg-parchment text-ink hover:bg-acid/40'
+                ? 'bg-parchment text-ink hover:bg-brand-100'
                 : 'cursor-default bg-parchment text-ink'
             }`}
             title={
@@ -303,9 +297,9 @@ export default function PCSimulator({
           {/* Authentic Bottom-Left Browser URL Status Bar */}
           <div className="pointer-events-none absolute bottom-0 left-0 right-0 flex items-end justify-start">
             <div
-              className={`max-w-[92%] truncate border-r-2 border-t-2 border-ink px-3 py-1 font-mono text-[11.5px] font-semibold transition-all duration-150 ${
+              className={`max-w-[92%] truncate border-r-2 border-t-2 border-line px-3 py-1 font-mono text-[11.5px] font-semibold transition-all duration-150 ${
                 hoveredUrl
-                  ? 'bg-ink text-acid'
+                  ? 'bg-ink text-brand-300'
                   : 'bg-parchment text-neutral-600'
               }`}
             >

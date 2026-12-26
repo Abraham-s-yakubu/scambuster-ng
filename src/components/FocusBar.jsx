@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MessageCircle, Smartphone, Mail, Sparkles, RotateCcw, ChevronDown } from 'lucide-react';
+import { MessageCircle, Smartphone, Mail, Shuffle, RotateCcw, ChevronDown } from 'lucide-react';
 import scenariosData from '../data/scenarios.json';
 import { PRACTICE_MODES, REVIEW_MODE, DEFAULT_ROUND_SIZE, FOCUS_ROUND_SIZE } from '../utils/deck';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -17,7 +17,7 @@ export default function FocusBar({ practiceMode, onSelectMode, reviewCount = 0 }
     onSelectMode(id);
   };
   return (
-    <div className="mb-3 flex flex-col items-stretch gap-2 sm:mb-6 sm:flex-row sm:items-center sm:gap-2.5 sm:border-2 sm:border-ink sm:bg-white sm:px-4 sm:py-2.5 sm:shadow-brutal-3">
+    <div className="mb-3 flex flex-col items-stretch gap-2 sm:mb-6 sm:flex-row sm:items-center sm:gap-2.5 sm:border-2 sm:border-line sm:bg-white sm:px-4 sm:py-2.5 sm:shadow-soft-3">
       <span className="hidden shrink-0 font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600 sm:inline">
         {t('focus.label')}
       </span>
@@ -25,14 +25,14 @@ export default function FocusBar({ practiceMode, onSelectMode, reviewCount = 0 }
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex w-full items-center justify-between gap-2 border-2 border-ink bg-white px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-ink sm:hidden"
+        className="inline-flex w-full items-center justify-between gap-2 rounded-2xl border-2 border-line bg-white px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-ink sm:hidden"
       >
         <span className="truncate">
           {t('focus.label')} #{currentLabel}
         </span>
         <span className="inline-flex shrink-0 items-center gap-1.5">
           {reviewCount > 0 && practiceMode !== REVIEW_MODE.id && (
-            <span className="border border-ink bg-blush px-1">{Math.min(reviewCount, FOCUS_ROUND_SIZE)} to review</span>
+            <span className="rounded-md border border-line bg-blush px-1">{Math.min(reviewCount, FOCUS_ROUND_SIZE)} to review</span>
           )}
           <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
         </span>
@@ -55,22 +55,22 @@ export default function FocusBar({ practiceMode, onSelectMode, reviewCount = 0 }
               ? Smartphone
               : mode.id === 'email_portal'
               ? Mail
-              : Sparkles;
+              : Shuffle;
           return (
             <button
               key={mode.id}
               type="button"
               onClick={() => pick(mode.id)}
-              className={`inline-flex shrink-0 snap-start items-center gap-1.5 border-2 border-ink px-2.5 py-1 font-mono text-[11px] font-bold uppercase transition-all active:translate-x-[1px] active:translate-y-[1px] ${
+              className={`inline-flex shrink-0 snap-start items-center gap-1.5 rounded-2xl border-2 border-line px-2.5 py-1 font-mono text-[11px] font-bold uppercase transition-all active:translate-x-[1px] active:translate-y-[1px] ${
                 active
-                  ? 'bg-acid text-ink shadow-brutal-2'
+                  ? 'bg-brand-600 text-white shadow-soft-2'
                   : 'bg-white text-ink hover:bg-parchment'
               }`}
             >
               <ModeIcon className="h-3.5 w-3.5" />
               <span>#{mode.label}</span>
               <span
-                className={`border border-ink px-1 text-[11px] ${
+                className={`rounded-md border border-line px-1 text-[11px] ${
                   active ? 'bg-white text-ink' : 'bg-white text-ink'
                 }`}
               >
@@ -83,15 +83,15 @@ export default function FocusBar({ practiceMode, onSelectMode, reviewCount = 0 }
           <button
             type="button"
             onClick={() => pick(REVIEW_MODE.id)}
-            className={`inline-flex shrink-0 snap-start items-center gap-1.5 border-2 border-ink px-2.5 py-1 font-mono text-[11px] font-bold uppercase transition-all active:translate-x-[1px] active:translate-y-[1px] ${
+            className={`inline-flex shrink-0 snap-start items-center gap-1.5 rounded-2xl border-2 border-line px-2.5 py-1 font-mono text-[11px] font-bold uppercase transition-all active:translate-x-[1px] active:translate-y-[1px] ${
               practiceMode === REVIEW_MODE.id
-                ? 'bg-acid text-ink shadow-brutal-2'
+                ? 'bg-brand-600 text-white shadow-soft-2'
                 : 'bg-blush text-ink hover:bg-white'
             }`}
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>{t('focus.review')}</span>
-            <span className="border border-ink bg-white px-1 text-[11px] text-ink">
+            <span className="rounded-md border border-line bg-white px-1 text-[11px] text-ink">
               {Math.min(reviewCount, FOCUS_ROUND_SIZE)}
             </span>
           </button>

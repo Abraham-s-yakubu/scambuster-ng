@@ -14,9 +14,8 @@ const en = {
   'nav.guideTitle': 'Nigeria Digital Safety Guide',
   'nav.timeTitle': 'Time spent on current message',
   'nav.case': 'CASE',
-  'nav.flash': 'FLASH',
   'nav.ticker':
-    'Verify senders, hover or tap links to check true domains, and never share 6-digit OTPs — stay scam-proof across Nigeria.',
+    'Check the sender and the real link address before you trust a message. Never share an OTP.',
 
   // Tools bar
   'tools.check': 'Check message',
@@ -36,7 +35,7 @@ const en = {
   'decision.titleEm': 'trust',
   'decision.titleB': ' this message?',
   'decision.intro':
-    'Tap any suspicious phrase, sender, or address bar inside the screen to flag clues for bonus Trust points. Wrong flags cancel out correct ones.',
+    'Tap the words that look wrong. A correct tap earns points; a wrong tap loses them.',
   'decision.needHint': 'Need a hint?',
   'decision.hint': 'Hint',
   'decision.hide': 'Hide',
@@ -49,16 +48,15 @@ const en = {
   'decision.q2': 'Hover or tap links to check exact domain spelling.',
   'decision.q3': 'Watch for fake alerts, OTP traps, or upfront fees.',
 
-  'results.cases': '{label} · {n} CASES',
-  'results.best': 'BEST: {n}/100',
   'results.intro':
-    'Click any case below to inspect why it was safe or a scam, or start a fresh mix from our {n}-case archive.',
+    'Tap a case to see why it was safe or a scam, or start a new round from {n} cases.',
   'results.revisitOne': '1 missed case will come back in a later round',
   'results.revisitMany': '{n} missed cases will come back in later rounds',
-  'results.trust': 'Trust Score',
+  'results.summary': '{right} of {total} right.',
+  'results.trust': 'Score',
   'results.correct': 'Correct Calls',
   'results.time': 'Total Time',
-  'results.archive': 'Case-by-Case Archive',
+  'results.archive': 'Your cases',
   'results.tapRow': 'Tap row to review',
   'results.scam': 'SCAM',
   'results.legit': 'LEGIT',
@@ -78,7 +76,7 @@ const en = {
   'results.guide': 'Safety Guide',
   'rank.champion': 'Scam-Proof Champion',
   'rank.sharp': 'Sharp Digital Citizen',
-  'rank.practice': 'Good Practice — Keep Going!',
+  'rank.practice': 'Keep practising',
 
   // Footer, offline, install
   'offline.banner': 'You’re offline. Practice, the checker and the checklist still work.',

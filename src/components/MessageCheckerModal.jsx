@@ -9,7 +9,7 @@ const LEVEL_STYLE = {
   [LEVELS.HIGH]: { box: 'bg-alert text-white', Icon: ShieldAlert },
   [LEVELS.MEDIUM]: { box: 'bg-blush text-ink', Icon: AlertTriangle },
   [LEVELS.LOW]: { box: 'bg-parchment text-ink', Icon: AlertTriangle },
-  [LEVELS.NONE]: { box: 'bg-acid text-ink', Icon: ShieldCheck },
+  [LEVELS.NONE]: { box: 'bg-brand-300 text-ink', Icon: ShieldCheck },
 };
 
 export default function MessageCheckerModal({ onClose, onOpenHelp }) {
@@ -57,7 +57,7 @@ export default function MessageCheckerModal({ onClose, onOpenHelp }) {
           maxLength={5000}
           placeholder={t('check.placeholder')}
           aria-label={t('check.title')}
-          className="w-full resize-y border-2 border-ink bg-parchment p-3 text-sm text-ink outline-none focus:bg-white"
+          className="w-full resize-y rounded-2xl border-2 border-line bg-parchment p-3 text-sm text-ink focus:bg-white"
         />
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -65,7 +65,7 @@ export default function MessageCheckerModal({ onClose, onOpenHelp }) {
             type="button"
             onClick={run}
             disabled={!text.trim()}
-            className="brutal-btn bg-acid px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-ink disabled:cursor-not-allowed disabled:opacity-50"
+            className="brutal-btn btn-primary px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider  disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t('check.run')}
           </button>
@@ -89,7 +89,7 @@ export default function MessageCheckerModal({ onClose, onOpenHelp }) {
 
         {result && (
           <div className="animate-slide-up space-y-3" aria-live="polite">
-            <div className={`flex items-start gap-3 border-2 border-ink p-4 ${style.box}`}>
+            <div className={`flex items-start gap-3 rounded-2xl border-2 border-line p-4 ${style.box}`}>
               <LevelIcon className="mt-0.5 h-5 w-5 shrink-0" />
               <div>
                 <p className="font-serif text-lg font-bold">
@@ -108,7 +108,7 @@ export default function MessageCheckerModal({ onClose, onOpenHelp }) {
                 </h3>
                 <ul className="mt-2 space-y-2">
                   {result.findings.map((f) => (
-                    <li key={f.id} className="border-2 border-ink bg-white p-3 text-sm">
+                    <li key={f.id} className="rounded-2xl border-2 border-line bg-white p-3 text-sm">
                       <p className="font-bold text-ink">{t(`check.rule.${f.id}.label`)}</p>
                       <p className="mt-1 leading-relaxed text-neutral-700">
                         {t(`check.rule.${f.id}.why`)}
@@ -136,7 +136,7 @@ export default function MessageCheckerModal({ onClose, onOpenHelp }) {
             <p className="text-xs leading-relaxed text-neutral-600">{t('check.disclaimer')}</p>
 
             {onOpenHelp && (
-              <div className="flex flex-wrap items-center gap-2.5 border-2 border-dashed border-ink/40 bg-parchment p-3">
+              <div className="flex flex-wrap items-center gap-2.5 border-2 border-dashed border-line/40 bg-parchment p-3">
                 <span className="text-sm text-ink">{t('check.sentAlready')}</span>
                 <button
                   type="button"

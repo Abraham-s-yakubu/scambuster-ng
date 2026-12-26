@@ -1,12 +1,12 @@
 """Generates the PWA icons in public/icons (requires Pillow: pip install pillow).
 
 Run from the repository root:  python3 scripts/generate-icons.py
-The artwork matches the in-app logo: acid-lime tile, ink border, shield with a tick.
+The artwork matches the in-app logo: green tile, white shield with a tick.
 """
 from PIL import Image, ImageDraw
 
-ACID = (204, 255, 0, 255)
-INK = (17, 17, 17, 255)
+BRAND = (27, 122, 78, 255)
+INK = (255, 255, 255, 255)  # drawing colour (white on green)
 SS = 4  # supersampling factor for smooth edges
 
 
@@ -18,11 +18,8 @@ def shield_points(cx, cy, w, h):
 
 def make(size, border, scale, path):
     s = size * SS
-    img = Image.new('RGBA', (s, s), ACID)
+    img = Image.new('RGBA', (s, s), BRAND)
     d = ImageDraw.Draw(img)
-    if border:
-        b = int(s * 0.04)
-        d.rectangle([b // 2, b // 2, s - 1 - b // 2, s - 1 - b // 2], outline=INK, width=b)
     w = s * scale
     h = w * 1.12
     cx, cy = s / 2, s / 2
