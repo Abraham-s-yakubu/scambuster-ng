@@ -21,13 +21,13 @@ export default function MobileActionBar({
 }) {
   const { t } = useLanguage();
   return (
-    <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t-2 border-ink bg-white px-3.5 pt-2.5 lg:hidden">
+    <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t-2 border-line bg-white px-3.5 pt-2.5 lg:hidden">
       <div className="mx-auto max-w-lg">
         {/* Micro utility row */}
         <div className="mb-2 flex items-center justify-between gap-2 font-mono text-[11px] font-bold uppercase">
           <div className="flex items-center gap-1.5">
             <span
-              className={`inline-flex items-center gap-1 border border-ink px-2 py-0.5 ${
+              className={`inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 ${
                 flaggedTotal > 0 ? 'bg-blush' : 'bg-parchment'
               }`}
             >
@@ -38,7 +38,7 @@ export default function MobileActionBar({
               <button
                 type="button"
                 onClick={onClearFlags}
-                className="border border-ink bg-white p-1 text-ink"
+                className="rounded-md border border-line bg-white p-1 text-ink"
                 aria-label={t('decision.clear')}
               >
                 <Eraser className="h-3 w-3" />
@@ -51,8 +51,8 @@ export default function MobileActionBar({
               <button
                 type="button"
                 onClick={onToggleHint}
-                className={`inline-flex items-center gap-1 border border-ink px-2 py-0.5 ${
-                  showHint ? 'bg-acid' : 'bg-parchment'
+                className={`inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 ${
+                  showHint ? 'bg-brand-300' : 'bg-parchment'
                 }`}
               >
                 <Lightbulb className="h-3 w-3" />
@@ -62,7 +62,7 @@ export default function MobileActionBar({
             <button
               type="button"
               onClick={onShuffle}
-              className="inline-flex items-center gap-1 border border-ink bg-parchment px-2 py-0.5"
+              className="inline-flex items-center gap-1 rounded-md border border-line bg-parchment px-2 py-0.5"
             >
               <RotateCcw className="h-3 w-3" />
               <span>{t('decision.shuffle')}</span>
@@ -70,12 +70,12 @@ export default function MobileActionBar({
           </div>
         </div>
 
-        {/* Side-by-side Brutalist Thumb Buttons */}
+        {/* Side-by-side thumb buttons */}
         <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
             onClick={() => onVerdict(true)}
-            className="brutal-btn flex min-h-[46px] items-center justify-center gap-1.5 bg-alert px-3 py-2.5 font-mono text-xs font-bold uppercase text-white"
+            className="brutal-btn flex min-h-[46px] items-center justify-center gap-1.5 btn-danger px-3 py-2.5 font-mono text-xs font-bold uppercase "
           >
             <ShieldAlert className="h-4 w-4 shrink-0" />
             <span>{t('decision.reportScamShort')}</span>
@@ -84,7 +84,7 @@ export default function MobileActionBar({
           <button
             type="button"
             onClick={() => onVerdict(false)}
-            className="brutal-btn flex min-h-[46px] items-center justify-center gap-1.5 bg-acid px-3 py-2.5 font-mono text-xs font-bold uppercase text-ink"
+            className="brutal-btn flex min-h-[46px] items-center justify-center gap-1.5 btn-primary px-3 py-2.5 font-mono text-xs font-bold uppercase "
           >
             <ShieldCheck className="h-4 w-4 shrink-0" />
             <span>{t('decision.looksSafeShort')}</span>

@@ -354,7 +354,7 @@ export default function App() {
   };
 
   return (
-    <div className="studio-canvas flex min-h-screen flex-col overflow-x-hidden text-ink">
+    <div className="studio-canvas flex min-h-svh flex-col overflow-x-hidden text-ink">
       <Navbar
         trustScore={trustScore}
         clock={clock}
@@ -377,11 +377,13 @@ export default function App() {
           isFinished ? 'pb-10' : 'pb-36 lg:pb-9'
         }`}
       >
-        <FocusBar
-          practiceMode={practiceMode}
-          reviewCount={reviewCount}
-          onSelectMode={(mode) => startNewRound({ mode })}
-        />
+        {!isFinished && (
+          <FocusBar
+            practiceMode={practiceMode}
+            reviewCount={reviewCount}
+            onSelectMode={(mode) => startNewRound({ mode })}
+          />
+        )}
 
         {isFinished ? (
           <Suspense fallback={null}>
@@ -411,7 +413,7 @@ export default function App() {
             <div className="min-w-0 lg:col-span-7 xl:col-span-8">
               {/* Mobile-only Hint Banner (above the phone so it is not pushed off-screen) */}
               {showHint && activeScenario.quickHint && (
-                <div className="animate-slide-up mb-4 flex items-start gap-2 border-2 border-ink bg-acid p-3.5 text-xs leading-relaxed text-ink shadow-brutal-3 lg:hidden">
+                <div className="animate-slide-up mb-4 flex items-start gap-2 rounded-2xl border-2 border-line bg-brand-300 p-3.5 text-xs leading-relaxed text-ink shadow-soft-3 lg:hidden">
                   <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
                   <span>{activeScenario.quickHint}</span>
                 </div>
@@ -426,7 +428,7 @@ export default function App() {
               />
             </div>
 
-            {/* Brutalist Decision Sidebar (Desktop primary, Hint/Analyst on Mobile) */}
+            {/* Decision sidebar (Desktop primary, Hint/Analyst on Mobile) */}
             <aside className="min-w-0 space-y-4 lg:col-span-5 xl:col-span-4">
               <div className="brutal-card hidden p-5 sm:p-6 lg:block">
                 <DecisionPanel
@@ -456,7 +458,7 @@ export default function App() {
         <AppFooter />
       </main>
 
-      {/* Brutalist Sticky Mobile Thumb-Zone Action Bar */}
+      {/* Sticky mobile action bar */}
       {!isFinished &&
         !feedback &&
         !showSafetyGuide &&

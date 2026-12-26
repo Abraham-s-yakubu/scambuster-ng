@@ -7,7 +7,7 @@ export default function ToolsBar({ onOpenChecker, onOpenHelp }) {
   const { t } = useLanguage();
 
   return (
-    <div className="border-b-2 border-ink bg-parchment">
+    <div className="border-b-2 border-line bg-parchment">
       <div className="mx-auto grid max-w-7xl grid-cols-2 items-stretch gap-2 px-3.5 py-1.5 sm:flex sm:flex-wrap sm:items-center sm:px-6">
         <button
           type="button"
@@ -20,7 +20,7 @@ export default function ToolsBar({ onOpenChecker, onOpenHelp }) {
         <button
           type="button"
           onClick={onOpenHelp}
-          className="brutal-btn inline-flex items-center justify-center gap-1.5 bg-alert px-2 py-1 text-center font-mono text-[11px] font-bold uppercase leading-tight text-white sm:px-2.5"
+          className="brutal-btn inline-flex items-center justify-center gap-1.5 btn-danger px-2 py-1 text-center font-mono text-[11px] font-bold uppercase leading-tight  sm:px-2.5"
         >
           <LifeBuoy className="h-3.5 w-3.5 shrink-0" />
           {t('tools.help')}

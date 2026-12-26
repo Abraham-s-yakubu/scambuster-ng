@@ -3,7 +3,7 @@ import React from 'react';
 // A short burst of paper squares. Pieces are fixed (not random) so a re-render
 // never restarts or reshuffles them. Hidden by CSS in Low-data mode and for
 // people who ask their device for less motion.
-const COLORS = ['bg-acid', 'bg-ink', 'bg-alert', 'bg-white'];
+const COLORS = ['bg-brand-400', 'bg-gold', 'bg-ink', 'bg-alert', 'bg-white'];
 
 function buildPieces(count) {
   return Array.from({ length: count }, (_, i) => {

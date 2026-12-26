@@ -17,12 +17,12 @@ function Switch({ checked, onChange, label }) {
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`relative h-6 w-11 shrink-0 border-2 border-ink transition-colors ${
-        checked ? 'bg-acid' : 'bg-white'
+      className={`relative h-6 w-11 shrink-0 rounded-2xl border-2 border-line transition-colors ${
+        checked ? 'bg-brand-300' : 'bg-white'
       }`}
     >
       <span
-        className={`absolute top-0.5 h-4 w-4 border-2 border-ink bg-ink transition-all ${
+        className={`absolute top-0.5 h-4 w-4 rounded-2xl border-2 border-line bg-ink transition-all ${
           checked ? 'left-[22px]' : 'left-0.5'
         }`}
       />
@@ -40,7 +40,7 @@ export default function AppFooter() {
   const [statsOn, setStatsOn] = useState(() => !analyticsIsOptedOut());
 
   return (
-    <footer className="mt-10 border-2 border-ink bg-white p-4 sm:p-5">
+    <footer className="mt-10 rounded-2xl border-2 border-line bg-white p-4 sm:p-5">
       <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-ink">
         {t('footer.title')}
       </h2>
@@ -88,7 +88,7 @@ export default function AppFooter() {
           <button
             type="button"
             onClick={install}
-            className="brutal-btn inline-flex items-center gap-2 bg-acid px-4 py-2 font-mono text-xs font-bold uppercase text-ink"
+            className="brutal-btn inline-flex items-center gap-2 btn-primary px-4 py-2 font-mono text-xs font-bold uppercase "
           >
             <Download className="h-4 w-4" />
             {t('footer.install')}

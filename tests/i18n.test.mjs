@@ -44,7 +44,7 @@ test('translate falls back to English, then to the key', () => {
   assert.equal(translate('xx', 'common.close'), 'Close');
   assert.equal(translate('en', 'does.not.exist'), 'does.not.exist');
   assert.equal(format('{a} of {b}', { a: 1 }), '1 of {b}');
-  assert.equal(translate('en', 'results.best', { n: 90 }), 'BEST: 90/100');
+  assert.equal(translate('en', 'results.summary', { right: 4, total: 6 }), '4 of 6 right.');
 });
 
 test('reporting channels use https/mailto/tel links and have sources', () => {

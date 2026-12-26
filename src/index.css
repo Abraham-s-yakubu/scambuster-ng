@@ -3,6 +3,18 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    /* Motion tokens. High-frequency actions use the short ones. */
+    --dur-instant: 90ms;
+    --dur-fast: 140ms;
+    --dur-base: 220ms;
+    --dur-slow: 360ms;
+    --dur-hero: 520ms;
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  }
+
   html,
   body {
     overflow-x: hidden;
@@ -12,45 +24,80 @@
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
+
+  /* A clear focus ring for keyboard users on every interactive element. */
+  :focus-visible {
+    outline: 3px solid theme('colors.brand.500');
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
 }
 
 @layer components {
-  .brutal-card {
-    border: 2px solid theme('colors.ink');
+  .surface {
+    border: 1.5px solid theme('colors.line');
+    border-radius: 1rem;
     background-color: #ffffff;
-    box-shadow: 4px 4px 0px theme('colors.ink');
+    box-shadow: theme('boxShadow.soft-3');
   }
 
+  /* Kept as aliases so older markup keeps working. */
+  .brutal-card,
   .brutal-card-sm {
-    border: 2px solid theme('colors.ink');
+    border: 1.5px solid theme('colors.line');
+    border-radius: 1rem;
     background-color: #ffffff;
-    box-shadow: 3px 3px 0px theme('colors.ink');
+    box-shadow: theme('boxShadow.soft-3');
   }
 
+  /* Tactile buttons: a darker edge of the same hue sits under the button and
+     squashes down when pressed. Colour comes from the btn-* classes. */
   .brutal-btn {
-    border: 2px solid theme('colors.ink');
-    box-shadow: 3px 3px 0px theme('colors.ink');
-    transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 120ms cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 120ms ease;
+    --btn-face: #ffffff;
+    --btn-edge: theme('colors.line');
+    --btn-ink: theme('colors.ink');
+    border: 1.5px solid var(--btn-edge);
+    border-radius: 0.875rem;
+    background-color: var(--btn-face);
+    color: var(--btn-ink);
+    box-shadow: 0 4px 0 0 var(--btn-edge);
+    transform: translateY(0);
+    transition: transform var(--dur-instant) var(--ease-out),
+      box-shadow var(--dur-instant) var(--ease-out),
+      background-color var(--dur-fast) ease;
   }
 
   .brutal-btn:hover {
-    transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0px theme('colors.ink');
+    filter: brightness(1.03);
   }
 
   .brutal-btn:active {
-    transform: translate(2px, 2px);
-    box-shadow: 0px 0px 0px theme('colors.ink');
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 0 var(--btn-edge);
+  }
+
+  .btn-primary {
+    --btn-face: theme('colors.brand.600');
+    --btn-edge: theme('colors.brand.800');
+    --btn-ink: #ffffff;
+  }
+
+  .btn-danger {
+    --btn-face: theme('colors.alert');
+    --btn-edge: #9f2820;
+    --btn-ink: #ffffff;
+  }
+
+  .btn-soft {
+    --btn-face: theme('colors.brand.100');
+    --btn-edge: theme('colors.brand.300');
+    --btn-ink: theme('colors.brand.900');
   }
 }
 
 @layer utilities {
   .studio-canvas {
     background-color: theme('colors.parchment');
-    background-image: radial-gradient(rgba(17, 17, 17, 0.08) 1px, transparent 1px);
-    background-size: 22px 22px;
   }
 
   .whatsapp-bg {

@@ -88,8 +88,8 @@ export default function MobileSimulator({
     1
   );
 
-  // Longer messages "take longer to type": between about 0.5 and 1.0 seconds.
-  const typingMs = 500 + Math.min(wordCount * 12, 500);
+  // A short, fixed pause: frequent actions should feel quick.
+  const typingMs = 350;
   useEffect(() => {
     if (!typing) return undefined;
     const id = setTimeout(() => setTyping(false), typingMs);
@@ -314,8 +314,8 @@ export default function MobileSimulator({
 
   return (
     <div className="mx-auto w-full max-w-[350px] select-none">
-      {/* Brutalist-Framed Phone Chassis */}
-      <div className="relative rounded-[2.25rem] border-[4px] border-ink bg-ink shadow-brutal-6 sm:rounded-[2.6rem] sm:border-[6px]">
+      {/* Phone chassis */}
+      <div className="relative rounded-[2.25rem] border-[4px] border-line bg-ink shadow-soft-6 sm:rounded-[2.6rem] sm:border-[6px]">
         {/* Side Hardware Buttons (hidden on narrow mobile) */}
         <div className="hidden sm:block absolute -left-[11px] top-24 h-8 w-[3px] rounded-l bg-[#333A46]" />
         <div className="hidden sm:block absolute -left-[11px] top-36 h-12 w-[3px] rounded-l bg-[#333A46]" />
