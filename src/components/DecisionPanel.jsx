@@ -32,6 +32,7 @@ export default function DecisionPanel({
           <span className="font-mono text-xs font-bold uppercase text-ink">
             {t('decision.case')} {currentIndex + 1}/{deckLength}
           </span>
+          {onShuffle && (
           <button
             type="button"
             onClick={onShuffle}
@@ -41,6 +42,7 @@ export default function DecisionPanel({
             <RotateCcw className="h-2.5 w-2.5" />
             {t('decision.shuffle')}
           </button>
+          )}
         </div>
         <div className="flex items-center gap-1.5">
           <span

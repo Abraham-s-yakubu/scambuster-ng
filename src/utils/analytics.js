@@ -14,7 +14,7 @@
 
 const OPT_OUT_KEY = 'scambuster_ng_analytics_off_v1';
 
-const MODES = /^(all|whatsapp|sms_voice|email_portal|review)$/;
+const MODES = /^(all|whatsapp|sms_voice|email_portal|review|lesson)$/;
 const SCENARIO = /^scenario_\d{1,3}$/;
 const LEVELS = /^(high|medium|low|none)$/;
 

@@ -7,7 +7,20 @@ import {
   DEFAULT_ROUND_SIZE,
   FOCUS_ROUND_SIZE,
   buildSessionDeck,
+  shuffleArray,
 } from './utils/deck';
+import { buildCourse, allLessons } from './utils/course';
+import {
+  emptyProgress,
+  sanitizeProgress,
+  recordLesson,
+  recordPractice,
+  getStreak,
+  getNextLesson,
+  getTotals,
+  isLessonUnlocked,
+  dayKey,
+} from './utils/progress';
 import {
   emptyState as emptySrs,
   startRound as startSrsRound,
@@ -23,16 +36,19 @@ import {
   getRankLabel,
   getRankId,
 } from './utils/scoring';
-import Navbar from './components/Navbar';
+import HomeHeader from './components/HomeHeader';
+import RoundBar from './components/RoundBar';
+import TabBar from './components/TabBar';
+import LearnScreen from './components/LearnScreen';
+import YouScreen from './components/YouScreen';
+import LessonResults from './components/LessonResults';
+import LeaveRoundDialog from './components/LeaveRoundDialog';
 import DeviceFrame from './components/DeviceFrame';
 import FeedbackModal from './components/FeedbackModal';
 import WelcomeTutorialModal from './components/WelcomeTutorialModal';
-import FocusBar from './components/FocusBar';
 import DecisionPanel from './components/DecisionPanel';
 import MobileActionBar from './components/MobileActionBar';
-import ToolsBar from './components/ToolsBar';
 import OfflineBanner from './components/OfflineBanner';
-import AppFooter from './components/AppFooter';
 import { analytics } from './utils/analytics';
 import { useClock } from './hooks/useClock';
 
@@ -49,6 +65,10 @@ const STORAGE_KEY = 'scambuster_ng_stats_v1';
 // returning players see the updated tutorial once.
 const TUTORIAL_KEY = 'scambuster_ng_tutorial_seen_v2';
 const SRS_KEY = 'scambuster_ng_srs_v1';
+const PROGRESS_KEY = 'scambuster_ng_course_v1';
+const COURSE = buildCourse(scenariosData);
+const LESSON_IDS = new Set(allLessons(COURSE).map((l) => l.id));
+const SCENARIO_BY_ID = new Map(scenariosData.map((s) => [s.id, s]));
 const APP_URL = 'https://scambuster-ng.vercel.app';
 const VALID_IDS = new Set(scenariosData.map((s) => s.id));
 
@@ -71,6 +91,22 @@ function loadSrs() {
 function saveSrs(state) {
   try {
     localStorage.setItem(SRS_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadProgress() {
+  try {
+    return sanitizeProgress(JSON.parse(localStorage.getItem(PROGRESS_KEY)), LESSON_IDS);
+  } catch {
+    return emptyProgress();
+  }
+}
+
+function saveProgress(state) {
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(state));
   } catch {
     // Ignore storage errors
   }
@@ -108,22 +144,15 @@ export default function App() {
   const [practiceMode, setPracticeMode] = useState('all');
   // Spaced repetition: starting the app starts a round, so the counter moves on.
   const [srs, setSrs] = useState(() => startSrsRound(loadSrs()));
-  const [sessionDeck, setSessionDeck] = useState(() => {
-    const initialSeen =
-      savedStats.seenIds.length >= scenariosData.length
-        ? new Set()
-        : new Set(savedStats.seenIds);
-    return buildSessionDeck(scenariosData, {
-      mode: 'all',
-      count: DEFAULT_ROUND_SIZE,
-      seenIds: initialSeen,
-      dueIds: new Set(getDueIds(srs, srs.round)),
-    });
-  });
+  // The deck of the round in progress. Empty until a lesson or practice round starts.
+  const [sessionDeck, setSessionDeck] = useState([]);
   // Scenarios in the current deck that the player has missed before.
-  const [revisitIds, setRevisitIds] = useState(
-    () => new Set(sessionDeck.filter((s) => srs.items[s.id]).map((s) => s.id))
-  );
+  const [revisitIds, setRevisitIds] = useState(() => new Set());
+  const [view, setView] = useState('learn'); // 'learn' | 'you' | 'play'
+  const [activeLesson, setActiveLesson] = useState(null);
+  const [roundOutcome, setRoundOutcome] = useState(null);
+  const [progress, setProgress] = useState(loadProgress);
+  const [showLeave, setShowLeave] = useState(false);
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [trustScore, setTrustScore] = useState(INITIAL_TRUST_SCORE);
@@ -145,6 +174,7 @@ export default function App() {
   const [shareStatus, setShareStatus] = useState(null); // null | 'copied' | 'failed'
 
   const activeScenario = sessionDeck[currentIndex];
+  const isPlaying = view === 'play';
 
   const handleCloseTutorial = () => {
     setShowTutorial(false);
@@ -159,8 +189,13 @@ export default function App() {
     saveSrs(srs);
   }, [srs]);
 
+  useEffect(() => {
+    saveProgress(progress);
+  }, [progress]);
+
   const clock = useClock(
-    !(feedback || isFinished || showSafetyGuide || showTutorial || showChecker || showHelp)
+    isPlaying &&
+      !(feedback || isFinished || showSafetyGuide || showTutorial || showChecker || showHelp || showLeave)
   );
 
   const handleTogglePart = (partId) => {
@@ -253,8 +288,23 @@ export default function App() {
     if (currentIndex + 1 < sessionDeck.length) {
       setCurrentIndex((prev) => prev + 1);
     } else {
+      const correct = history.filter((h) => h.isCorrect).length;
+      if (activeLesson) {
+        const res = recordLesson(progress, activeLesson.id, correct, sessionDeck.length);
+        setProgress(res.progress);
+        setRoundOutcome({
+          stars: res.stars,
+          xpGained: res.xpGained,
+          correct,
+          total: sessionDeck.length,
+        });
+      } else {
+        const res = recordPractice(progress, correct);
+        setProgress(res.progress);
+        setRoundOutcome({ xpGained: res.xpGained, correct, total: sessionDeck.length });
+      }
       setIsFinished(true);
-      analytics.track('round-complete', practiceMode);
+      analytics.track('round-complete', activeLesson ? 'lesson' : practiceMode);
     }
   };
 
@@ -283,6 +333,8 @@ export default function App() {
 
     analytics.track('round-start', mode);
     setPracticeMode(mode);
+    setActiveLesson(null);
+    setView('play');
     setSessionDeck(nextDeck);
     setRevisitIds(new Set(nextDeck.filter((s) => reviewIds.has(s.id)).map((s) => s.id)));
     setCurrentIndex(0);
@@ -296,11 +348,71 @@ export default function App() {
     setReviewItem(null);
     setHistory([]);
     setIsFinished(false);
+    setRoundOutcome(null);
     setShareStatus(null);
   };
 
+  const startLesson = (lesson) => {
+    const nextSrs = startSrsRound(srs);
+    setSrs(nextSrs);
+    const reviewIds = new Set(getReviewIds(nextSrs));
+    const deck = shuffleArray(
+      lesson.scenarioIds.map((id) => SCENARIO_BY_ID.get(id)).filter(Boolean)
+    );
+    analytics.track('round-start', 'lesson');
+    setPracticeMode('lesson');
+    setActiveLesson(lesson);
+    setView('play');
+    setSessionDeck(deck);
+    setRevisitIds(new Set(deck.filter((s) => reviewIds.has(s.id)).map((s) => s.id)));
+    setCurrentIndex(0);
+    setTrustScore(INITIAL_TRUST_SCORE);
+    clock.reset();
+    setTotalSeconds(0);
+    setFlaggedParts([]);
+    setSenderFlagged(false);
+    setShowHint(false);
+    setFeedback(null);
+    setReviewItem(null);
+    setHistory([]);
+    setIsFinished(false);
+    setRoundOutcome(null);
+    setShareStatus(null);
+  };
+
+  const goHome = (target = 'learn') => {
+    setShowLeave(false);
+    setActiveLesson(null);
+    setFeedback(null);
+    setReviewItem(null);
+    setHistory([]);
+    setIsFinished(false);
+    setRoundOutcome(null);
+    setSessionDeck([]);
+    setView(target);
+    window.scrollTo(0, 0);
+  };
+
+
   const handleShuffle = () =>
     startNewRound({ mode: practiceMode, count: sessionDeck.length });
+
+  // Lesson results: the lesson after this one in the same unit, if it is open.
+  const unitOfLesson = activeLesson
+    ? COURSE.find((u) => u.id === activeLesson.unitId)
+    : null;
+  const lessonIdx = unitOfLesson
+    ? unitOfLesson.lessons.findIndex((l) => l.id === activeLesson.id)
+    : -1;
+  const followingLesson =
+    unitOfLesson && lessonIdx >= 0 ? unitOfLesson.lessons[lessonIdx + 1] || null : null;
+  const followingOpen =
+    followingLesson && isLessonUnlocked(COURSE, progress, followingLesson.id);
+
+  const today = dayKey();
+  const streak = getStreak(progress.days, today);
+  const totals = getTotals(COURSE, progress);
+  const nextLesson = getNextLesson(COURSE, progress);
 
   const activeModeObj =
     practiceMode === REVIEW_MODE.id
@@ -353,67 +465,111 @@ export default function App() {
     setTimeout(() => setShareStatus(null), 2500);
   };
 
+  const tabProps = {
+    active: view === 'you' ? 'you' : 'learn',
+    onLearn: () => goHome('learn'),
+    onCheck: openChecker,
+    onHelp: openHelp,
+    onYou: () => goHome('you'),
+  };
+  const roundLabel = activeLesson
+    ? `${unitOfLesson?.title ?? ''} · ${activeLesson.title}`
+    : activeModeObj.label;
+  const modalOpen = showSafetyGuide || showTutorial || showChecker || showHelp;
+
   return (
     <div className="studio-canvas flex min-h-svh flex-col overflow-x-hidden text-ink">
-      <Navbar
-        trustScore={trustScore}
-        clock={clock}
-        currentIndex={currentIndex}
-        totalScenarios={sessionDeck.length}
-        analystMode={analystMode}
-        onToggleAnalystMode={() => setAnalystMode((prev) => !prev)}
-        onOpenSafetyGuide={() => setShowSafetyGuide(true)}
-        onOpenTutorial={() => setShowTutorial(true)}
-        completedIds={completedIds}
-        scenarios={sessionDeck}
-        isFinished={isFinished}
-      />
+      {isPlaying ? (
+        <RoundBar
+          label={roundLabel}
+          currentIndex={currentIndex}
+          total={sessionDeck.length}
+          completedCount={isFinished ? sessionDeck.length : history.length}
+          onLeave={() => (isFinished ? goHome('learn') : setShowLeave(true))}
+        />
+      ) : (
+        <HomeHeader streak={streak.count} xp={progress.xp} tabs={tabProps} />
+      )}
 
       <OfflineBanner />
-      <ToolsBar onOpenChecker={openChecker} onOpenHelp={openHelp} />
 
       <main
-        className={`mx-auto w-full max-w-7xl flex-1 px-3.5 py-3 sm:px-6 sm:py-4 lg:py-7 ${
-          isFinished ? 'pb-10' : 'pb-36 lg:pb-9'
+        className={`mx-auto w-full max-w-7xl flex-1 px-3.5 py-4 sm:px-6 sm:py-6 ${
+          isPlaying ? (isFinished ? 'pb-10' : 'pb-36 lg:pb-9') : 'pb-28 lg:pb-10'
         }`}
       >
-        {!isFinished && (
-          <FocusBar
-            practiceMode={practiceMode}
+        {view === 'learn' && (
+          <LearnScreen
+            course={COURSE}
+            progress={progress}
+            streak={streak}
+            nextLesson={nextLesson}
             reviewCount={reviewCount}
-            onSelectMode={(mode) => startNewRound({ mode })}
+            archiveSize={scenariosData.length}
+            onStartLesson={startLesson}
+            onStartPractice={startNewRound}
           />
         )}
 
-        {isFinished ? (
-          <Suspense fallback={null}>
-          <ResultsScreen
-            modeLabel={activeModeObj.label}
-            practiceMode={practiceMode}
-            deckLength={sessionDeck.length}
+        {view === 'you' && (
+          <YouScreen
+            totals={totals}
+            xp={progress.xp}
+            streak={streak}
             bestScore={savedStats.bestScore}
-            rankId={rankId}
-            archiveSize={scenariosData.length}
-            revisitCount={reviewCount}
-            trustScore={trustScore}
-            correctCount={correctCount}
-            totalSeconds={totalSeconds}
-            history={history}
-            shareStatus={shareStatus}
-            onReview={setReviewItem}
-            onStartRound={startNewRound}
-            onShare={handleShareSummary}
+            roundsCompleted={savedStats.roundsCompleted}
+            analystMode={analystMode}
+            onToggleAnalystMode={() => setAnalystMode((prev) => !prev)}
             onOpenSafetyGuide={() => setShowSafetyGuide(true)}
+            onOpenTutorial={() => setShowTutorial(true)}
           />
+        )}
+
+        {isPlaying && isFinished && roundOutcome && activeLesson && (
+          <LessonResults
+            unitTitle={unitOfLesson?.title ?? ''}
+            lessonTitle={activeLesson.title}
+            outcome={roundOutcome}
+            history={history}
+            hasNext={Boolean(followingOpen)}
+            onNext={() => startLesson(followingLesson)}
+            onRetry={() => startLesson(activeLesson)}
+            onHome={() => goHome('learn')}
+            onReview={setReviewItem}
+          />
+        )}
+
+        {isPlaying && isFinished && roundOutcome && !activeLesson && (
+          <Suspense fallback={null}>
+            <ResultsScreen
+              modeLabel={activeModeObj.label}
+              practiceMode={practiceMode}
+              deckLength={sessionDeck.length}
+              bestScore={savedStats.bestScore}
+              rankId={rankId}
+              archiveSize={scenariosData.length}
+              revisitCount={reviewCount}
+              trustScore={trustScore}
+              correctCount={correctCount}
+              xpGained={roundOutcome.xpGained}
+              totalSeconds={totalSeconds}
+              history={history}
+              shareStatus={shareStatus}
+              onReview={setReviewItem}
+              onStartRound={startNewRound}
+              onShare={handleShareSummary}
+              onOpenSafetyGuide={() => setShowSafetyGuide(true)}
+              onHome={() => goHome('learn')}
+            />
           </Suspense>
-        ) : (
-          /* Active Workspace */
+        )}
+
+        {isPlaying && !isFinished && activeScenario && (
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-            {/* Simulator Stage */}
+            {/* Simulator stage */}
             <div className="min-w-0 lg:col-span-7 xl:col-span-8">
-              {/* Mobile-only Hint Banner (above the phone so it is not pushed off-screen) */}
               {showHint && activeScenario.quickHint && (
-                <div className="animate-slide-up mb-4 flex items-start gap-2 rounded-2xl border-2 border-line bg-brand-300 p-3.5 text-xs leading-relaxed text-ink shadow-soft-3 lg:hidden">
+                <div className="animate-slide-up mb-4 flex items-start gap-2 rounded-2xl border-2 border-line bg-brand-100 p-3.5 text-xs leading-relaxed text-ink shadow-soft-3 lg:hidden">
                   <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
                   <span>{activeScenario.quickHint}</span>
                 </div>
@@ -428,7 +584,7 @@ export default function App() {
               />
             </div>
 
-            {/* Decision sidebar (Desktop primary, Hint/Analyst on Mobile) */}
+            {/* Decision sidebar (desktop) */}
             <aside className="min-w-0 space-y-4 lg:col-span-5 xl:col-span-4">
               <div className="brutal-card hidden p-5 sm:p-6 lg:block">
                 <DecisionPanel
@@ -439,12 +595,11 @@ export default function App() {
                   quickHint={activeScenario.quickHint}
                   onShowHint={() => setShowHint(true)}
                   onClearFlags={handleClearFlags}
-                  onShuffle={handleShuffle}
+                  onShuffle={activeLesson ? undefined : handleShuffle}
                   onVerdict={handleVerdict}
                 />
               </div>
 
-              {/* Analyst / Dev Inspector */}
               {analystMode && (
                 <div className="animate-slide-up">
                   <Suspense fallback={null}>
@@ -455,24 +610,23 @@ export default function App() {
             </aside>
           </div>
         )}
-        <AppFooter />
       </main>
 
-      {/* Sticky mobile action bar */}
-      {!isFinished &&
+      {/* Bottom tabs on the Learn and You screens (phones) */}
+      {!isPlaying && !modalOpen && <TabBar {...tabProps} />}
+
+      {/* Sticky mobile action bar during a case */}
+      {isPlaying &&
+        !isFinished &&
         !feedback &&
-        !showSafetyGuide &&
-        !showTutorial &&
-        !showChecker &&
-        !showHelp &&
+        !showLeave &&
+        !modalOpen &&
         activeScenario && (
           <MobileActionBar
             flaggedTotal={flaggedTotal}
             showHint={showHint}
             quickHint={activeScenario.quickHint}
             onToggleHint={() => setShowHint((prev) => !prev)}
-            onClearFlags={handleClearFlags}
-            onShuffle={handleShuffle}
             onVerdict={handleVerdict}
           />
         )}
@@ -504,13 +658,15 @@ export default function App() {
         />
       )}
 
+      {showLeave && (
+        <LeaveRoundDialog onStay={() => setShowLeave(false)} onLeave={() => goHome('learn')} />
+      )}
+
       <Suspense fallback={null}>
         {showSafetyGuide && <SafetyGuideModal onClose={() => setShowSafetyGuide(false)} />}
       </Suspense>
 
-      {showTutorial && (
-        <WelcomeTutorialModal onClose={handleCloseTutorial} />
-      )}
+      {showTutorial && <WelcomeTutorialModal onClose={handleCloseTutorial} />}
 
       <Suspense fallback={null}>
         {showChecker && (
