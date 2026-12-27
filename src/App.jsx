@@ -647,7 +647,7 @@ export default function App() {
 
             {/* Decision sidebar (desktop) */}
             <aside className="min-w-0 space-y-4 lg:col-span-5 xl:col-span-4">
-              <div className="brutal-card hidden p-5 sm:p-6 lg:block">
+              <div className="hidden lg:block">
                 <DecisionPanel
                   currentIndex={currentIndex}
                   deckLength={sessionDeck.length}

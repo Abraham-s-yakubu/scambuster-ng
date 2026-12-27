@@ -235,7 +235,7 @@ export default function FeedbackModal({
 
           {/* Clues the player flagged that were not actually suspicious */}
           {(falseFlaggedParts.length > 0 || falseSenderFlag) && (
-            <div className="border-2 border-dashed border-line bg-blush p-4">
+            <div className="rounded-xl border border-alert/30 bg-blush p-4">
               <h3 className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-ink">
                 <Flag className="h-3.5 w-3.5 text-alert" />
                 You Flagged These, But They Were Fine
