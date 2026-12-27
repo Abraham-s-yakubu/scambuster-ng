@@ -83,7 +83,7 @@ export default function LessonResults({
           <li key={item.scenarioId}>
             <button
               type="button"
-              onClick={() => onReview(item)}
+              onClick={(e) => onReview(item, e.currentTarget)}
               className="flex min-h-[56px] w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors duration-150 hover:bg-parchment"
             >
               {item.isCorrect ? (

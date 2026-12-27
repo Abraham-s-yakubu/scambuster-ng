@@ -16,6 +16,8 @@ import { DEFAULT_ROUND_SIZE, MARATHON_ROUND_SIZE } from '../utils/deck';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useCountUp } from '../hooks/useCountUp';
 import Confetti from './Confetti';
+import SwapIcon from './SwapIcon';
+import { pulse } from '../utils/motion';
 
 /** End-of-round summary with the case-by-case archive and replay/share actions. */
 export default function ResultsScreen({
@@ -106,7 +108,7 @@ export default function ResultsScreen({
           <button
             key={item.scenarioId}
             type="button"
-            onClick={() => onReview(item)}
+            onClick={(e) => onReview(item, e.currentTarget)}
             className="animate-slide-up flex w-full flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-line bg-white px-4 py-3 text-left text-sm shadow-soft-2 transition hover:bg-parchment"
             style={{ animationDelay: `${Math.min(idx, 12) * 60}ms` }}
           >
@@ -184,25 +186,23 @@ export default function ResultsScreen({
 
         <button
           type="button"
-          onClick={onShare}
+          onClick={(e) => {
+            pulse(e.currentTarget);
+            onShare();
+          }}
           className="brutal-btn inline-flex items-center gap-2 bg-white px-4 py-2.5 font-mono text-xs font-bold uppercase text-ink"
         >
-          {shareStatus === 'copied' ? (
-            <>
-              <Check className="h-4 w-4" />
-              <span>{t('results.copied')}</span>
-            </>
-          ) : shareStatus === 'failed' ? (
-            <>
-              <XCircle className="h-4 w-4" />
-              <span>{t('results.copyFailed')}</span>
-            </>
-          ) : (
-            <>
-              <Share2 className="h-4 w-4" />
-              <span>{t('results.share')}</span>
-            </>
-          )}
+          <SwapIcon
+            icon={shareStatus === 'copied' ? Check : shareStatus === 'failed' ? XCircle : Share2}
+            className="h-4 w-4"
+          />
+          <span>
+            {shareStatus === 'copied'
+              ? t('results.copied')
+              : shareStatus === 'failed'
+              ? t('results.copyFailed')
+              : t('results.share')}
+          </span>
         </button>
 
         {onHome && (

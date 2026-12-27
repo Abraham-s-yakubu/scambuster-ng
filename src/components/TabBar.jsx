@@ -1,6 +1,7 @@
 import React from 'react';
 import { GraduationCap, ScanSearch, LifeBuoy, UserRound } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { pulse } from '../utils/motion';
 
 /**
  * Main navigation: Learn and You are screens; Check and Help open the helper
@@ -49,7 +50,10 @@ export default function TabBar({ active, onLearn, onCheck, onHelp, onYou, varian
             <li key={id}>
               <button
                 type="button"
-                onClick={onClick}
+                onClick={(e) => {
+                  pulse(e.currentTarget.querySelector('span'));
+                  onClick();
+                }}
                 aria-current={on ? 'page' : undefined}
                 className={`flex min-h-[56px] w-full flex-col items-center justify-center gap-0.5 rounded-xl font-mono text-[11px] font-bold uppercase tracking-wide transition-colors duration-150 ${
                   on ? 'text-brand-700' : 'text-neutral-600'

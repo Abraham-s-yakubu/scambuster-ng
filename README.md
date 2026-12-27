@@ -24,6 +24,7 @@ ScamBuster NG is an interactive browser-based simulator for practicing how to sp
 - **Been scammed?:** a tick-off checklist of what to do in the first hour, with official reporting channels (bank, CBN, NPF-NCCC, EFCC, NCC)
 - **Spaced repetition:** scenarios you get wrong come back in later rounds (marked "Missed before"), and a "Review missed" round replays only those
 - **Works offline:** installable as an app (PWA); once loaded, practice, the message checker and the checklist work without a connection
+- **Motion that explains:** a pulse ring confirms a press, icons cross-fade with a small blur, each new case wipes in, the page behind a dialog steps back a little, and a case opens from its row on the results list (View Transitions, with a plain fallback). Frequent actions are quick (an answer sheet opens in about 120 ms). Only transform and opacity are animated; everything switches off with reduced motion and Low-data mode
 - **Playful feedback:** a confetti burst and stamped badge on a correct call, a shake on a miss, score pops, a clue-tap ripple, a "typing…" pause before WhatsApp messages appear, and a count-up on the results screen. All of it switches off in Low-data mode and when the device asks for reduced motion
 - **Low-data mode:** skips web fonts and animations; switched on automatically if the browser's Data Saver is on
 - **Optional anonymous usage counts:** off unless you configure it, no cookies, no personal data (see Data and Privacy)
@@ -162,7 +163,7 @@ The app can count anonymous events (for example which scenarios are missed most)
 1. Create a free GoatCounter site and note its address, for example `https://yourname.goatcounter.com`.
 2. In Vercel, add the environment variable `VITE_GOATCOUNTER_URL` = `https://yourname.goatcounter.com/count` and redeploy.
 
-Only the events listed in `src/utils/analytics.js` are ever sent, as a name such as `answer-missed/scenario_05`. No user id, no message text (the checker reports only the result level), no scores. Nothing is sent in development builds, when the browser sends Do Not Track or Global Privacy Control, or after the player switches "Share anonymous usage counts" off in the footer. In GoatCounter, the events list shows which scenarios are missed most.
+Only the events listed in `src/utils/analytics.js` are ever sent, as a name such as `answer-missed/scenario_05`. No user id, no message text (the checker reports only the result level), no scores. Nothing is sent in development builds, when the browser sends Do Not Track or Global Privacy Control, or after the player switches "Share anonymous usage counts" off on the You screen. In GoatCounter, the events list shows which scenarios are missed most.
 
 ## Hosting a free mirror
 

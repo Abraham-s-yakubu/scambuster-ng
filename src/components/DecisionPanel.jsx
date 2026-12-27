@@ -11,6 +11,7 @@ import {
   Eye,
 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { pulse } from '../utils/motion';
 
 /** Desktop decision card: clue counter, hint, verdict buttons and quick checks. */
 export default function DecisionPanel({
@@ -103,7 +104,10 @@ export default function DecisionPanel({
       <div className="mt-5 space-y-3">
         <button
           type="button"
-          onClick={() => onVerdict(true)}
+          onClick={(e) => {
+            pulse(e.currentTarget);
+            onVerdict(true);
+          }}
           className="brutal-btn flex w-full items-center justify-center gap-2 btn-danger px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider "
         >
           <ShieldAlert className="h-4 w-4" />
@@ -112,7 +116,10 @@ export default function DecisionPanel({
 
         <button
           type="button"
-          onClick={() => onVerdict(false)}
+          onClick={(e) => {
+            pulse(e.currentTarget);
+            onVerdict(false);
+          }}
           className="brutal-btn flex w-full items-center justify-center gap-2 btn-primary px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider "
         >
           <ShieldCheck className="h-4 w-4" />

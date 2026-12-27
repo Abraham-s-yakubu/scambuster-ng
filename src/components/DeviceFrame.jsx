@@ -23,7 +23,7 @@ export default function DeviceFrame({
       : 'bg-ink text-brand-300';
 
   return (
-    <section key={scenario.id} className="animate-stage-in flex flex-col">
+    <section key={scenario.id} className="reveal-wipe flex flex-col">
       {/* Context row */}
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 sm:mb-3.5">
         <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-700">

@@ -25,6 +25,7 @@ export default function FeedbackModal({
   analystMode,
   isLastScenario,
   isReviewMode = false,
+  morphed = false,
   onNext,
 }) {
   const [showForensics, setShowForensics] = useState(analystMode);
@@ -66,7 +67,7 @@ export default function FeedbackModal({
 
   return (
     <div
-      className="animate-backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-ink/55 p-0 sm:items-center sm:p-4"
+      className={`${isReviewMode ? 'animate-backdrop-in' : 'animate-backdrop-fast'} fixed inset-0 z-50 flex items-end justify-center bg-ink/55 p-0 sm:items-center sm:p-4`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="feedback-modal-title"
@@ -75,7 +76,9 @@ export default function FeedbackModal({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="animate-sheet-in modal-panel custom-scrollbar w-full max-w-2xl overflow-x-hidden overflow-y-auto rounded-2xl border-2 border-line bg-white shadow-soft-6 outline-none"
+        className={`${
+          morphed ? 'vt-case-card' : isReviewMode ? 'animate-sheet-in' : 'animate-sheet-fast'
+        } modal-panel custom-scrollbar w-full max-w-2xl overflow-x-hidden overflow-y-auto rounded-2xl border-2 border-line bg-white shadow-soft-6 outline-none`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Mobile Sheet Handle */}
