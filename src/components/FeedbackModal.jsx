@@ -11,7 +11,7 @@ import {
   ChevronUp,
   X,
 } from 'lucide-react';
-import AnalystPanel from './AnalystPanel';
+import AnalystPanel from './LazyAnalystPanel';
 import Confetti from './Confetti';
 import useDialogFocus from '../hooks/useDialogFocus';
 

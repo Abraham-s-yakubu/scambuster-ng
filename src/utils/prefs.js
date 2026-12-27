@@ -24,7 +24,7 @@ export function readLowData() {
   return browserSavesData();
 }
 
-/** Loads the self-hosted web fonts (about 120 KB). Skipped entirely in low-data mode. */
+/** Loads the self-hosted web fonts (about 80 KB). Skipped entirely in low-data mode. */
 export function loadFonts() {
   if (typeof document === 'undefined' || fontsRequested) return;
   fontsRequested = true;

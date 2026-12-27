@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Lightbulb } from 'lucide-react';
-import scenariosData from './data/scenarios.json';
+import scenarioIndex from './data/scenarioIndex.json';
 import {
   PRACTICE_MODES,
   REVIEW_MODE,
@@ -43,9 +43,11 @@ import TabBar from './components/TabBar';
 import LearnScreen from './components/LearnScreen';
 import YouScreen from './components/YouScreen';
 import LessonResults from './components/LessonResults';
+import LazyAnalystPanel from './components/LazyAnalystPanel';
 import LeaveRoundDialog from './components/LeaveRoundDialog';
 import ModalSkeleton from './components/ModalSkeleton';
 import { morph } from './utils/motion';
+import { useLanguage } from './i18n/LanguageContext';
 import { readLowData } from './utils/prefs';
 import DeviceFrame from './components/DeviceFrame';
 import FeedbackModal from './components/FeedbackModal';
@@ -63,10 +65,8 @@ const loaders = [
   () => import('./components/MessageCheckerModal'),
   () => import('./components/ScammedHelpModal'),
   () => import('./components/ResultsScreen'),
-  () => import('./components/AnalystPanel'),
 ];
-const [loadGuide, loadChecker, loadHelp, loadResults, loadAnalyst] = loaders;
-const AnalystPanel = lazy(loadAnalyst);
+const [loadGuide, loadChecker, loadHelp, loadResults] = loaders;
 const SafetyGuideModal = lazy(loadGuide);
 const ResultsScreen = lazy(loadResults);
 const MessageCheckerModal = lazy(loadChecker);
@@ -78,11 +78,23 @@ const STORAGE_KEY = 'scambuster_ng_stats_v1';
 const TUTORIAL_KEY = 'scambuster_ng_tutorial_seen_v2';
 const SRS_KEY = 'scambuster_ng_srs_v1';
 const PROGRESS_KEY = 'scambuster_ng_course_v1';
-const COURSE = buildCourse(scenariosData);
+// The home screen only needs a light index of the cases. The full text of the
+// 52 cases (about 30 KB compressed) loads when the first round starts, or when
+// the app is idle, so the first page load stays small.
+const ARCHIVE_SIZE = scenarioIndex.length;
+let scenariosCache = null;
+let scenariosPromise = null;
+const loadScenarios = () => {
+  scenariosPromise ??= import('./data/scenarios.json').then((m) => {
+    scenariosCache = m.default;
+    return scenariosCache;
+  });
+  return scenariosPromise;
+};
+const COURSE = buildCourse(scenarioIndex);
 const LESSON_IDS = new Set(allLessons(COURSE).map((l) => l.id));
-const SCENARIO_BY_ID = new Map(scenariosData.map((s) => [s.id, s]));
 const APP_URL = 'https://scambuster-ng.vercel.app';
-const VALID_IDS = new Set(scenariosData.map((s) => s.id));
+const VALID_IDS = new Set(scenarioIndex.map((s) => s.id));
 
 function hasSeenTutorial() {
   try {
@@ -151,6 +163,7 @@ function saveStats(stats) {
 }
 
 export default function App() {
+  const { t } = useLanguage();
   const [savedStats, setSavedStats] = useState(loadSavedStats);
   const [seenIds, setSeenIds] = useState(() => new Set(savedStats.seenIds));
   const [practiceMode, setPracticeMode] = useState('all');
@@ -165,6 +178,7 @@ export default function App() {
   const [roundOutcome, setRoundOutcome] = useState(null);
   const [progress, setProgress] = useState(loadProgress);
   const [showLeave, setShowLeave] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [reviewMorphed, setReviewMorphed] = useState(false);
   const reviewRowRef = useRef(null);
   const stageRef = useRef(null);
@@ -212,7 +226,10 @@ export default function App() {
   // instantly. Skipped in low-data mode, where the player chose to save data.
   useEffect(() => {
     if (readLowData()) return undefined;
-    const run = () => loaders.forEach((load) => load().catch(() => {}));
+    const run = () => {
+      loadScenarios().catch(() => {});
+      loaders.forEach((load) => load().catch(() => {}));
+    };
     if (typeof requestIdleCallback === 'function') {
       const id = requestIdleCallback(run, { timeout: 4000 });
       return () => cancelIdleCallback(id);
@@ -274,7 +291,7 @@ export default function App() {
         ? savedStats.roundsCompleted + 1
         : savedStats.roundsCompleted,
       seenIds:
-        nextSeen.size >= scenariosData.length ? [] : Array.from(nextSeen),
+        nextSeen.size >= ARCHIVE_SIZE ? [] : Array.from(nextSeen),
     };
     setSavedStats(updatedStats);
     saveStats(updatedStats);
@@ -336,13 +353,13 @@ export default function App() {
     }
   };
 
-  const startNewRound = ({
+  const beginRound = (scenariosData, {
     mode = practiceMode,
     count = null,
   } = {}) => {
     const previousFirstId = sessionDeck[0]?.id || null;
-    const nextSeen = seenIds.size >= scenariosData.length ? new Set() : seenIds;
-    if (seenIds.size >= scenariosData.length) {
+    const nextSeen = seenIds.size >= ARCHIVE_SIZE ? new Set() : seenIds;
+    if (seenIds.size >= ARCHIVE_SIZE) {
       setSeenIds(new Set());
     }
 
@@ -380,12 +397,31 @@ export default function App() {
     setShareStatus(null);
   };
 
-  const startLesson = (lesson) => {
+  // Runs `run` once the case text is available (straight away after the first load).
+  const withScenarios = (run) => {
+    if (scenariosCache) {
+      run(scenariosCache);
+      return;
+    }
+    setLoadFailed(false);
+    loadScenarios().then(run, () => {
+      scenariosPromise = null;
+      setLoadFailed(true);
+    });
+  };
+
+  const startNewRound = (options) => withScenarios((data) => beginRound(data, options));
+
+  const startLesson = (lesson) => withScenarios((data) => beginLesson(data, lesson));
+
+  const beginLesson = (scenariosData, lesson) => {
     const nextSrs = startSrsRound(srs);
     setSrs(nextSrs);
     const reviewIds = new Set(getReviewIds(nextSrs));
     const deck = shuffleArray(
-      lesson.scenarioIds.map((id) => SCENARIO_BY_ID.get(id)).filter(Boolean)
+      lesson.scenarioIds
+        .map((id) => scenariosData.find((s) => s.id === id))
+        .filter(Boolean)
     );
     analytics.track('round-start', 'lesson');
     setPracticeMode('lesson');
@@ -551,13 +587,18 @@ export default function App() {
       >
         {view === 'learn' && (
           <div key="learn" className="animate-view-in">
+          {loadFailed && (
+            <p role="alert" className="mx-auto mb-4 max-w-3xl rounded-xl border border-alert/30 bg-blush p-3 text-sm text-ink">
+              {t('learn.loadFailed')}
+            </p>
+          )}
           <LearnScreen
             course={COURSE}
             progress={progress}
             streak={streak}
             nextLesson={nextLesson}
             reviewCount={reviewCount}
-            archiveSize={scenariosData.length}
+            archiveSize={ARCHIVE_SIZE}
             onStartLesson={startLesson}
             onStartPractice={startNewRound}
           />
@@ -608,7 +649,7 @@ export default function App() {
               deckLength={sessionDeck.length}
               bestScore={savedStats.bestScore}
               rankId={rankId}
-              archiveSize={scenariosData.length}
+              archiveSize={ARCHIVE_SIZE}
               revisitCount={reviewCount}
               trustScore={trustScore}
               correctCount={correctCount}
@@ -663,9 +704,7 @@ export default function App() {
 
               {analystMode && (
                 <div className="animate-slide-up">
-                  <Suspense fallback={null}>
-                    <AnalystPanel analystData={activeScenario.analystData} />
-                  </Suspense>
+                  <LazyAnalystPanel analystData={activeScenario.analystData} />
                 </div>
               )}
             </aside>

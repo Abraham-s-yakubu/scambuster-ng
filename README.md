@@ -88,7 +88,8 @@ src/
 ├── components/             # Simulators, modals, and screen sections (LearnScreen, YouScreen, TabBar,
 │                           #   ResultsScreen, DecisionPanel, MobileActionBar)
 ├── data/
-│   ├── scenarios.json      # Scam and legitimate training scenarios
+│   ├── scenarios.json      # Scam and legitimate training scenarios (edit this one)
+│   ├── scenarioIndex.json  # Generated light index for the home screen; do not edit
 │   └── reportingChannels.js # Official reporting contacts (re-verify periodically)
 ├── hooks/                  # Dialog focus, online/install status
 ├── i18n/                   # UI strings (English) and the t() helper
@@ -132,7 +133,7 @@ Scenarios are stored in `src/data/scenarios.json`. Each scenario may include:
 
 The archive includes 52 scenarios across WhatsApp, SMS, voice calls, email and web portals (30 scams and 22 legitimate messages), covering fake visa/job offers, NIN-SIM linking threats, betting-tips and scholarship fees, family-emergency calls, fake app updates, e-signature links, hijacked-contact links, boss impersonation, loan and fine scams, utility and customs threats, robocalls, business email compromise, fake checkout and exam portals, and their genuine look-alikes. Rounds draw a balanced subset (6 cases for Random Mix, 8 for a focus mode, 20 for the Marathon), and each practice mode keeps a healthy scam/legit mix so that answering "scam" every time does not score well.
 
-To add a scenario, append a unique object to `scenarios.json` and follow the structure of the existing entries, then run:
+To add a scenario, append a unique object to `scenarios.json` and follow the structure of the existing entries, then run (this also refreshes `scenarioIndex.json`; `npm run dev` and `npm run build` do it automatically):
 
 ```bash
 npm run validate
@@ -152,7 +153,7 @@ The validator checks required fields, unique IDs, link `trueUrl`s, that legitima
 
 **Offline and install.** `public/sw.js` is a small hand-written service worker (no extra dependency). It caches the app shell and its hashed bundles, serves them cache-first, and falls back to the cached page when offline. `vite.config.js` stamps each build with an id so old caches are removed on deploy. It is registered only in production builds. To test offline: `npm run build && npm run preview`, open the site once, then switch the browser to offline in DevTools. Icons are in `public/icons` (regenerate with `python3 scripts/generate-icons.py`).
 
-**Low-data mode.** A switch at the bottom of the page. It skips loading the web fonts (about 120 KB) and turns off animations and blur. If the player never chose, it follows the browser's Data Saver setting.
+**Low-data mode.** A switch on the You screen. It skips loading the web fonts (about 80 KB) and turns off animations and blur. If the player never chose, it follows the browser's Data Saver setting.
 
 **Languages.** All UI text is in `src/i18n/strings.js` (English) and used through `t()`. To add a language, add a table to `STRINGS` and its code to `LANGUAGES`; `npm test` checks that keys and placeholders match English.
 

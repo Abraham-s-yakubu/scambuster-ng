@@ -7,7 +7,8 @@ export default {
         display: ['"Newsreader Variable"', 'Georgia', 'serif'],
         serif: ['"Newsreader Variable"', 'Georgia', 'serif'],
         sans: ['"Space Grotesk Variable"', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        // System monospace: saves a 40 KB font download for labels and addresses.
+        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', '"Roboto Mono"', '"Droid Sans Mono"', 'monospace'],
       },
       colors: {
         // One hue (about 153 degrees) for the whole brand scale.
