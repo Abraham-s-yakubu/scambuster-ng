@@ -18,6 +18,7 @@ import { useCountUp } from '../hooks/useCountUp';
 import Confetti from './Confetti';
 import SwapIcon from './SwapIcon';
 import { pulse } from '../utils/motion';
+import { compareChallenge } from '../utils/challenge';
 
 /** End-of-round summary with the case-by-case archive and replay/share actions. */
 export default function ResultsScreen({
@@ -37,6 +38,7 @@ export default function ResultsScreen({
   onReview,
   onStartRound,
   onShare,
+  challenge = null,
   onOpenSafetyGuide,
   onHome,
 }) {
@@ -60,6 +62,17 @@ export default function ResultsScreen({
           {xpGained > 0 && ` ${t('lesson.xp', { n: xpGained })}.`}
           {' '}{t('results.intro', { n: archiveSize })}
         </p>
+        {challenge && (
+          <p
+            role="status"
+            className="mt-3 max-w-md rounded-xl bg-brand-100 px-3 py-2 text-sm font-bold text-brand-900"
+          >
+            {t(`challenge.${compareChallenge(correctCount, challenge.correct)}`, {
+              mine: correctCount,
+              theirs: challenge.correct,
+            })}
+          </p>
+        )}
         {revisitCount > 0 && (
           <p className="mt-2 inline-flex items-center gap-1.5 rounded-2xl border-2 border-line bg-blush px-3 py-1 font-mono text-[11px] font-bold uppercase text-ink">
             {t(revisitCount === 1 ? 'results.revisitOne' : 'results.revisitMany', { n: revisitCount })}

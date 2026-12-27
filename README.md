@@ -10,6 +10,7 @@ ScamBuster NG is an interactive browser-based simulator for practicing how to sp
 
 - **Learn path:** 13 short lessons in five units (WhatsApp, text messages, email, websites, phone calls), easy to tricky, each mixing scams with genuine messages. Earn up to 3 stars per lesson (a star is needed to open the next lesson), points, and a daily streak. Progress is saved on the device only
 - Free practice: Random Mix, a 20-case Marathon, and Review missed
+- **Challenge a friend:** after a lesson or round, one tap shares "I got 4 out of 6, can you beat me?" with a link like `/?c=4-6`. The link carries only the two numbers (nothing else about the player). The friend sees a banner, plays a round of the same size, and is told whether they won
 - Bottom tab bar: Learn, Check, Help, You
 - Interactive clue tagging for suspicious senders, phrases, links, and domains
 - Immediate feedback with explanations and red flags

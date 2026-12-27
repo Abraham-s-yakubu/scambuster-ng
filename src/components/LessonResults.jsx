@@ -1,7 +1,9 @@
 import React from 'react';
-import { Star, CheckCircle2, XCircle, ChevronRight, ArrowRight, RotateCcw } from 'lucide-react';
+import { Star, CheckCircle2, XCircle, ChevronRight, ArrowRight, RotateCcw, Share2, Check } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import Confetti from './Confetti';
+import SwapIcon from './SwapIcon';
+import { pulse } from '../utils/motion';
 
 /** End of a lesson: stars, points, what to do next, and the cases to look back at. */
 export default function LessonResults({
@@ -14,6 +16,8 @@ export default function LessonResults({
   onRetry,
   onHome,
   onReview,
+  onShare,
+  shareStatus,
 }) {
   const { t } = useLanguage();
   const passed = outcome.stars >= 1;
@@ -72,6 +76,19 @@ export default function LessonResults({
           className="brutal-btn min-h-[48px] bg-white px-5 font-mono text-xs font-bold uppercase tracking-wider text-ink"
         >
           {t('lesson.back')}
+        </button>
+      </div>
+      <div className="mt-2.5 flex justify-center">
+        <button
+          type="button"
+          onClick={(e) => {
+            pulse(e.currentTarget);
+            onShare();
+          }}
+          className="inline-flex min-h-[48px] items-center gap-2 rounded-xl px-4 font-mono text-xs font-bold uppercase tracking-wider text-brand-800 hover:bg-brand-50"
+        >
+          <SwapIcon icon={shareStatus === 'copied' ? Check : Share2} className="h-4 w-4" />
+          <span>{shareStatus === 'copied' ? t('results.copied') : t('results.share')}</span>
         </button>
       </div>
 
