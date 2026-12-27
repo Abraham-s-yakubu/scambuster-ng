@@ -26,6 +26,8 @@ export const EVENTS = {
   'answer-missed': SCENARIO,
   'tool-opened': /^(checker|help)$/,
   'checker-result': LEVELS,
+  'share': /^(native|copy)$/,
+  'challenge-opened': null,
   'app-installed': null,
 };
 

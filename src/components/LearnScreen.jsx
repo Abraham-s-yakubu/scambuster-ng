@@ -28,6 +28,9 @@ export default function LearnScreen({
   archiveSize,
   onStartLesson,
   onStartPractice,
+  challenge,
+  onTakeChallenge,
+  onDismissChallenge,
 }) {
   const { t } = useLanguage();
   const lessonById = new Map(course.flatMap((u) => u.lessons.map((l) => [l.id, { l, u }])));
@@ -41,6 +44,37 @@ export default function LearnScreen({
 
   return (
     <div className="mx-auto max-w-3xl space-y-8 pb-6">
+      {challenge && (
+        <section
+          aria-labelledby="challenge-title"
+          className="animate-stage-in rounded-2xl border-2 border-brand-300 bg-brand-50 p-4 sm:p-5"
+        >
+          <h2 id="challenge-title" className="font-serif text-lg font-bold text-ink">
+            {t('challenge.title')}
+          </h2>
+          <p className="mt-1 text-sm text-neutral-700">
+            {t('challenge.body', { correct: challenge.correct, total: challenge.total })}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onClick={onTakeChallenge}
+              className="brutal-btn btn-primary inline-flex min-h-[48px] items-center gap-2 px-5 font-mono text-xs font-bold uppercase tracking-wider"
+            >
+              {t('challenge.take')}
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={onDismissChallenge}
+              className="min-h-[48px] rounded-xl px-4 font-mono text-xs font-bold uppercase tracking-wider text-neutral-700 hover:bg-white"
+            >
+              {t('challenge.dismiss')}
+            </button>
+          </div>
+        </section>
+      )}
+
       {next && (
         <section aria-labelledby="next-up" className="animate-stage-in rounded-2xl bg-brand-600 p-5 text-white shadow-soft-4 sm:p-6">
           <p id="next-up" className="font-mono text-[11px] font-bold uppercase tracking-wider text-brand-100">

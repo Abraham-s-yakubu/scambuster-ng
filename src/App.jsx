@@ -47,6 +47,7 @@ import LazyAnalystPanel from './components/LazyAnalystPanel';
 import LeaveRoundDialog from './components/LeaveRoundDialog';
 import ModalSkeleton from './components/ModalSkeleton';
 import { morph } from './utils/motion';
+import { shareOrigin, buildChallengeUrl, parseChallenge, challengeMessage } from './utils/challenge';
 import { useLanguage } from './i18n/LanguageContext';
 import { readLowData } from './utils/prefs';
 import DeviceFrame from './components/DeviceFrame';
@@ -93,7 +94,6 @@ const loadScenarios = () => {
 };
 const COURSE = buildCourse(scenarioIndex);
 const LESSON_IDS = new Set(allLessons(COURSE).map((l) => l.id));
-const APP_URL = 'https://scambuster-ng.vercel.app';
 const VALID_IDS = new Set(scenarioIndex.map((s) => s.id));
 
 function hasSeenTutorial() {
@@ -179,6 +179,17 @@ export default function App() {
   const [progress, setProgress] = useState(loadProgress);
   const [showLeave, setShowLeave] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
+  // A friend's score from a shared link (?c=4-6). Only the two numbers are read.
+  const [challenge, setChallenge] = useState(() => {
+    const c = parseChallenge(window.location.search);
+    if (c) {
+      analytics.track('challenge-opened');
+      // Remove it from the address bar so a reload or a re-share does not repeat it.
+      window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+    }
+    return c;
+  });
+  const [challengeRound, setChallengeRound] = useState(false);
   const [reviewMorphed, setReviewMorphed] = useState(false);
   const reviewRowRef = useRef(null);
   const stageRef = useRef(null);
@@ -356,6 +367,7 @@ export default function App() {
   const beginRound = (scenariosData, {
     mode = practiceMode,
     count = null,
+    isChallenge = false,
   } = {}) => {
     const previousFirstId = sessionDeck[0]?.id || null;
     const nextSeen = seenIds.size >= ARCHIVE_SIZE ? new Set() : seenIds;
@@ -379,6 +391,7 @@ export default function App() {
     analytics.track('round-start', mode);
     setPracticeMode(mode);
     setActiveLesson(null);
+    setChallengeRound(isChallenge);
     setView('play');
     setSessionDeck(nextDeck);
     setRevisitIds(new Set(nextDeck.filter((s) => reviewIds.has(s.id)).map((s) => s.id)));
@@ -426,6 +439,7 @@ export default function App() {
     analytics.track('round-start', 'lesson');
     setPracticeMode('lesson');
     setActiveLesson(lesson);
+    setChallengeRound(false);
     setView('play');
     setSessionDeck(deck);
     setRevisitIds(new Set(deck.filter((s) => reviewIds.has(s.id)).map((s) => s.id)));
@@ -446,6 +460,8 @@ export default function App() {
 
   const goHome = (target = 'learn') => {
     setShowLeave(false);
+    if (challengeRound && isFinished) setChallenge(null); // the challenge has been played
+    setChallengeRound(false);
     setActiveLesson(null);
     setFeedback(null);
     setReviewItem(null);
@@ -501,32 +517,36 @@ export default function App() {
     setShowHelp(true);
   };
 
-  const handleShareSummary = async () => {
-    const summaryText = `ScamBuster NG Result: ${trustScore}/100 Trust Score (${correctCount}/${sessionDeck.length} scenarios right in ${totalSeconds}s) — Rank: ${rankLabel}. Stay alert against fake bank alerts, WhatsApp OTP hijacks & spoofed links!`;
+  // Shares a score as a challenge link: native share sheet (WhatsApp, SMS, ...)
+  // where there is one, otherwise the clipboard.
+  const handleShareScore = async (correct, total) => {
+    const url = buildChallengeUrl(shareOrigin(window.location), correct, total);
+    const text = challengeMessage(correct, total, url);
 
-    // Prefer the native share sheet (WhatsApp, SMS, ...) where available.
     if (typeof navigator.share === 'function') {
       try {
-        await navigator.share({
-          title: 'ScamBuster NG',
-          text: summaryText,
-          url: APP_URL,
-        });
+        await navigator.share({ title: 'ScamBuster NG', text });
+        analytics.track('share', 'native');
         return;
       } catch (err) {
-        if (err?.name === 'AbortError') return; // User closed the share sheet
+        if (err?.name === 'AbortError') return; // The player closed the share sheet
         // Otherwise fall through to the clipboard.
       }
     }
 
     try {
-      await navigator.clipboard.writeText(`${summaryText} ${APP_URL}`);
+      await navigator.clipboard.writeText(text);
+      analytics.track('share', 'copy');
       setShareStatus('copied');
     } catch {
       // Clipboard can be blocked, e.g. inside some in-app browsers.
       setShareStatus('failed');
     }
     setTimeout(() => setShareStatus(null), 2500);
+  };
+
+  const takeChallenge = () => {
+    startNewRound({ mode: 'all', count: challenge.total, isChallenge: true });
   };
 
   // Opening a case from the results list grows the row into the answer sheet.
@@ -601,6 +621,9 @@ export default function App() {
             archiveSize={ARCHIVE_SIZE}
             onStartLesson={startLesson}
             onStartPractice={startNewRound}
+            challenge={challenge}
+            onTakeChallenge={takeChallenge}
+            onDismissChallenge={() => setChallenge(null)}
           />
           </div>
         )}
@@ -632,6 +655,8 @@ export default function App() {
             onRetry={() => startLesson(activeLesson)}
             onHome={() => goHome('learn')}
             onReview={openReview}
+            onShare={() => handleShareScore(roundOutcome.correct, roundOutcome.total)}
+            shareStatus={shareStatus}
           />
         )}
 
@@ -659,7 +684,8 @@ export default function App() {
               shareStatus={shareStatus}
               onReview={openReview}
               onStartRound={startNewRound}
-              onShare={handleShareSummary}
+              onShare={() => handleShareScore(correctCount, sessionDeck.length)}
+              challenge={challengeRound ? challenge : null}
               onOpenSafetyGuide={() => setShowSafetyGuide(true)}
               onHome={() => goHome('learn')}
             />
