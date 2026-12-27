@@ -2,10 +2,13 @@ import React from 'react';
 import {
   Flag,
   Lightbulb,
+  X,
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { pulse } from '../utils/motion';
+import SwapIcon from './SwapIcon';
 
 /** Sticky thumb-zone action bar shown on small screens. */
 export default function MobileActionBar({
@@ -37,7 +40,7 @@ export default function MobileActionBar({
                 showHint ? 'bg-brand-200 text-ink' : 'bg-parchment text-ink'
               }`}
             >
-              <Lightbulb className="h-3.5 w-3.5" />
+              <SwapIcon icon={showHint ? X : Lightbulb} className="h-3.5 w-3.5" />
               <span>{showHint ? t('decision.hide') : t('decision.hint')}</span>
             </button>
           )}
@@ -47,7 +50,10 @@ export default function MobileActionBar({
         <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
-            onClick={() => onVerdict(true)}
+            onClick={(e) => {
+              pulse(e.currentTarget);
+              onVerdict(true);
+            }}
             className="brutal-btn flex min-h-[48px] items-center justify-center gap-1.5 btn-danger px-3 py-2.5 font-mono text-xs font-bold uppercase "
           >
             <ShieldAlert className="h-4 w-4 shrink-0" />
@@ -56,7 +62,10 @@ export default function MobileActionBar({
 
           <button
             type="button"
-            onClick={() => onVerdict(false)}
+            onClick={(e) => {
+              pulse(e.currentTarget);
+              onVerdict(false);
+            }}
             className="brutal-btn flex min-h-[48px] items-center justify-center gap-1.5 btn-primary px-3 py-2.5 font-mono text-xs font-bold uppercase "
           >
             <ShieldCheck className="h-4 w-4 shrink-0" />

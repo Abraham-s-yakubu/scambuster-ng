@@ -390,3 +390,146 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Motion pass ---------- */
+
+/* Pulse ring: confirms a press. Transform and opacity only. */
+.pulse-go {
+  position: relative;
+}
+.pulse-go::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid currentColor;
+  pointer-events: none;
+  animation: pulseRing 420ms var(--ease-out) both;
+}
+@keyframes pulseRing {
+  from { transform: scale(1); opacity: 0.5; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+
+/* Icon swap: scale 0.8 to 1 with a 4 px blur that clears. */
+.swap-in {
+  animation: swapIn var(--dur-fast) var(--ease-out) both;
+}
+.swap-out {
+  animation: swapOut var(--dur-fast) var(--ease-in) both;
+}
+@keyframes swapIn {
+  from { opacity: 0; transform: scale(0.8); filter: blur(4px); }
+  to { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+@keyframes swapOut {
+  from { opacity: 1; transform: scale(1); filter: blur(0); }
+  to { opacity: 0; transform: scale(0.8); filter: blur(4px); }
+}
+
+/* New case: the device wipes in from the left edge (masked reveal). Short,
+   because it happens on every case. */
+.reveal-wipe {
+  animation: wipeIn var(--dur-base) var(--ease-out) both;
+}
+@keyframes wipeIn {
+  from { clip-path: inset(0 100% 0 0 round 24px); opacity: 0.6; }
+  to { clip-path: inset(0 0 0 0 round 24px); opacity: 1; }
+}
+
+/* Switching between Learn and You. */
+.animate-view-in {
+  animation: viewIn var(--dur-fast) var(--ease-out) both;
+}
+@keyframes viewIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* An answer sheet opens many times a session, so it is quick (about 120 ms). */
+.animate-sheet-fast {
+  animation: sheetIn 120ms var(--ease-out) both;
+}
+@media (min-width: 640px) {
+  .animate-sheet-fast {
+    animation: modalIn 120ms var(--ease-out) both;
+  }
+}
+.animate-backdrop-fast {
+  animation: backdropIn 100ms ease-out both;
+}
+
+/* Stage the focus: while a dialog is open the page behind steps back a little.
+   No blur. The transform origin is set to the middle of the visible screen by
+   App.jsx so a scrolled page does not drift. */
+.app-stage {
+  transition: transform var(--dur-base) var(--ease-standard);
+}
+.app-stage[data-staged='true'] {
+  transform: scale(0.97);
+}
+
+/* Lazy screens: placeholder that appears only if loading takes a moment. */
+.skeleton-sheet {
+  opacity: 0;
+  animation: backdropIn var(--dur-fast) ease-out 150ms both;
+}
+.skeleton-bar {
+  background: linear-gradient(90deg, #ebe8de 25%, #f7f5ef 50%, #ebe8de 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.2s linear infinite;
+}
+@keyframes skeletonShimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* Shared-element transition between a results row and its answer sheet. */
+.vt-case-card {
+  view-transition-name: case-card;
+}
+::view-transition-group(case-card) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-fast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-stage,
+  .app-stage[data-staged='true'] {
+    transform: none !important;
+    transition: none !important;
+  }
+  .reveal-wipe,
+  .animate-view-in,
+  .animate-sheet-fast,
+  .animate-backdrop-fast,
+  .swap-in,
+  .swap-out,
+  .pulse-go::after,
+  .skeleton-bar {
+    animation: none !important;
+  }
+}
+[data-low-data='1'] .app-stage[data-staged='true'] {
+  transform: none !important;
+}
+
+.skeleton-delay {
+  opacity: 0;
+  animation: backdropIn var(--dur-fast) ease-out 150ms both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-sheet,
+  .skeleton-delay {
+    opacity: 1;
+    animation: none !important;
+  }
+}
+[data-low-data='1'] .skeleton-sheet,
+[data-low-data='1'] .skeleton-delay {
+  opacity: 1;
+}

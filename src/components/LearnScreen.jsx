@@ -1,6 +1,7 @@
 import React from 'react';
 import { Check, Lock, Star, ArrowRight, Shuffle, Layers, RotateCcw } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { pulse } from '../utils/motion';
 import { isLessonUnlocked } from '../utils/progress';
 import { DEFAULT_ROUND_SIZE, MARATHON_ROUND_SIZE } from '../utils/deck';
 
@@ -51,7 +52,10 @@ export default function LearnScreen({
           </p>
           <button
             type="button"
-            onClick={() => onStartLesson(next.l)}
+            onClick={(e) => {
+              pulse(e.currentTarget);
+              onStartLesson(next.l);
+            }}
             className="brutal-btn mt-4 inline-flex min-h-[48px] items-center gap-2 bg-white px-5 font-mono text-xs font-bold uppercase tracking-wider text-brand-800"
           >
             {t('learn.start')}

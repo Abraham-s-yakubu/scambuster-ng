@@ -1,4 +1,5 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Lightbulb } from 'lucide-react';
 import scenariosData from './data/scenarios.json';
 import {
@@ -43,6 +44,9 @@ import LearnScreen from './components/LearnScreen';
 import YouScreen from './components/YouScreen';
 import LessonResults from './components/LessonResults';
 import LeaveRoundDialog from './components/LeaveRoundDialog';
+import ModalSkeleton from './components/ModalSkeleton';
+import { morph } from './utils/motion';
+import { readLowData } from './utils/prefs';
 import DeviceFrame from './components/DeviceFrame';
 import FeedbackModal from './components/FeedbackModal';
 import WelcomeTutorialModal from './components/WelcomeTutorialModal';
@@ -54,11 +58,19 @@ import { useClock } from './hooks/useClock';
 
 // Screens that are not needed on the first paint load on demand. The service
 // worker saves these chunks when it installs, so they still open offline.
-const AnalystPanel = lazy(() => import('./components/AnalystPanel'));
-const SafetyGuideModal = lazy(() => import('./components/SafetyGuideModal'));
-const ResultsScreen = lazy(() => import('./components/ResultsScreen'));
-const MessageCheckerModal = lazy(() => import('./components/MessageCheckerModal'));
-const ScammedHelpModal = lazy(() => import('./components/ScammedHelpModal'));
+const loaders = [
+  () => import('./components/SafetyGuideModal'),
+  () => import('./components/MessageCheckerModal'),
+  () => import('./components/ScammedHelpModal'),
+  () => import('./components/ResultsScreen'),
+  () => import('./components/AnalystPanel'),
+];
+const [loadGuide, loadChecker, loadHelp, loadResults, loadAnalyst] = loaders;
+const AnalystPanel = lazy(loadAnalyst);
+const SafetyGuideModal = lazy(loadGuide);
+const ResultsScreen = lazy(loadResults);
+const MessageCheckerModal = lazy(loadChecker);
+const ScammedHelpModal = lazy(loadHelp);
 
 const STORAGE_KEY = 'scambuster_ng_stats_v1';
 // Bumped to v2 when the message checker and scam-recovery guide were added, so
@@ -153,6 +165,9 @@ export default function App() {
   const [roundOutcome, setRoundOutcome] = useState(null);
   const [progress, setProgress] = useState(loadProgress);
   const [showLeave, setShowLeave] = useState(false);
+  const [reviewMorphed, setReviewMorphed] = useState(false);
+  const reviewRowRef = useRef(null);
+  const stageRef = useRef(null);
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [trustScore, setTrustScore] = useState(INITIAL_TRUST_SCORE);
@@ -192,6 +207,19 @@ export default function App() {
   useEffect(() => {
     saveProgress(progress);
   }, [progress]);
+
+  // Warm the screens that open from a tap, once the app is idle, so they open
+  // instantly. Skipped in low-data mode, where the player chose to save data.
+  useEffect(() => {
+    if (readLowData()) return undefined;
+    const run = () => loaders.forEach((load) => load().catch(() => {}));
+    if (typeof requestIdleCallback === 'function') {
+      const id = requestIdleCallback(run, { timeout: 4000 });
+      return () => cancelIdleCallback(id);
+    }
+    const id = setTimeout(run, 2500);
+    return () => clearTimeout(id);
+  }, []);
 
   const clock = useClock(
     isPlaying &&
@@ -465,6 +493,26 @@ export default function App() {
     setTimeout(() => setShareStatus(null), 2500);
   };
 
+  // Opening a case from the results list grows the row into the answer sheet.
+  const openReview = (item, rowEl) => {
+    reviewRowRef.current = rowEl || null;
+    const did = morph(() => setReviewItem(item), rowEl, { flush: flushSync });
+    setReviewMorphed(did);
+  };
+  const closeReview = () => {
+    const row = reviewRowRef.current;
+    morph(() => setReviewItem(null), row, { flush: flushSync, closing: reviewMorphed });
+  };
+
+  const modalOpen = showSafetyGuide || showTutorial || showChecker || showHelp;
+  const staged = Boolean(feedback || reviewItem || showLeave || modalOpen);
+  useEffect(() => {
+    const el = stageRef.current;
+    if (el && staged) {
+      el.style.transformOrigin = `50% ${window.scrollY + window.innerHeight / 2}px`;
+    }
+  }, [staged]);
+
   const tabProps = {
     active: view === 'you' ? 'you' : 'learn',
     onLearn: () => goHome('learn'),
@@ -475,10 +523,13 @@ export default function App() {
   const roundLabel = activeLesson
     ? `${unitOfLesson?.title ?? ''} · ${activeLesson.title}`
     : activeModeObj.label;
-  const modalOpen = showSafetyGuide || showTutorial || showChecker || showHelp;
-
   return (
-    <div className="studio-canvas flex min-h-svh flex-col overflow-x-hidden text-ink">
+    <>
+    <div
+      ref={stageRef}
+      data-staged={staged ? 'true' : 'false'}
+      className="app-stage studio-canvas flex min-h-svh flex-col overflow-x-hidden text-ink"
+    >
       {isPlaying ? (
         <RoundBar
           label={roundLabel}
@@ -499,6 +550,7 @@ export default function App() {
         }`}
       >
         {view === 'learn' && (
+          <div key="learn" className="animate-view-in">
           <LearnScreen
             course={COURSE}
             progress={progress}
@@ -509,9 +561,11 @@ export default function App() {
             onStartLesson={startLesson}
             onStartPractice={startNewRound}
           />
+          </div>
         )}
 
         {view === 'you' && (
+          <div key="you" className="animate-view-in">
           <YouScreen
             totals={totals}
             xp={progress.xp}
@@ -523,6 +577,7 @@ export default function App() {
             onOpenSafetyGuide={() => setShowSafetyGuide(true)}
             onOpenTutorial={() => setShowTutorial(true)}
           />
+          </div>
         )}
 
         {isPlaying && isFinished && roundOutcome && activeLesson && (
@@ -535,12 +590,18 @@ export default function App() {
             onNext={() => startLesson(followingLesson)}
             onRetry={() => startLesson(activeLesson)}
             onHome={() => goHome('learn')}
-            onReview={setReviewItem}
+            onReview={openReview}
           />
         )}
 
         {isPlaying && isFinished && roundOutcome && !activeLesson && (
-          <Suspense fallback={null}>
+          <Suspense
+            fallback={
+              <div className="skeleton-delay mx-auto max-w-2xl">
+                <div className="skeleton-bar h-80 rounded-2xl" />
+              </div>
+            }
+          >
             <ResultsScreen
               modeLabel={activeModeObj.label}
               practiceMode={practiceMode}
@@ -555,7 +616,7 @@ export default function App() {
               totalSeconds={totalSeconds}
               history={history}
               shareStatus={shareStatus}
-              onReview={setReviewItem}
+              onReview={openReview}
               onStartRound={startNewRound}
               onShare={handleShareSummary}
               onOpenSafetyGuide={() => setShowSafetyGuide(true)}
@@ -631,6 +692,8 @@ export default function App() {
           />
         )}
 
+    </div>
+
       {feedback && activeScenario && (
         <FeedbackModal
           scenario={activeScenario}
@@ -654,7 +717,8 @@ export default function App() {
           senderFlagged={reviewItem.senderFlagged}
           analystMode={analystMode}
           isReviewMode
-          onNext={() => setReviewItem(null)}
+          morphed={reviewMorphed}
+          onNext={closeReview}
         />
       )}
 
@@ -662,13 +726,13 @@ export default function App() {
         <LeaveRoundDialog onStay={() => setShowLeave(false)} onLeave={() => goHome('learn')} />
       )}
 
-      <Suspense fallback={null}>
+      <Suspense fallback={<ModalSkeleton />}>
         {showSafetyGuide && <SafetyGuideModal onClose={() => setShowSafetyGuide(false)} />}
       </Suspense>
 
       {showTutorial && <WelcomeTutorialModal onClose={handleCloseTutorial} />}
 
-      <Suspense fallback={null}>
+      <Suspense fallback={<ModalSkeleton />}>
         {showChecker && (
           <MessageCheckerModal onClose={() => setShowChecker(false)} onOpenHelp={openHelp} />
         )}
@@ -676,6 +740,6 @@ export default function App() {
           <ScammedHelpModal onClose={() => setShowHelp(false)} onOpenChecker={openChecker} />
         )}
       </Suspense>
-    </div>
+    </>
   );
 }
