@@ -128,7 +128,7 @@ export default function DecisionPanel({
       </div>
 
       {/* Dashed Editorial Quick Checks */}
-      <div className="mt-5 border-2 border-dashed border-line/40 bg-parchment p-3.5">
+      <div className="mt-5 rounded-xl border border-line bg-parchment p-3.5">
         <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-600">
           {t('decision.quickChecks')}
         </p>

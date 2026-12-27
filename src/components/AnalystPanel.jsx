@@ -77,7 +77,7 @@ export default function AnalystPanel({ analystData, compact = false }) {
       </div>
 
       {/* Domain Age & Vector */}
-      <div className="mt-3 space-y-2 border-2 border-dashed border-line/40 bg-parchment p-3 text-xs">
+      <div className="mt-3 space-y-2 rounded-xl border border-line bg-parchment p-3 text-xs">
         <div className="flex items-start gap-2">
           <Calendar className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink" />
           <div className="min-w-0">

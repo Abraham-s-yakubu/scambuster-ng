@@ -63,7 +63,7 @@ export default function ScammedHelpModal({ onClose, onOpenChecker }) {
                 </button>
 
                 {id === 's6' && (
-                  <div className="mt-2.5 space-y-2 border-2 border-dashed border-line/40 bg-parchment p-3">
+                  <div className="mt-2.5 space-y-2 rounded-xl border border-line bg-parchment p-3">
                     <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-ink">
                       {t('help.channels')}
                     </h3>

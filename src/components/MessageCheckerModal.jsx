@@ -136,7 +136,7 @@ export default function MessageCheckerModal({ onClose, onOpenHelp }) {
             <p className="text-xs leading-relaxed text-neutral-600">{t('check.disclaimer')}</p>
 
             {onOpenHelp && (
-              <div className="flex flex-wrap items-center gap-2.5 border-2 border-dashed border-line/40 bg-parchment p-3">
+              <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-line bg-parchment p-3">
                 <span className="text-sm text-ink">{t('check.sentAlready')}</span>
                 <button
                   type="button"

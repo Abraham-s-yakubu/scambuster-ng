@@ -323,7 +323,7 @@ export default function MobileSimulator({
 
         {/* Screen */}
         <div
-          className={`relative flex h-[495px] flex-col overflow-hidden rounded-[1.85rem] sm:h-[585px] sm:rounded-[2.35rem] ${
+          className={`relative flex ${isVoiceCall ? 'h-[545px]' : 'h-[495px]'} flex-col overflow-hidden rounded-[1.85rem] sm:h-[585px] sm:rounded-[2.35rem] ${
             isVoiceCall ? 'bg-[#0F172A]' : 'bg-white'
           }`}
         >
@@ -366,7 +366,7 @@ export default function MobileSimulator({
                   type="button"
                   aria-pressed={senderFlagged}
                   onClick={onToggleSender}
-                  className={`mt-3 flex flex-col items-center rounded-2xl px-4 py-2 transition ${
+                  className={`mt-2 flex items-center gap-3 rounded-2xl px-4 py-1.5 text-left transition ${
                     senderFlagged
                       ? 'bg-rose-500/20 ring-1 ring-rose-400'
                       : 'hover:bg-white/5'
@@ -374,13 +374,14 @@ export default function MobileSimulator({
                   title="Tap to flag suspicious caller number"
                 >
                   <div
-                    className={`flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white ${
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white ${
                       isPlaying ? 'ring-4 ring-emerald-400/25' : ''
                     }`}
                   >
                     <Phone className="h-5 w-5 text-emerald-300" />
                   </div>
-                  <div className="mt-2 flex items-center gap-1.5 font-display text-sm font-bold text-white">
+                  <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 font-display text-sm font-bold text-white">
                     <span>{scenario.senderName || 'Unknown Caller'}</span>
                     {senderFlagged && (
                       <Flag className="h-3.5 w-3.5 text-rose-300" />
@@ -388,6 +389,7 @@ export default function MobileSimulator({
                   </div>
                   <div className="font-mono text-[11.5px] text-slate-300">
                     {scenario.sender}
+                  </div>
                   </div>
                 </button>
               </div>
@@ -473,7 +475,7 @@ export default function MobileSimulator({
               </div>
 
               {/* Interactive Transcript */}
-              <div className="custom-scrollbar max-h-[195px] overflow-y-auto rounded-2xl border border-white/10 bg-slate-950/60 p-3">
+              <div className="custom-scrollbar min-h-[120px] flex-1 overflow-y-auto rounded-2xl border border-white/10 bg-slate-950/60 p-3">
                 <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   <span>Live Call Transcript</span>
                   <span>Tap phrases to flag</span>
@@ -482,7 +484,7 @@ export default function MobileSimulator({
               </div>
 
               {/* Decorative Phone Controls */}
-              <div className="flex items-center justify-around pt-1 text-slate-300">
+              <div className="flex shrink-0 items-center justify-around pt-1 text-slate-300">
                 <div className="flex flex-col items-center gap-1">
                   <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10">
                     <MicOff className="h-4 w-4" />

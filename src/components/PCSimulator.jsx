@@ -106,7 +106,7 @@ export default function PCSimulator({
       {/* Desktop browser window */}
       <div className="relative flex flex-col overflow-hidden rounded-2xl border-2 border-line bg-white shadow-soft-5">
         {/* Window Top Chrome & Tab */}
-        <div className="flex items-center justify-between border-b-2 border-line bg-parchment px-4 pt-2.5">
+        <div className="hidden items-center justify-between border-b-2 border-line bg-parchment px-4 pt-2.5 sm:flex">
           <div className="flex items-center gap-2 pb-2.5">
             <div className="hidden items-center gap-2 border-2 border-b-0 border-line bg-white px-3.5 py-1 font-mono text-[11px] font-bold uppercase text-ink sm:flex">
               <Globe className="h-3.5 w-3.5" />
@@ -297,7 +297,7 @@ export default function PCSimulator({
           {/* Authentic Bottom-Left Browser URL Status Bar */}
           <div className="pointer-events-none absolute bottom-0 left-0 right-0 flex items-end justify-start">
             <div
-              className={`max-w-[92%] truncate border-r-2 border-t-2 border-line px-3 py-1 font-mono text-[11.5px] font-semibold transition-all duration-150 ${
+              className={`max-w-[92%] truncate rounded-tr-xl border-r-2 border-t-2 border-line px-3 py-1 font-mono text-[11.5px] font-semibold transition-colors duration-150 ${
                 hoveredUrl
                   ? 'bg-ink text-brand-300'
                   : 'bg-parchment text-neutral-600'
