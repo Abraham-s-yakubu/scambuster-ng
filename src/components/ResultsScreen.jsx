@@ -28,6 +28,7 @@ export default function ResultsScreen({
   revisitCount = 0,
   trustScore,
   correctCount,
+  xpGained = 0,
   totalSeconds,
   history,
   shareStatus,
@@ -35,6 +36,7 @@ export default function ResultsScreen({
   onStartRound,
   onShare,
   onOpenSafetyGuide,
+  onHome,
 }) {
   const { t } = useLanguage();
   const shownScore = useCountUp(trustScore);
@@ -53,6 +55,7 @@ export default function ResultsScreen({
         </h2>
         <p className="mt-2 max-w-md text-sm text-neutral-600">
           {t('results.summary', { right: correctCount, total: deckLength, wrong: deckLength - correctCount })}
+          {xpGained > 0 && ` ${t('lesson.xp', { n: xpGained })}.`}
           {' '}{t('results.intro', { n: archiveSize })}
         </p>
         {revisitCount > 0 && (
@@ -201,6 +204,16 @@ export default function ResultsScreen({
             </>
           )}
         </button>
+
+        {onHome && (
+          <button
+            type="button"
+            onClick={onHome}
+            className="brutal-btn inline-flex items-center gap-2 bg-white px-4 py-2.5 font-mono text-xs font-bold uppercase text-ink"
+          >
+            {t('results.home')}
+          </button>
+        )}
 
         <button
           type="button"

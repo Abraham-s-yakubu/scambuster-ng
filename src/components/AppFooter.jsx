@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Gauge, Download, BarChart3, CheckCircle2, Share } from 'lucide-react';
+import Switch from './Switch';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useInstallPrompt, useOfflineReady } from '../hooks/useAppStatus';
 import { readLowData, setLowData } from '../utils/prefs';
@@ -8,27 +9,6 @@ import {
   analyticsIsOptedOut,
   setAnalyticsOptOut,
 } from '../utils/analytics';
-
-function Switch({ checked, onChange, label }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={() => onChange(!checked)}
-      className={`relative h-6 w-11 shrink-0 rounded-2xl border-2 border-line transition-colors ${
-        checked ? 'bg-brand-300' : 'bg-white'
-      }`}
-    >
-      <span
-        className={`absolute top-0.5 h-4 w-4 rounded-2xl border-2 border-line bg-ink transition-all ${
-          checked ? 'left-[22px]' : 'left-0.5'
-        }`}
-      />
-    </button>
-  );
-}
 
 /** Device settings: low-data mode, install, anonymous usage counts. */
 export default function AppFooter() {
@@ -40,7 +20,7 @@ export default function AppFooter() {
   const [statsOn, setStatsOn] = useState(() => !analyticsIsOptedOut());
 
   return (
-    <footer className="mt-10 rounded-2xl border-2 border-line bg-white p-4 sm:p-5">
+    <section className="rounded-2xl border-2 border-line bg-white p-4 sm:p-5">
       <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-ink">
         {t('footer.title')}
       </h2>
@@ -107,6 +87,6 @@ export default function AppFooter() {
           </p>
         )}
       </div>
-    </footer>
+    </section>
   );
 }

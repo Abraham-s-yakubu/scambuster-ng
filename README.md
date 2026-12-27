@@ -8,8 +8,9 @@ ScamBuster NG is an interactive browser-based simulator for practicing how to sp
 
 ## Features
 
-- Practice scenarios across WhatsApp, SMS, voice calls, email, and web portals
-- Random mixed rounds or focused practice by channel
+- **Learn path:** 13 short lessons in five units (WhatsApp, text messages, email, websites, phone calls), easy to tricky, each mixing scams with genuine messages. Earn up to 3 stars per lesson (a star is needed to open the next lesson), points, and a daily streak. Progress is saved on the device only
+- Free practice: Random Mix, a 20-case Marathon, and Review missed
+- Bottom tab bar: Learn, Check, Help, You
 - Interactive clue tagging for suspicious senders, phrases, links, and domains
 - Immediate feedback with explanations and red flags
 - Trust score, completion time, round history, and rank results
@@ -83,7 +84,7 @@ The same checks run in GitHub Actions on every push to `main` and every pull req
 ```text
 src/
 ├── App.jsx                  # Application state, handlers and round flow
-├── components/             # Simulators, modals, and screen sections (FocusBar,
+├── components/             # Simulators, modals, and screen sections (LearnScreen, YouScreen, TabBar,
 │                           #   ResultsScreen, DecisionPanel, MobileActionBar)
 ├── data/
 │   ├── scenarios.json      # Scam and legitimate training scenarios
@@ -108,7 +109,7 @@ tests/                      # Unit tests (npm test)
 
 ## How It Works
 
-Each round starts from a shuffled set of scenarios. The active scenario is rendered as a simulated phone or desktop interface. Users can:
+Open a lesson (or a free-practice round) and the cases come in shuffled order. The active scenario is rendered as a simulated phone or desktop interface. Users can:
 
 1. Mark suspicious text or sender details as clues.
 2. Choose **Report as Scam** or **Looks Safe to Me**.
