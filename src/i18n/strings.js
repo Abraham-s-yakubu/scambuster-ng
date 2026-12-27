@@ -15,6 +15,7 @@ const en = {
   'learn.streakTitle': 'Day streak',
   'learn.xpTitle': 'Points earned',
   'learn.nextUp': 'Next up',
+  'learn.loadFailed': 'Could not load the cases. Check your connection and try again.',
   'learn.practiceAgain': 'Practise again',
   'learn.start': 'Start',
   'learn.cases': '{n} cases',
