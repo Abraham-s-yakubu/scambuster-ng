@@ -6,6 +6,8 @@ ScamBuster NG is an interactive browser-based simulator for practicing how to sp
 
 **Mirror (try this if the link above won't open on your network):** https://scambuster-ng.yakubu-s-abraham.workers.dev
 
+**Watch the 1-minute showcase:** [docs/scambuster-ng-showcase.mp4](docs/scambuster-ng-showcase.mp4) (vertical video with voice-over)
+
 ## Features
 
 - **Learn path:** 13 short lessons in five units (WhatsApp, text messages, email, websites, phone calls), easy to tricky, each mixing scams with genuine messages. Earn up to 3 stars per lesson (a star is needed to open the next lesson), points, and a daily streak. Progress is saved on the device only
